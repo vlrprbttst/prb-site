@@ -1,0 +1,1 @@
+export{t as default}from"./tokyo2-setta-B9pdxMzN.js";

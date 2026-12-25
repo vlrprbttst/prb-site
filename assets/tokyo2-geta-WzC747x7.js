@@ -1,0 +1,1 @@
+export{t as default}from"./tokyo2-geta-CwWeEBHe.js";
