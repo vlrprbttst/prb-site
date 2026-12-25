@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dev/
+PROGRESS.md
+tools/*
+!tools/serve.mjs
+!tools/axe.mjs
+!tools/shot.mjs
+!tools/tour.mjs
+!tools/perf.mjs
+!tools/covers.mjs
+!tools/crawl.mjs
+!tools/consent.mjs
