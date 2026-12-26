@@ -68,7 +68,7 @@ const drag = { x: 0, y: 0, vx: 0, vy: 0, on: false, px: 0, py: 0 }, mouse = { x:
 function homePose(y) {
   stage.fade = 1;   const T = stage.target, H = M.H; let i = 0; while (i + 1 < G.length && y >= G[i + 1].b) i++; const A = G[i], B = G[i + 1], sweep = B ? clamp((y - B.a) / (B.b - B.a)) : 0; if (!trans) stage.pair(A, motion.off ? null : B, sweep); if (motion.off && B && sweep > 0.5 && !trans) stage.pair(B, null, 0);
   Object.assign(T, { spread: 0, wave: 0, print: 9, rz: 0, sh: 1 }); const st = (y - M.story.a) / (M.story.h - H), po = (y - M.posters.a) / M.seg, pr = (y - M.proc.a) / M.step;
-  if (y < M.story.a - H * 0.3) { const p = y / H; Object.assign(T, { x: tall ? 0 : 0.2 - p * 0.2, y: tall ? 0.14 : 0.06, s: tall ? 1.02 : 1.16, rx: 0.17, ry: -0.66 + p * 0.4 }); if (intro < 1) T.print = -2.2 + intro * 5; }
+  if (y < M.story.a - H * 0.3) { const p = y / H; Object.assign(T, { x: tall ? 0 : 0.2 - p * 0.2, y: tall ? 0.14 : 0.06, s: tall ? 1.02 : 1.16, rx: 0.17, ry: -0.66 + p * 0.4, sh: 0.66 }); if (intro < 1) T.print = -2.2 + intro * 5; }
   else if (y < M.posters.a - H * 0.35) { const o = motion.off ? 0 : 1; Object.assign(T, { x: 0, y: 0.02, spread: o * kf(st, [[0.04, 0], [0.3, 1], [0.8, 1], [0.99, 0]]), wave: o, s: kf(st, [[0, 1.05], [0.3, tall ? 0.52 : 0.72], [0.8, tall ? 0.52 : 0.72], [1, 1.05]]), rx: kf(st, [[0, 0.17], [0.35, 0.42], [0.7, -0.1], [1, 0.17]]), ry: kf(st, [[0, -0.26], [0.35, -0.5], [0.72, 0.42], [1, -0.25]]), sh: 0 }); }
   else if (y < M.proc.a - H * 0.35) { Object.assign(T, { x: 0, y: tall ? 0.2 : 0.02, s: 1.12, rx: 0.18 + 0.06 * Math.sin(po * 6.283), ry: motion.off ? -0.6 : -0.58 + 0.33 * Math.cos(po * 6.283) }); }
   else { const s = clamp(pr, 0, 4), x = tall ? 0 : 0.36, yy = tall ? 0.3 : 0.02, a = { x, y: yy, s: tall ? 0.9 : 1.04, rx: 0.17, ry: -0.5 + 0.2 * Math.sin(s * 5) };
@@ -113,7 +113,7 @@ async function show(to, from) {
   const inn = toHome ? home : page; if (!first) gsap.set(inn, { autoAlpha: 0 }); document.body.dataset.page = to.name; lenis?.resize(); const y = toHome ? (to.section ? sectionY(to.section) : first ? scrollY : homeY) : 0; scrollTo(0, y); lenis?.scrollTo(y, { immediate: true, force: true });
   if (toHome) measure(); drag.x = drag.y = 0;
   if (stage) {
-    if (to.name === 'shoe') g = detail = { ...ground(p, p.color, '*'), up: 1, ghost: 0.76 }; else if (toHome) { let i = 0; while (i + 1 < G.length && y >= G[i + 1].b) i++; g = G[i]; } else g = { key: 'paper', id: null, bg: 'stone', word: null }; paper = !toHome && to.name !== 'shoe' ? g : null;
+    if (to.name === 'shoe') g = detail = { ...ground(p, p.color, '*'), up: 1, ghost: 0.62 }; else if (toHome) { let i = 0; while (i + 1 < G.length && y >= G[i + 1].b) i++; g = G[i]; } else g = { key: 'paper', id: null, bg: 'stone', word: null }; paper = !toHome && to.name !== 'shoe' ? g : null;
     if (!first && (stage.slot.A.key !== g.key || (from.name === 'home') !== toHome)) await cross(g, from.name === 'shoe' && to.name === 'shoe'); else if (first) stage.pair(g, null, 0);
   }
   out.style.cssText = ''; document.body.classList.remove('moving'); gsap.fromTo(inn, { autoAlpha: 0 }, { autoAlpha: 1, duration: motion.off ? 0 : 0.35, clearProps: 'all' }); wire(inn, p);
@@ -133,7 +133,7 @@ function wire(root, p) {
   if (!p) return; const L = $('[data-layer]', root), S = $('[data-slice]', root), geo = stage?.slot.A.mesh.geometry;
   L?.addEventListener('input', () => { if (opened) S.click(); layer = +L.value >= 100 ? 9 : -1.7 + (+L.value / 100) * 3.6; stage && (stage.pose.print = layer > 3 ? 3 : layer); });
   S?.addEventListener('click', async () => { if (!stage) return; await stage.slab(p.id, stage.slot.A.color); opened = !opened; L.value = 100; layer = 9; S.setAttribute('aria-pressed', opened); S.textContent = t(opened ? TXT.closeUp : TXT.openUp); $('.d-dr', root).textContent = t(opened ? TXT.inside : 'drag'); });
-  $$('.sw input', root).forEach((i) => i.addEventListener('change', () => { const c = i.value, d = $('.d', root); $('[data-colname]', root).textContent = colorName(c); d.style.setProperty('--ink', FOAM[c].ink); d.style.setProperty('--bgc', FOAM[c].bg); $('.d-top > img', root).src = asset(`media/shoe/${p.id}-${c}.webp`); $('.d-top > img', root).alt = `${p.name}, ${colorName(c)}`; if (!stage) return; const g = { ...ground(byId(p.id), c, '*'), up: 1, ghost: 0.76 }; if (trans) { detail = g; return; } detail = g; cross(g, true).then(() => { if (detail.key !== g.key) cross(detail, true); }); }));
+  $$('.sw input', root).forEach((i) => i.addEventListener('change', () => { const c = i.value, d = $('.d', root); $('[data-colname]', root).textContent = colorName(c); d.style.setProperty('--ink', FOAM[c].ink); d.style.setProperty('--bgc', FOAM[c].bg); $('.d-top > img', root).src = asset(`media/shoe/${p.id}-${c}.webp`); $('.d-top > img', root).alt = `${p.name}, ${colorName(c)}`; if (!stage) return; const g = { ...ground(byId(p.id), c, '*'), up: 1, ghost: 0.62 }; if (trans) { detail = g; return; } detail = g; cross(g, true).then(() => { if (detail.key !== g.key) cross(detail, true); }); }));
 }
 // reel a tutto schermo: il parallelogramma si allarga fino ai bordi
 document.addEventListener('click', (e) => {

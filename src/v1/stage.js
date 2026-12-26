@@ -47,7 +47,7 @@ export class Stage {
   get squat() { return Math.max(0, Math.min(1, (1.95 - this.w / this.h) / 0.3)); }
   // cambia cosa c'e' nello slot (A = sotto, B = quello che si sta stampando)
   fill(k, g, force) {
-    const s = this.slot[k]; if (s.key === g.key && !force) return s.job; s.key = g.key; const f = FOAM[g.bg]; this.u['u' + k].value.set(f.bg); this.u['uD' + k].value.set(f.deep); this.u['uO' + k].value = 0; s.wd = null; s.bg = g.bg; s.up = g.up;
+    const s = this.slot[k]; if (s.key === g.key && !force) return s.job; s.key = g.key; const f = FOAM[g.bg]; this.u['u' + k].value.set(f.bg); this.u['uD' + k].value.set(f.deep); this.u['uO' + k].value = 0; s.wd = null; s.bg = g.bg; s.up = g.up; s.ghost = g.ghost ?? 1;
     if (g.word) this.word(g.word).then((w) => { if (s.key !== g.key) return; s.wd = w; this.u['t' + k].value = w.t; this.u['uO' + k].value = g.ghost ?? 1; this.sizeWord(k); });
     if (!g.id) { s.id = null; s.mesh.visible = s.shadow.visible = false; s.job = Promise.resolve(); return s.job; }
     const had = s.id; s.id = g.id; if (had !== g.id) s.mesh.visible = s.shadow.visible = false; setFoam(s.mesh.material, g.color); s.color = g.color;
@@ -73,7 +73,7 @@ export class Stage {
     for (const k in P) { if (k === 'print' || k === 'spread') { P[k] += (T[k] - P[k]) * (1 - Math.exp(-h * 9)); continue; } const a = (T[k] - P[k]) * this.stiff - V[k] * this.damp; V[k] += a * h; P[k] += V[k] * h; }
     const g = this.group; g.position.set(P.x * this.vw / 2, P.y * this.vh / 2, 0); g.scale.setScalar(P.s * this.fit * (1 + this.punch)); g.rotation.set(P.rx, P.ry + this.spin, P.rz, 'XYZ'); g.updateMatrixWorld(true);
     const u = this.u; u.uTime.value = this.time; u.uDpr.value = this.r.getPixelRatio(); u.uVel.value += (Math.max(-0.14, Math.min(0.14, vel * 0.00006)) - u.uVel.value) * 0.18; if (Math.abs(u.uVel.value) < 0.0004) u.uVel.value = 0;
-    const f0 = this.slot.A.wd ? this.fade : 0; if (this.slot.A.wd) u.uOA.value += (f0 - u.uOA.value) * 0.2; const A = this.slot.A, B = this.slot.B, ma = A.mesh.material.userData.u, mb = B.mesh.material.userData.u; let line = -9; const on = this.sweep > 0.0005 && this.sweep < 0.9995;
+    const f0 = this.slot.A.wd ? this.fade * (this.slot.A.ghost ?? 1) : 0; if (this.slot.A.wd) u.uOA.value += (f0 - u.uOA.value) * 0.2; const A = this.slot.A, B = this.slot.B, ma = A.mesh.material.userData.u, mb = B.mesh.material.userData.u; let line = -9; const on = this.sweep > 0.0005 && this.sweep < 0.9995;
     const ax = this.axis = printAxis(A.id || B.id || 'ja1pur'); ma.uCutAxis.value.copy(ax); mb.uCutAxis.value.copy(ax);
     const printing = !on && P.print < 2.2 && P.print > -2.1 && Math.abs(T.print - P.print) > 0.0005; if (this.sweep > 0.0005 || printing) {
       const o = new THREE.Vector3(0, 0, 0).applyMatrix4(g.matrixWorld).project(this.cam), e = ax.clone().multiplyScalar(0.5).applyMatrix4(g.matrixWorld).project(this.cam), c = new THREE.Vector2(o.x * this.w / 2, o.y * this.h / 2), n = new THREE.Vector2(e.x * this.w / 2, e.y * this.h / 2).sub(c); let k = n.length() / 0.5; n.normalize(); if (k < 40) { n.set(0.97, -0.24); k = this.unit * g.scale.x; }

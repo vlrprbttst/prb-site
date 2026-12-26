@@ -13,7 +13,9 @@ function patch(pts) { // chiazza di luce: la sagoma del portale di prima, con bo
   for (let i = 0; i < n; i++) { const s = (1.16 - 0.32 * i / n) * 128 / 3; x.beginPath(); pts.forEach(([a, b], k) => (k ? x.lineTo(128 + a * s, 128 - b * s) : x.moveTo(128 + a * s, 128 - b * s))); x.closePath(); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
 }
-const flat = (color, tex, amt) => new THREE.ShaderMaterial({ toneMapped: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(color) }, t: { value: tex }, a: { value: amt }, k: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+// sui muri con testo scuro l'ombra si ferma dove il contrasto resta sopra 4,5
+const shade = (color, amt) => { const c = new THREE.Color(color), l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; return l > 0.186 ? Math.min(amt, Math.max(0, (1 - 0.203 / l) / 0.3)) : amt; };
+const flat = (color, tex, amt) => new THREE.ShaderMaterial({ toneMapped: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(color) }, t: { value: tex }, a: { value: shade(color, amt) }, k: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform vec3 c; uniform sampler2D t; uniform float a; varying vec2 p; float h(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){ vec2 uv = (p + vec2(-0.55, 0.5)) / 14.5 + 0.5; float m = (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? texture2D(t, uv).r : 0.0; float g = mix(1.0, mix(0.70, 1.05, m), a) * (1.0 + (h(gl_FragCoord.xy) - 0.5) * 0.03); gl_FragColor = vec4(c * g, 1.0);
   #include <colorspace_fragment>
