@@ -29,9 +29,11 @@ export function rangeOf(geo, axis) {
   for (let i = 0; i < p.length; i += 3) { const h = p[i] * axis.x + p[i + 1] * axis.y + p[i + 2] * axis.z; if (h < a) a = h; if (h > b) b = h; }
   return new THREE.Vector2(a, b);
 }
+// un server puo' saltare un colpo (GitHub risponde 503 ogni tanto): riprova due volte prima di arrendersi
+export const again = (job, n = 2) => job().catch((e) => (n ? new Promise((r) => setTimeout(r, 700)).then(() => again(job, n - 1)) : Promise.reject(e)));
 export function loadGeometry(id, lod = 'lo') {
   const key = `${id}.${lod}`;
-  if (!cache.has(key)) cache.set(key, loader.loadAsync(asset(`models/${key}.glb`)).then((g) => {
+  if (!cache.has(key)) cache.set(key, again(() => loader.loadAsync(asset(`models/${key}.glb`))).catch((e) => { cache.delete(key); throw e; }).then((g) => {
     let mesh; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh) mesh = o; });
     const src = mesh.geometry, geo = new THREE.BufferGeometry(), m = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m);
     const p = src.attributes.position, n = src.attributes.normal, N = p.count, P = new Float32Array(N * 3), NN = new Float32Array(N * 3), v = new THREE.Vector3();

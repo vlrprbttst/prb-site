@@ -6,6 +6,8 @@ import Lenis from 'lenis';
 import { $, $$, html, t, lang, motion, route, boot, focusOn, isTouch, PRODUCTS, byId, isLive, status, buyBlock, swatches, still, photo, reel, watchReels, legalPage, legalLinks, instagramBox, split, links, ext, colorName, asset } from '../core/app.js';
 import { hasWebGL, FOAM, loadGeometry, setFoam } from '../core/shoe.js';
 import { Stage, markSvg } from './stage.js';
+import { COPY } from '../core/copy.js';
+import { OWNER } from '../core/owner.js';
 
 const C = (it, en) => ({ it, en });
 const TXT = {
@@ -43,7 +45,7 @@ app.innerHTML = `
 <div class="load" role="status"><b>000</b><span class="sr">${t('loading')}</span></div>`;
 
 // testi con liste
-const { COPY } = await import('../core/copy.js'); const { OWNER } = await import('../core/owner.js');
+
 $('#mani').innerHTML = COPY.manifesto.map((m, i) => `<article class="st" data-k="${i}"><h2>${m[lang]}</h2><p>${m.sub[lang]}</p></article>`).join('');
 $('#steps').innerHTML = COPY.steps.map((s, i) => `<li class="ps" data-k="${i}"><h3>${t(s.t)}</h3><p>${t(s.x)}</p></li>`).join('');
 $('#ab-x').innerHTML = COPY.aboutText[lang].map((p) => `<p>${p}</p>`).join('');

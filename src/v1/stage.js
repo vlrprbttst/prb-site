@@ -1,7 +1,7 @@
 // Palco WebGL della versione STRATA: fondo-poster + scarpa. Una linea laser, orientata come l'asse di stampa vero,
 // attraversa tutto lo schermo e "ristampa" il poster successivo sopra quello vecchio.
 import * as THREE from 'three';
-import { FOAM, foamMaterial, loadGeometry, printAxis, studioEnv, contactShadow, shadowPlane, setFoam, makeSlices, makeRenderer, asset } from '../core/shoe.js';
+import { again, FOAM, foamMaterial, loadGeometry, printAxis, studioEnv, contactShadow, shadowPlane, setFoam, makeSlices, makeRenderer, asset } from '../core/shoe.js';
 
 const FOV = 20, DIST = 14, WORLD_H = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const BG_FRAG = `precision highp float;
@@ -39,8 +39,8 @@ export class Stage {
   resize() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.unit = h / WORLD_H; this.vw = WORLD_H * w / h; this.vh = WORLD_H; this.u.uRes.value.set(w, h); this.fit = Math.min(this.vw * 0.56, this.vh * 0.98, 5.4) / 3.15; if (w / h < 0.8) this.fit = this.vw * 0.86 / 3.15; ['A', 'B'].forEach((k) => this.sizeWord(k)); }
   async word(name) {
     if (!name) return null; if (this.words.has(name)) return this.words.get(name);
-    const job = (async () => { const mod = MARKS[`../assets/marks/${name}.svg`]; const svg = (await mod()).replace(/currentColor/g, '#fff'); const vb = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number), W = 2048, H = Math.round(W * vb[3] / vb[2]); const img = new Image(); img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace('<svg ', `<svg width="${W}" height="${H}" `)); await img.decode(); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { t, ar: W / H }; })();
-    this.words.set(name, job); return job;
+    const job = (async () => { const svg = (await markSvg(name)).replace(/currentColor/g, '#fff'); const vb = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number), W = 2048, H = Math.round(W * vb[3] / vb[2]); const img = new Image(); img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace('<svg ', `<svg width="${W}" height="${H}" `)); await img.decode(); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { t, ar: W / H }; })();
+    this.words.set(name, job); job.catch(() => this.words.delete(name)); return job;
   }
   sizeWord(k) { const s = this.slot?.[k]; if (!s?.wd) return; const W = this.w, H = this.h, tall = W / H < 0.8; let w = W * (tall ? 0.94 : s.big ? 0.9 : 0.86), h = w / s.wd.ar; const q = this.squat, mh = H * (tall ? 0.34 : s.up ? 0.58 - 0.06 * q : 0.74); if (h > mh) { h = mh; w = h * s.wd.ar; } this.u['uS' + k].value.set(0, H * (tall ? 0.2 : s.up ? 0.095 + 0.03 * q : 0.055), w, h); }
   // finestre poco larghe: nella scheda scarpa e scritta salgono, cosi' non finiscono sotto i testi
@@ -48,7 +48,7 @@ export class Stage {
   // cambia cosa c'e' nello slot (A = sotto, B = quello che si sta stampando)
   fill(k, g, force) {
     const s = this.slot[k]; if (s.key === g.key && !force) return s.job; s.key = g.key; const f = FOAM[g.bg]; this.u['u' + k].value.set(f.bg); this.u['uD' + k].value.set(f.deep); this.u['uO' + k].value = 0; s.wd = null; s.bg = g.bg; s.up = g.up; s.ghost = g.ghost ?? 1;
-    if (g.word) this.word(g.word).then((w) => { if (s.key !== g.key) return; s.wd = w; this.u['t' + k].value = w.t; this.u['uO' + k].value = g.ghost ?? 1; this.sizeWord(k); });
+    if (g.word) this.word(g.word).then((w) => { if (s.key !== g.key) return; s.wd = w; this.u['t' + k].value = w.t; this.u['uO' + k].value = g.ghost ?? 1; this.sizeWord(k); }).catch(() => {});
     if (!g.id) { s.id = null; s.mesh.visible = s.shadow.visible = false; s.job = Promise.resolve(); return s.job; }
     const had = s.id; s.id = g.id; if (had !== g.id) s.mesh.visible = s.shadow.visible = false; setFoam(s.mesh.material, g.color); s.color = g.color;
     s.job = loadGeometry(g.id, 'lo').then((geo) => { if (s.key !== g.key) return; if (!(s.mesh.geometry.userData?.id === g.id && s.mesh.geometry.userData.lod === 'hi')) s.mesh.geometry = geo; const u = s.mesh.material.userData.u, ax = printAxis(g.id); u.uAxis.value.copy(ax); u.uBounce.value.set(f.bg); s.mesh.visible = true; s.shadow.material.uniforms.t.value = contactShadow(this.r, geo); s.shadow.material.uniforms.c.value.set(g.bg === 'black' ? '#000' : f.deep); s.shadow.position.y = geo.boundingBox.min.y; s.shadow.visible = true; s.ready = true; if (!lite) loadGeometry(g.id, 'hi').then((hi) => { if (s.key === g.key) s.mesh.geometry = hi; }); }); return s.job;
@@ -87,6 +87,6 @@ export class Stage {
     if (this.visible) this.r.render(this.scene, this.cam);
   }
 }
-const MARKS = import.meta.glob('../assets/marks/*.svg', { query: '?raw', import: 'default' });
-export const markSvg = async (n) => MARKS[`../assets/marks/${n}.svg`]();
+const CORE = import.meta.glob('../assets/marks/{prb,zellerfeld}.svg', { query: '?raw', import: 'default', eager: true }), MARKS = import.meta.glob(['../assets/marks/*.svg', '!**/prb.svg', '!**/zellerfeld.svg'], { query: '?raw', import: 'default' });
+export const markSvg = async (n) => { const k = `../assets/marks/${n}.svg`; return CORE[k] ?? again(MARKS[k]); };
 const lite = matchMedia('(max-width: 700px)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 3);
