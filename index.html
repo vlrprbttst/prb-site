@@ -1,29 +1,32 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#151517">
-  <meta name="description" content="Il sito PRB in lavorazione.">
-  <title>PRB, sito in lavorazione</title>
+  <meta name="description" content="Seven shoes designed in Italy and 3D printed by Zellerfeld, in one piece.">
+  <title>PRB, 3D printed footwear</title>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PRB, sito in lavorazione">
-  <meta property="og:description" content="Sette scarpe stampate, una versione scelta.">
-  <meta property="og:image" content="https://vlrprbttst.github.io/prb-site/media/og/v1.jpg">
+  <meta property="og:title" content="PRB, 3D printed footwear">
+  <meta property="og:description" content="Seven shoes designed in Italy and 3D printed by Zellerfeld, in one piece.">
+  <meta property="og:image" content="https://vlrprbttst.github.io/prb-site/media/og/prb.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/launcher-BGvJPMOl.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gsap-C5TLBexC.js">
-  <link rel="stylesheet" crossorigin href="./assets/gsap-6XIkTz-c.css">
-  <link rel="stylesheet" crossorigin href="./assets/launcher-BVW1Z1Fx.css">
-  <link rel="stylesheet" crossorigin href="./assets/wdth-DRLThtrs.css">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>html,.load{background:#151517}.load{z-index:200;position:fixed;inset:0}.load b{opacity:0}.fonts .load b{opacity:1}</style>
+  <script type="module" crossorigin src="./assets/prb-6q6LcfbO.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-C4XcYWMw.js">
+  <link rel="modulepreload" crossorigin href="./assets/meshopt_decoder.module-D3HwbJ84.js">
+  <link rel="modulepreload" crossorigin href="./assets/prb-PUEkT9kt.js">
+  <link rel="modulepreload" crossorigin href="./assets/zellerfeld-Ckzhugv7.js">
+  <link rel="stylesheet" crossorigin href="./assets/prb-hVOM1txt.css">
 </head>
 <body>
-  <header><h1>PRB</h1><p>Strata è il sito. Gomma resta da parte, per prenderne dei pezzi.</p></header>
-  <main id="v">
-    <a href="./v1/" style="--c:#f4bd3a;--i:#1c1200"><img src="./media/scelta/v1.webp" alt="" width="1100" height="1100"><span class="t"><strong>Strata</strong><span>Un laser ristampa lo schermo mentre scorri, una riga alla volta.</span></span></a>
-    <a href="./v3/" style="--c:#e1e2dd;--i:#fff;--p:64%"><img src="./media/scelta/v3.webp" alt="" width="1100" height="1100"><span class="t"><strong>Gomma</strong><span>Le scarpe cadono sulle parole, rimbalzano, si pizzicano e si schiacciano.</span></span></a>
-  </main>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="app"></div>
+  <div class="load" role="status"><canvas aria-hidden="true"></canvas><b aria-hidden="true"><span data-n>0</span><small>%</small></b><span class="sr">Loading</span></div>
+  <noscript><style>.load{display:none}</style><p style="padding:24px;font:18px/1.5 sans-serif;color:#f2f1ee">PRB, 3D printed footwear. This site needs JavaScript. The shoes on sale are on <a style="color:inherit" href="https://www.zellerfeld.com/creators/astrothunder">Zellerfeld</a>, news on <a style="color:inherit" href="https://www.instagram.com/prb.footwear/">Instagram</a>.</p></noscript>
+  <script>addEventListener('load',function(){setTimeout(function(){if(document.querySelector('h1'))return;if(!(history.state&&history.state.again)){history.replaceState(Object.assign({},history.state,{again:1}),'');location.reload();return}var p=document.createElement('p');p.setAttribute('role','alert');p.style.cssText='position:relative;z-index:9;margin:0;padding:96px 24px;font:18px/1.5 sans-serif;color:#111;background:#fff';p.innerHTML='The site didn’t load all the way. <a href="">Try again</a>, or go to <a href="https://www.zellerfeld.com/creators/astrothunder">Zellerfeld</a> or <a href="https://www.instagram.com/prb.footwear/">Instagram</a>.';var l=document.querySelector('.load');if(l)l.remove();document.body.prepend(p)},8000)})</script>
 </body>
 </html>
