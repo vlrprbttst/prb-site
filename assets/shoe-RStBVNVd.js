@@ -1,0 +1,1 @@
+export{p as setFoam}from"./shoe-HkzXJjFZ.js";

@@ -1,2 +1,0 @@
-var e=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="170 435 945 430" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M189 846 268 512 493 458 451 629 236 680"/><path d="M490 846 569 510 790 456 748 628 540 678M622 658 720 829"/><path d="M795 831 872 510 1095 455 1057 609 846 662M1003 622 1064 713 1052 768 795 831"/></svg>
-`;export{e as t};

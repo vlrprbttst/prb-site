@@ -1,1 +1,0 @@
-export{n as OWNER}from"./owner-BxxdvG6U.js";
