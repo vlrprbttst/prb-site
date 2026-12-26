@@ -69,7 +69,7 @@ attribute vec4 aData; attribute vec2 aAtlas; varying vec2 vAtlas; varying vec3 v
 const VERT_BODY = `#include <begin_vertex>
 vData = aData; vAtlas = aAtlas; vNob = normal; vObj = position; vAxisV = normalMatrix * uAxis;`;
 const FRAG_HEAD = `#include <common>
-varying vec4 vData; varying vec2 vAtlas; varying vec3 vNob; varying vec3 vObj; varying vec3 vAxisV; uniform sampler2D uNor; uniform sampler2D uAux; uniform float uTex; uniform mat3 normalMatrix; uniform vec3 uAxis; uniform vec2 uRange; uniform float uPrint; uniform float uCut; uniform float uLayers; uniform float uPitch; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uAlt; uniform vec3 uAltCap; uniform vec3 uAltP; uniform vec3 uFog; uniform float uDim; uniform float uLift; uniform sampler2D tGrain; uniform vec2 uGrain;
+varying vec4 vData; varying vec2 vAtlas; varying vec3 vNob; varying vec3 vObj; varying vec3 vAxisV; uniform sampler2D uNor; uniform sampler2D uAux; uniform float uTex; uniform mat3 normalMatrix; uniform vec3 uAxis; uniform vec2 uRange; uniform float uPrint; uniform float uCut; uniform float uLayers; uniform float uPitch; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uAlt; uniform vec3 uAltCap; uniform vec3 uAltP; uniform vec3 uFog; uniform float uDim; uniform float uLift; uniform sampler2D tGrain; uniform vec2 uGrain, uRes; uniform float uDpr; uniform vec4 uHalo;
 float prbSlits(vec2 p, out float cover) {
   float f = max(fwidth(p.x), fwidth(p.y)); float tri = floor(p.x / 3.4); vec2 q = vec2(fract(p.x / 1.1333) - 0.5, fract(p.y / 7.6 + 0.5 * mod(tri, 2.0)) - 0.5) * vec2(1.1333, 7.6);
   float w = clamp(f, 0.05, 0.6); float a = 1.0 - smoothstep(0.255 - w * 0.5, 0.255 + w * 0.5, abs(q.x)); float b = 1.0 - smoothstep(1.55 - w * 0.5, 1.55 + w * 0.5, abs(q.y));
@@ -83,7 +83,7 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
     uCut: { value: -1 }, // da dove comincia: chi esce viene tagliata dalla stessa riga che stampa la nuova
     uCap: { value: new THREE.Color(f.cap) }, uRim: { value: new THREE.Color(f.hex) },
     uAlt: { value: new THREE.Color() }, uAltCap: { value: new THREE.Color() }, uAltP: { value: new THREE.Vector3(-1, 0.5, 1) }, // colore nuovo: fin dove e' arrivato, rugosita', riflesso rispetto al vecchio
-    uFog: { value: new THREE.Vector3(...PAPER) }, uDim: { value: 0 }, uLift: { value: 1 }, tGrain: grain?.t ?? { value: FLAT }, uGrain: grain?.s ?? { value: new THREE.Vector2(1 / 512, 0) },
+    uFog: { value: new THREE.Vector3(...PAPER) }, uDim: { value: 0 }, uLift: { value: 1 }, tGrain: grain?.t ?? { value: FLAT }, uGrain: grain?.s ?? { value: new THREE.Vector2(1 / 512, 0) }, uRes: grain?.res ?? { value: new THREE.Vector2(1, 1) }, uDpr: grain?.dpr ?? { value: 1 }, uHalo: grain?.halo ?? { value: new THREE.Vector4(0, 0, 400, 0) },
     uNor: { value: FLAT }, uAux: { value: PLAIN }, uTex: { value: 0 },
   };
   m.onBeforeRender = (r, sc, cam, geo) => { const t = geo.userData.tex; u.uNor.value = t ? t.nor : FLAT; u.uAux.value = t ? t.aux : PLAIN; u.uTex.value = t ? 1 : 0; };
@@ -120,7 +120,8 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
         outgoingLight *= uLift; float glow = 1.0 - smoothstep(0.0, uLineW, min(min(abs(prbQ - uPrint), abs(prbQ - uAltP.x)), abs(prbQ - uCut))); outgoingLight = mix(outgoingLight, vec3(1.35), glow * glow);
         #include <opaque_fragment>`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        if (uDim > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, uFog * 2.0 * texture2D(tGrain, vec2(gl_FragCoord.x, gl_FragCoord.y - uGrain.y) * uGrain.x).r, uDim);`);
+        // chi se ne va diventa carta, luce dello sfondo compresa: sfuma, non resta una sagoma nera
+        if (uDim > 0.0) { vec2 hp = (gl_FragCoord.xy / uDpr - uRes * 0.5 - uHalo.xy) * vec2(1.0, 1.45); vec3 pap = uFog + uHalo.w * smoothstep(0.5, 0.95, uDim) * exp(-dot(hp, hp) / (uHalo.z * uHalo.z)) * vec3(0.128, 0.128, 0.13); gl_FragColor.rgb = mix(gl_FragColor.rgb, pap * 2.0 * texture2D(tGrain, vec2(gl_FragCoord.x, gl_FragCoord.y - uGrain.y) * uGrain.x).r, uDim); }`);
   };
   m.customProgramCacheKey = () => 'strata-foam';
   m.userData.id = id; m.userData.color = color; return m;

@@ -41,7 +41,7 @@ export class Stage {
     const v2 = () => new THREE.Vector2(), v4 = (...a) => new THREE.Vector4(...a), v3 = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return new THREE.Vector3(c.r, c.g, c.b); }; this.rgb = v3;
     const u = this.u = Object.fromEntries(Object.entries({ uRes: v2(), uLP: v2(), uLN: new THREE.Vector2(1, 0), uPar: v2(), uDpr: 1, uTime: 0, uVel: 0, uGrain: 512, uW: 0, uInk: 0, uLine: 0, uRot: 0, uRing: 0, tGrain: mid, tWear: this.blank, tW: this.blank, uS: v4(0, 0, 1, 1), uHalo: v4(0, 0, 400, 0), uEl: v4(0, 0, 1, 1), uWarp: new THREE.Vector3(), uWT: v3('#34343a'), uWB: v3('#34343a'), uPaper: new THREE.Vector3(...PAPER) }).map(([k, v]) => [k, { value: v }]));
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: BG })); q.frustumCulled = false; q.renderOrder = -10; this.scene.add(q);
-    this.grain = { t: u.tGrain, s: { value: v2() } }; this.actors = new Map(); this.words = new Map(); this.time = 0; this.visible = true; this.lead = null; this.wordKind = 'hero'; this.wd = null; this.zoom = 1; this.resize();
+    this.grain = { t: u.tGrain, s: { value: v2() }, res: u.uRes, dpr: u.uDpr, halo: u.uHalo }; this.actors = new Map(); this.words = new Map(); this.time = 0; this.visible = true; this.lead = null; this.wordKind = 'hero'; this.wd = null; this.zoom = 1; this.resize();
   }
   // grana e consumo della stampa: la stessa grana del CSS, alla stessa misura
   async paper() { const L = new THREE.TextureLoader(), [g, w] = await Promise.all([grainUrl, wearUrl].map((x) => again(() => L.loadAsync(x)))); for (const t of [g, w]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; } g.generateMipmaps = false; g.minFilter = THREE.LinearFilter; this.u.tGrain.value = g; this.u.tWear.value = w; }
@@ -53,7 +53,7 @@ export class Stage {
   // ---------- scarpe
   actor(id, color) {
     let a = this.actors.get(id); if (a) return a; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BufferGeometry(), foamMaterial(id, color, { grain: this.grain })), s = shadowPlane(this.blank, { opacity: 0 }); g.visible = false; g.add(m, s); this.scene.add(g);
-    a = { id, g, turn: { q: new THREE.Quaternion(), e: new THREE.Quaternion(), mix: 0, to: 0, k: 1, dy: 0, rest: null, area: null }, mesh: m, shadow: s, u: m.material.userData.u, color, pose: { ...POSE }, v: { ...POSE }, target: { ...POSE }, print: -0.05, tPrint: -0.05, cut: -0.05, tCut: -0.05, pace: 2.4, dim: 1, tDim: 1, ready: false, lod: null, base: 0, free: false }; KEYS.forEach((k) => (a.v[k] = 0)); this.actors.set(id, a); return a;
+    a = { id, g, turn: { q: new THREE.Quaternion(), e: new THREE.Quaternion(), mix: 0, to: 0, k: 1, dy: 0, rest: null, area: null }, mesh: m, shadow: s, u: m.material.userData.u, color, pose: { ...POSE }, v: { ...POSE }, target: { ...POSE }, print: -0.05, tPrint: -0.05, cut: -0.05, tCut: -0.05, pace: 2.4, dim: 1, tDim: 1, ready: false, lod: null, base: 0, soft: 0 }; KEYS.forEach((k) => (a.v[k] = 0)); this.actors.set(id, a); return a;
   }
   load(a, lod = 'lo') {
     const rank = { xs: 0, lo: 1, hi: 2 }; if (a.lod && rank[a.lod] >= rank[lod]) return a.job; a.lod = lod;
@@ -96,6 +96,11 @@ export class Stage {
     const key = [a.id, a.mesh.geometry.id, this.w, this.h, max, ...turns.flat(), ...area].join(), C = (this.spots ||= new Map()); if (C.has(key)) return C.get(key); const P = this.points(a); if (!P) return null; if (C.size > 80) C.clear();
     const s = Math.min(max, ...turns.map((r) => this.see(P, r, area).s)), q = turns.map((r) => this.see(P, r, area, s)), mid = (k) => q.reduce((t, v) => t + v[k], 0) / q.length, r = { s, x: mid('x'), y: mid('y') }; C.set(key, r); return r;
   }
+  // posa con cui la scarpa, a misura s e poggiata in quel punto (px), si vede come nella foto S (row.js): di lato la camera la guarda da un'altra angolazione, quindi va girata quel tanto
+  like(a, S, gx, gy, px) {
+    const s = px / (this.fit * this.unit), D = DIST * this.unit, x = gx - this.w / 2, y = this.h / 2 - gy, up = -a.base * s * this.fit * Math.cos(S.rx), to = (X, Y) => new THREE.Vector3(-X, -Y, D).normalize(), k = px / S.px, was = new THREE.Vector3(-(S.cx - 0.5) * S.w, -((0.5 - S.floor) * S.h + up * this.unit / k), S.eye).normalize();
+    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(was, to(x, y + up * this.unit)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(S.rx, S.ry, 0)))), wide = 1 / Math.cos(Math.atan(x / D)); return { x: 2 * x / this.w, y: 2 * y / this.h + up / (this.vh / 2), s: s / Math.sqrt(wide), rx: e.x, ry: e.y, rz: e.z };
+  }
   // punto sullo schermo (px dall'alto a sinistra) di un punto della scarpa
   at(a, x, y, z = 0) { const v = new THREE.Vector3(x, y, z).applyMatrix4(a.g.matrixWorld).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
   // ---------- scritta gigante
@@ -111,7 +116,8 @@ export class Stage {
     this.time += dt; const h = Math.min(dt, 0.033), u = this.u, dpr = this.r.getPixelRatio(); let line = 0;
     for (const a of this.actors.values()) {
       const P = a.pose, T = a.target, V = a.v, seen = a.g.visible, was = a.print;
-      if (!a.free) { if (!seen) this.snap(a); else for (const k of KEYS) { V[k] += ((T[k] - P[k]) * 70 - V[k] * 15) * h; P[k] += V[k] * h; } }
+      // molla. soft = appena partita verso la scheda: morbida e senza rimbalzo, poi torna pronta come sempre
+      const w = a.soft > 0 ? 4.9 + 3.5 * smoothstep(1 - a.soft, 0.42, 1) : 0, pull = w ? w * w : 70, drag = w ? 2 * w : 15; if (a.soft > 0) a.soft = Math.max(0, a.soft - h / 1.9); if (!seen) this.snap(a); else for (const k of KEYS) { V[k] += ((T[k] - P[k]) * pull - V[k] * drag) * h; P[k] += V[k] * h; }
       const dp = a.tPrint - a.print; a.print += clamp(dp, -a.pace * h, a.pace * h); a.cut += clamp(a.tCut - a.cut, -a.pace * h, a.pace * h); a.dim += (a.tDim - a.dim) * (1 - Math.exp(-h * 7)); if (Math.abs(a.tDim - a.dim) < 0.003) a.dim = a.tDim;
       const on = a.ready && a.print > -0.02 && a.dim < 0.985 && a.cut < 1.03; a.g.visible = on; if (!on) continue;
       this.hand(a, h); this.place(a.g, P, a.turn); const up = a.g.matrixWorld.elements[5] / a.g.scale.y, tilt = a.turn.mix * (1 - smoothstep(up, 0.6, 0.93)); // tilt: girata a mano, non poggia piu' a terra
