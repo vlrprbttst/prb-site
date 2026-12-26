@@ -1,0 +1,1 @@
+export{p as setFoam}from"./shoe-CebuHTg2.js";

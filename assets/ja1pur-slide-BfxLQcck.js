@@ -1,1 +1,0 @@
-export{t as default}from"./ja1pur-slide-Dsj5QHRP.js";
