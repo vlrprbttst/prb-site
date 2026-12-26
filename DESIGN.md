@@ -44,6 +44,12 @@ La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse
 ## Menu
 Trasparente solo a scroll zero. Appena si scorre prende carta nera e filo sotto.
 
+**Sei qui**: un blocco bianco inclinato sta sulla voce della sezione che hai davanti.
+- Scivola da una voce all'altra: il bordo davanti parte per primo, quello dietro lo raggiunge. Il testo diventa nero nel punto esatto in cui passa il blocco.
+- Spento nella splash e nelle pagine legali. Fra carosello e Process resta su Collection. Una scheda parte da Collection, poi segue le sezioni che ha sotto.
+- Toccando una voce il segno ci va subito, senza fermarsi su quelle in mezzo.
+- Telefono: si vede a menu aperto. Parte dal bordo dello schermo e si stampa quando il menu si apre.
+
 ## Voce
 Solo inglese. Frasi corte, concrete, un po' asciutte. Si parla sempre di "noi": la scarpa è di PRB, Zellerfeld è il partner che la stampa e la spedisce. Il numero nascosto nel nome si lascia scoprire. Niente promesse ecologiche, niente superlativi.
 

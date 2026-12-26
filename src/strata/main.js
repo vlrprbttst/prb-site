@@ -30,7 +30,7 @@ const LEN = [2.7, 1, 1, 1, 1], FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((
 const cast = (() => { if (wish?.length === 5) return wish; let best = null; for (let n = 0; n < 300; n++) { const c = ORDER.map((p) => p.id).filter((i) => i !== first.id); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } c.length = 5; if (!CAGED.includes(c[0])) continue; best ??= c; if (c.every((x, k) => x !== was[k])) return c; } return best; })();
 const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast }, ''); note(); addEventListener('hashchange', note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
 
-const NAV = [['collection', 'collection'], ['process', 'process'], ['motion', 'motion'], ['faq', 'faq'], ['contact', 'contact']].map(([s, k]) => `<a href="#/s/${s}">${t(k)}</a>`).join('');
+const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="#/s/${s}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
 app.innerHTML = `
 <header class="top"><a class="logo" href="#/" aria-label="PRB, ${t('home')}">${prb}</a>
   <button type="button" class="mb" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
@@ -166,7 +166,7 @@ let inkOn = 0, hold = false, pace = 2.4, mounted = null; const printWord = (id, 
 let turn = 0, clicked = null, picked = null, row = null; document.addEventListener('click', (e) => { const x = e.target.closest?.('[data-x]'); if (x && inApp) { e.preventDefault(); history.back(); return; } clicked = e.target.closest?.('a[href^="#"]')?.getAttribute('href') ?? null; picked = e.target.closest?.('.rw-i a') ?? null; }); let inApp = false;
 const wait = (s) => new Promise((r) => (calm.on ? r() : gsap.delayedCall(s, r))), hide = (el) => (el && !calm.on ? gsap.to(el, { autoAlpha: 0, duration: 0.26, ease: 'power2.in' }).then() : Promise.resolve()), toY = (y) => { scrollTo(0, y); lenis?.resize(); lenis?.scrollTo(y, { immediate: true, force: true }); lastY = y; };
 async function show(to, from) {
-  menu(false); closeBox(); const toHome = to.name === 'home', link = clicked === location.hash; clicked = null; if (toHome && from?.name === 'home') return jump(to.section); if (from?.name === 'home') homeY = scrollY;
+  menu(false); closeBox(); const toHome = to.name === 'home', link = clicked === location.hash; clicked = null; if (toHome && from?.name === 'home') return jump(to.section); if (from?.name === 'home') homeY = scrollY; if (toHome && to.section && (link || !from)) aim(to.section); else goal = null;
   const my = ++turn, p = to.name === 'shoe' ? byId(to.id) : null, out = !from ? null : from.name === 'home' ? home : page, i = ORDER.indexOf(p), stop = () => my !== turn; inApp = !!p && (from?.name === 'home' || (from?.name === 'shoe' && inApp && !link)); if (from?.name === 'shoe' && p) inApp = false;
   document.body.classList.add('moving'); if (cad && !toHome) { cadOff(); cad.pop = 0; } if (ring) { ring.on = false; cx.classList.remove('on'); } 
   // scelta da "Next one": la foto resta dov'e' finche' la scarpa vera non e' pronta a prenderne il posto
@@ -198,7 +198,7 @@ function flight(p, from, pick) {
   return async () => { await Promise.race([a.job, after(1.6)]).catch(() => {}); if (cur !== p) return; hold = false; printWord(p.id, 'sheet', 0.95, 0.12); after(1).then(() => (pace = 2.4)); await after(0.42); };
 }
 const sectionY = (s) => { if (s === 'collection') return M.T; const e = $('#s-' + s); return e ? e.getBoundingClientRect().top + scrollY + (s === 'process' ? 4 : innerWidth * ({ motion: -0.1 }[s] || 0)) : 0; };
-let auto = false; function jump(s) { const y = s ? sectionY(s) : 0, end = () => { auto = false; if (s !== 'collection') focusOn($('#s-' + s) || $('#main')); }; if (calm.on || !lenis) { scrollTo(0, y); end(); } else { auto = true; lenis.scrollTo(y, { duration: s === 'collection' && scrollY < M.T ? 1.5 : clamp(Math.abs(y - scrollY) / 3800, 0.9, 2.4), easing: (x) => (s === 'collection' ? x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 : 1 - (1 - x) ** 4), onComplete: end }); } }
+let auto = false; function jump(s) { aim(s); const y = s ? sectionY(s) : 0, end = () => { auto = false; if (s !== 'collection') focusOn($('#s-' + s) || $('#main')); }; if (calm.on || !lenis) { scrollTo(0, y); end(); } else { auto = true; lenis.scrollTo(y, { duration: s === 'collection' && scrollY < M.T ? 1.5 : clamp(Math.abs(y - scrollY) / 3800, 0.9, 2.4), easing: (x) => (s === 'collection' ? x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 : 1 - (1 - x) ** 4), onComplete: end }); } }
 
 let reels = null; function wireSheet(p) {
   const list = others(p), warm = (k) => stage?.load(A[ORDER.indexOf(list[(k + list.length) % list.length])], 'lo'); row = new Row($('.rw', page), list, (k) => { warm(k); warm(k + 1); warm(k - 1); }); // modelli pronti prima del clic: quello al centro e i due vicini
@@ -220,6 +220,18 @@ const mb = $('.mb'), navEl = $('.nav'); function menu(on) { if (document.body.cl
 mb.addEventListener('click', () => menu(mb.getAttribute('aria-expanded') !== 'true')); navEl.addEventListener('click', (e) => e.target.closest('a') && menu(false)); PHONE.addEventListener('change', () => menu(false));
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (document.body.classList.contains('menu')) { menu(false); mb.focus(); } else if (route.now?.name === 'shoe') $('.x').click(); });
 
+// ---------- "sei qui": un blocco bianco sulla voce del menu della sezione che hai davanti (.nav i). Vale anche in fondo alle schede. Splash e pagine legali: spento
+const tabs = $$('.nav a'), mark = $('.nav i'), parts = TABS.slice(1).map((s) => $('#s-' + s)); let here = -1, held = 0, goal = null, goalY = null;
+const aim = (s) => { goal = s ? TABS.indexOf(s) : -1; goalY = null; }; // voce toccata: il segno ci va subito, senza fermarsi su quelle in mezzo, e ci resta finche' non si scorre
+const seat = () => { const a = tabs[held].getBoundingClientRect(), n = navEl.getBoundingClientRect(); for (const [k, v] of [['x', a.left - n.left], ['w', a.width], ['y', a.top - n.top], ['h', a.height]]) mark.style.setProperty('--' + k, v.toFixed(2) + 'px'); }, seatNow = () => { mark.classList.add('now'); seat(); mark.getBoundingClientRect(); mark.classList.remove('now'); };
+const spots = new ResizeObserver(seatNow); [navEl, ...tabs].forEach((e) => spots.observe(e));
+function spot(y) {
+  if (goal !== null) { if (auto || document.body.classList.contains('moving')) return goal; goalY ??= y; if (Math.abs(y - goalY) < 3) return goal; goal = null; }
+  if (rest.hidden || (!home.hidden && y < M.T / 2)) return -1; if (y + innerHeight > document.documentElement.scrollHeight - 3) return parts.length;
+  return parts.filter((e, i) => (i || !stage ? e.getBoundingClientRect().top < innerHeight / 2 : y > M.proc.a - M.H * 0.1)).length; // in 3D il processo comincia quando sparisce l'ultima frase, non quando arriva la sezione
+}
+function point(k) { if (k === here) return; const was = here; here = k; if (k >= 0) { held = k; mark.classList.toggle('b', k < was); was < 0 ? seatNow() : seat(); } mark.classList.toggle('off', k < 0); tabs.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'))); }
+
 // ---------- puntatore
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag.on !== e.pointerId) return; const k = e.pointerType === 'mouse' ? 0.0072 : 0.0088, ax = (e.clientY - drag.py) * k, ay = (e.clientX - drag.px) * k, dt = Math.max(4, e.timeStamp - drag.t) / 1000; drag.px = e.clientX; drag.py = e.clientY; drag.t = e.timeStamp; drag.far += Math.hypot(ax, ay) / k; turnBy(ax, ay); drag.wx += (ax / dt - drag.wx) * 0.4; drag.wy += (ay / dt - drag.wy) * 0.4; }, { passive: true });
 // nella scheda la scarpa si gira con mouse o dito in ogni direzione, segue la mano, prosegue un po' e resta dove la lasci. Un clic o le frecce la girano senza trascinare
@@ -239,7 +251,7 @@ function hint(now, dy) { if (dy || at !== tipAt) moved = now; tipAt = at; const 
 // la pagina copre tutto lo schermo? Le sezioni piene attaccate una all'altra contano come una sola: allora la scena 3D sotto non si disegna
 const solidNow = () => { let edge = 0; for (const e of $$('.solid, .foot')) { if (e.closest('[hidden]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.top <= edge + 1 && r.bottom > edge) edge = r.bottom; } return edge >= innerHeight; };
 const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'), mar = $('.mar'), marIn = mar.firstElementChild; function tick(now) {
-  requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); if (drag.on === null && (drag.wx || drag.wy)) { turnBy(drag.wx * dt, drag.wy * dt); const f = Math.exp(-dt * 3.2); drag.wx *= f; drag.wy *= f; if (Math.hypot(drag.wx, drag.wy) < 0.01) drag.wx = drag.wy = 0; }
+  requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); point(spot(y)); if (drag.on === null && (drag.wx || drag.wy)) { turnBy(drag.wx * dt, drag.wy * dt); const f = Math.exp(-dt * 3.2); drag.wx *= f; drag.wy *= f; if (Math.hypot(drag.wx, drag.wy) < 0.01) drag.wx = drag.wy = 0; }
   row?.tick(dt); if (!rest.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
   if (dy && !calm.on) { const b = mar.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) marIn.style.transform = `translate3d(${(-(innerHeight - b.top) * 0.55).toFixed(1)}px,0,0)`; } // la scritta in fondo si muove solo con la pagina
   if (!stage) return; settle(y, vel); hint(now, dy); stage.r.userData.tick(now); stage.visible = !!parked || !solidNow(); ring.tick(dt); if (mode === 'home') atHome(y); else if (mode === 'shoe') atSheet(y); else { stage.u.uInk.value *= 0.8; stage.u.uRing.value *= 0.8; halo(0, 0, 400, 0); }
