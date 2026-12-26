@@ -10,6 +10,13 @@ export { asset };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 
+// Scarpe con la grana (L4NGA, L4NGA SLIDE): la mesh e' liscia, il rilievo vero sta in due texture.
+// nor = scarto fra la normale vera e quella liscia (grigio = niente), aux = incavi, zona ZellerMesh, ombre.
+const DETAIL = new Set(['l4nga', 'l4nga-slide']), detail = new Map(), dot = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
+const FLAT = dot(128, 128, 128), PLAIN = dot(128, 0, 0), texLoader = new THREE.TextureLoader();
+const small = matchMedia('(max-width: 700px)').matches, tex = (id, k) => texLoader.loadAsync(asset(`models/${id}.${k}`)); // telefono: texture a meta'; webp per chi non legge gli avif
+const loadDetail = (id) => { if (!detail.has(id)) detail.set(id, Promise.all(['nor', 'aux'].map((k) => tex(id, small ? `${k}-s.avif` : `${k}.avif`).catch(() => again(() => tex(id, `${k}-s.webp`))).then((t) => { t.flipY = false; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; }))).then(([nor, aux]) => ({ nor, aux })).catch((e) => { detail.delete(id); throw e; })); return detail.get(id); };
+
 // Angolo di stampa in gradi, dai file di produzione: 120 sneaker, 100 slide e infradito.
 export const ANGLE = { 'ja1pur': 120, 'ja1pur-slide': 100, 'marrak3ch': 120, 'l4nga': 120, 'l4nga-slide': 100, 'tokyo2-geta': 100, 'tokyo2-setta': 100 };
 export const printAxis = (id) => { const a = THREE.MathUtils.degToRad(ANGLE[id] ?? 120); return new THREE.Vector3(Math.sin(a), Math.cos(a), 0); };
@@ -33,7 +40,7 @@ export function rangeOf(geo, axis) {
 export const again = (job, n = 2) => job().catch((e) => (n ? new Promise((r) => setTimeout(r, 700)).then(() => again(job, n - 1)) : Promise.reject(e)));
 export function loadGeometry(id, lod = 'lo') {
   const key = `${id}.${lod}`;
-  if (!cache.has(key)) cache.set(key, again(() => loader.loadAsync(asset(`models/${key}.glb`))).catch((e) => { cache.delete(key); throw e; }).then((g) => {
+  if (!cache.has(key)) cache.set(key, Promise.all([again(() => loader.loadAsync(asset(`models/${key}.glb`))), DETAIL.has(id) && lod !== 'xs' ? loadDetail(id) : null]).catch((e) => { cache.delete(key); throw e; }).then(([g, tex]) => {
     let mesh; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh) mesh = o; });
     const src = mesh.geometry, geo = new THREE.BufferGeometry(), m = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m);
     const p = src.attributes.position, n = src.attributes.normal, N = p.count, P = new Float32Array(N * 3), NN = new Float32Array(N * 3), v = new THREE.Vector3();
@@ -42,8 +49,9 @@ export function loadGeometry(id, lod = 'lo') {
     const c = src.attributes.color, uv = src.attributes.uv, D = new Float32Array(N * 4); // AO, zona mesh, coordinate mesh in mm
     for (let i = 0; i < N; i++) { D[i * 4] = c.getX(i); D[i * 4 + 1] = c.getY(i); if (uv) { D[i * 4 + 2] = uv.getX(i); D[i * 4 + 3] = uv.getY(i); } }
     geo.setAttribute('aData', new THREE.BufferAttribute(D, 4)); geo.setIndex(src.index);
+    if (tex) { const a = src.attributes.uv1, A = new Float32Array(N * 2); for (let i = 0; i < N; i++) { A[i * 2] = a.getX(i); A[i * 2 + 1] = a.getY(i); } geo.setAttribute('aAtlas', new THREE.BufferAttribute(A, 2)); }
     geo.computeBoundingBox(); geo.computeBoundingSphere();
-    const axis = printAxis(id); geo.userData = { id, lod, axis, range: rangeOf(geo, axis), surf: !!uv }; src.dispose(); return geo;
+    const axis = printAxis(id); geo.userData = { id, lod, axis, range: rangeOf(geo, axis), surf: !!uv, tex }; src.dispose(); return geo;
   }));
   return cache.get(key);
 }
@@ -57,12 +65,12 @@ export function studioEnv(renderer, { fill = 0.24, key = 1 } = {}) {
 }
 
 const VERT_HEAD = `#include <common>
-attribute vec4 aData; varying vec4 vData; varying vec3 vObj; varying vec3 vAxisV; uniform vec3 uAxis;
+attribute vec4 aData; attribute vec2 aAtlas; varying vec2 vAtlas; varying vec3 vNob; varying vec4 vData; varying vec3 vObj; varying vec3 vAxisV; uniform vec3 uAxis;
 #ifdef SLICES
 attribute float aSlab; varying float vSlabId; varying vec3 vCamO; uniform vec4 uSpread; uniform float uTime; uniform float uCount; uniform vec3 uCutAxis; uniform vec2 uRange;
 #endif`;
 const VERT_BODY = `#include <begin_vertex>
-vData = aData; vObj = position; vAxisV = normalMatrix * uAxis;
+vData = aData; vAtlas = aAtlas; vNob = normal; vObj = position; vAxisV = normalMatrix * uAxis;
 #ifdef SLICES
   vSlabId = aSlab; float mid = (uCount - 1.0) * 0.5; float k = (aSlab - mid) / uCount;
   float wave = sin(uTime * 1.1 + aSlab * 0.55) * uSpread.y;
@@ -71,7 +79,7 @@ vData = aData; vObj = position; vAxisV = normalMatrix * uAxis;
   vCamO = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - off;
 #endif`;
 const FRAG_HEAD = `#include <common>
-varying vec4 vData; varying vec3 vObj; varying vec3 vAxisV; uniform vec3 uAxis; uniform vec3 uCutAxis; uniform vec2 uRange; uniform vec2 uSlab; uniform float uLine; uniform vec3 uLineColor; uniform float uLayers; uniform float uPitch; uniform float uSlit; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uBounce;
+varying vec4 vData; varying vec2 vAtlas; varying vec3 vNob; varying vec3 vObj; varying vec3 vAxisV; uniform sampler2D uNor; uniform sampler2D uAux; uniform float uTex; uniform mat3 normalMatrix; uniform vec3 uAxis; uniform vec3 uCutAxis; uniform vec2 uRange; uniform vec2 uSlab; uniform float uLine; uniform vec3 uLineColor; uniform float uLayers; uniform float uPitch; uniform float uSlit; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uBounce;
 #ifdef SLICES
 varying float vSlabId; varying vec3 vCamO; uniform float uCount;
 #endif
@@ -88,7 +96,9 @@ export function foamMaterial(id, color = 'oat', { slices = false, layers = 1, pi
     uAxis: { value: axis }, uCutAxis: { value: axis.clone() }, uRange: { value: new THREE.Vector2(-2, 2) }, uSlab: { value: new THREE.Vector2(-9, 9) },
     uLine: { value: -9 }, uLineW: { value: 0.02 }, uLineColor: { value: new THREE.Color(line) }, uLayers: { value: layers }, uPitch: { value: pitch }, uSlit: { value: 1 },
     uCap: { value: new THREE.Color(f.cap) }, uRim: { value: new THREE.Color(f.hex) }, uBounce: { value: new THREE.Color(f.bg) }, uSpread: { value: new THREE.Vector4() }, uTime: { value: 0 }, uCount: { value: 1 },
+    uNor: { value: FLAT }, uAux: { value: PLAIN }, uTex: { value: 0 },
   };
+  m.onBeforeRender = (r, sc, cam, geo) => { const t = geo.userData.tex; u.uNor.value = t ? t.nor : FLAT; u.uAux.value = t ? t.aux : PLAIN; u.uTex.value = t ? 1 : 0; };
   if (slices) m.defines = { ...m.defines, SLICES: '' };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -101,14 +111,20 @@ export function foamMaterial(id, color = 'oat', { slices = false, layers = 1, pi
         float s0 = vSlabId / uCount, s1 = (vSlabId + 1.0) / uCount; if (prbQ < s0 || prbQ > s1) discard;
         #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec3 aux = vec3(0.502, vData.y, 1.0);
+        if (uTex > 0.0) { // normale liscia + scarto, nello spazio della scarpa: vale a ogni misura. Dove le mipmap fondono i puntini la normale si accorcia: li' diventa solo piu' opaca, senza scintille
+          vec2 at = vAtlas / 0.9985; float on = step(vAtlas.x, 0.9995); aux = mix(vec3(0.502, vData.y, vData.x), texture2D(uAux, at).rgb, on); vec3 no = normalize(vNob) + on * (texture2D(uNor, at).rgb * 255.0 - 128.0) / 127.0; float nl = clamp(length(no), 0.05, 1.0);
+          normal = normalize(normalMatrix * no) * (gl_FrontFacing ? 1.0 : -1.0); roughnessFactor = sqrt(roughnessFactor * roughnessFactor + 0.55 * (1.0 - nl)); }
+        float zm = uTex > 0.0 ? aux.g : vData.y;
         float hh = dot(vObj, uAxis) / uPitch, fwh = fwidth(hh), fade = (1.0 - smoothstep(0.24, 0.7, fwh)) * uLayers;
         vec3 ax = normalize(vAxisV), tg = ax - normal * dot(ax, normal); float tl = length(tg), ph = hh * 6.2831853;
-        normal = normalize(normal - tg * cos(ph) * 0.42 * fade * (1.0 - 0.5 * vData.y));
-        float cov = 0.0, slit = vData.y > 0.02 ? prbSlits(vData.zw, cov) * smoothstep(0.4, 0.7, vData.y) * uSlit : 0.0;`)
+        normal = normalize(normal - tg * cos(ph) * 0.42 * fade * (1.0 - 0.5 * zm));
+        float cov = 0.0, slit = zm > 0.02 ? prbSlits(vData.zw, cov) * smoothstep(0.4, 0.7, zm) * uSlit : 0.0;
+        if (uTex > 0.0) { vec2 du = dFdx(vData.zw), dv = dFdy(vData.zw); vec3 pu = dFdx(vObj) * 100.0, pv = dFdy(vObj) * 100.0; float real = length(cross(pu, pv)); slit *= smoothstep(0.3, 0.55, abs(du.x * dv.y - du.y * dv.x) / max(real, 1e-6)); } // dove il disegno si stira troppo (tallone) la fessura sparisce`)
       .replace('#include <opaque_fragment>', `
-        float ao = clamp(vData.x, 0.0, 1.0); vec3 al = diffuseColor.rgb;
+        float ao = clamp(uTex > 0.0 ? aux.b : vData.x, 0.0, 1.0); vec3 al = diffuseColor.rgb;
         vec3 aoc = max(vec3(ao), ((ao * (2.0404 * al - 0.3324) + (-4.7951 * al + 0.6417)) * ao + (2.7552 * al + 0.6903)) * ao);
-        outgoingLight *= aoc * mix(1.0, ao, 0.3);
+        outgoingLight *= aoc * mix(1.0, ao, 0.3); outgoingLight *= clamp(1.0 + (aux.r - 0.502) * 1.5, 0.35, 1.25); // incavi piu' scuri, cime piu' chiare
         float up = inverseTransformDirection(normal, viewMatrix).y; outgoingLight += al * uBounce * (0.5 - 0.5 * up) * (0.5 - 0.5 * up) * 0.42 * ao; // rimbalzo del fondo
         float lum = dot(outgoingLight, vec3(0.299, 0.587, 0.114)); outgoingLight *= mix(pow(al / max(max(al.r, al.g), max(al.b, 0.001)), vec3(0.45)), vec3(1.0), smoothstep(0.05, 0.7, lum)); // ombre calde, solo tinta
         float fres = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0); outgoingLight += (uRim * 0.10 + 0.012) * fres * ao;
@@ -151,12 +167,12 @@ export async function sliceGeometry(id, count = 22, lod = 'lo') {
   const key = `${id}.${lod}.${count}`; if (sliceCache.has(key)) return sliceCache.get(key);
   const g = await loadGeometry(id, lod), p = g.attributes.position.array, n = g.attributes.normal.array, d = g.attributes.aData.array, ix = g.index.array, ax = g.userData.axis, [h0, h1] = g.userData.range.toArray();
   const q = new Float32Array(p.length / 3); for (let i = 0; i < q.length; i++) q[i] = (p[i * 3] * ax.x + p[i * 3 + 1] * ax.y + p[i * 3 + 2] * ax.z - h0) / (h1 - h0) * count;
-  const P = [], N = [], D = [], S = [], I = [], maps = Array.from({ length: count }, () => new Map());
+  const T = g.attributes.aAtlas?.array, P = [], N = [], D = [], S = [], I = [], A = [], maps = Array.from({ length: count }, () => new Map());
   for (let t = 0; t < ix.length; t += 3) {
     const v = [ix[t], ix[t + 1], ix[t + 2]], a = Math.max(0, Math.floor(Math.min(q[v[0]], q[v[1]], q[v[2]]))), b = Math.min(count - 1, Math.floor(Math.max(q[v[0]], q[v[1]], q[v[2]])));
-    for (let k = a; k <= b; k++) for (const w of v) { let r = maps[k].get(w); if (r === undefined) { r = S.length; maps[k].set(w, r); P.push(p[w * 3], p[w * 3 + 1], p[w * 3 + 2]); N.push(n[w * 3], n[w * 3 + 1], n[w * 3 + 2]); D.push(d[w * 4], d[w * 4 + 1], d[w * 4 + 2], d[w * 4 + 3]); S.push(k); } I.push(r); }
+    for (let k = a; k <= b; k++) for (const w of v) { let r = maps[k].get(w); if (r === undefined) { r = S.length; maps[k].set(w, r); P.push(p[w * 3], p[w * 3 + 1], p[w * 3 + 2]); N.push(n[w * 3], n[w * 3 + 1], n[w * 3 + 2]); D.push(d[w * 4], d[w * 4 + 1], d[w * 4 + 2], d[w * 4 + 3]); S.push(k); if (T) A.push(T[w * 2], T[w * 2 + 1]); } I.push(r); }
   }
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('aData', new THREE.Float32BufferAttribute(D, 4)); o.setAttribute('aSlab', new THREE.Float32BufferAttribute(S, 1)); o.setIndex(I);
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('aData', new THREE.Float32BufferAttribute(D, 4)); o.setAttribute('aSlab', new THREE.Float32BufferAttribute(S, 1)); o.setIndex(I); if (T) o.setAttribute('aAtlas', new THREE.Float32BufferAttribute(A, 2));
   o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 12); o.boundingBox = g.boundingBox.clone(); o.userData = { ...g.userData, count }; sliceCache.set(key, o); return o;
 }
 export async function makeSlices(id, color, count = 22, lod = 'lo') {
