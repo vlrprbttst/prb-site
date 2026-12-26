@@ -6,7 +6,7 @@ Nero e bianco. Il colore arriva solo dalle scarpe.
 | Nome | Valore | Uso |
 | --- | --- | --- |
 | Nero carta | `#151517` + grana | sfondo ovunque: palco, menu, sezioni, piè di pagina |
-| Bianco | `#f2f1ee` | testi, loghi, bottoni, banner cookie |
+| Bianco | `#f2f1ee` | testi, loghi, bottoni |
 | Grigio | `#b6b5b1` | note piccole |
 | Grigio fondo | `#3e3e40` | logo gigante dietro la scarpa nelle schede |
 
@@ -14,7 +14,7 @@ Nero e bianco. Il colore arriva solo dalle scarpe.
 
 **Scarpe**: colore di partenza solo `black`, `oat` o `stone`. JA1PUR SLIDE oat, le altre in vendita nere. Giallo e lilla esistono solo come scelta nella scheda.
 
-**Foto e reel**: sempre a colori. Video sempre muti e senza traccia audio.
+**Foto e reel**: sempre a colori. Video sempre muti e senza traccia audio. Mai didascalie a schermo: la descrizione sta solo nel testo alternativo.
 
 ## Forma
 Una sola inclinazione, 13,5 gradi: quella del logo PRB. Taglia bottoni, frecce, cursore Layers, campioni colore, reel, linea del caricamento e bordo delle sezioni.
@@ -26,6 +26,7 @@ Una sola inclinazione, 13,5 gradi: quella del logo PRB. Taglia bottoni, frecce, 
 
 ## Materiale 3D
 La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse, 100° per ciabatte e infradito), fessure della mesh, ombre negli incavi. La stampa va sempre dal tallone alla punta.
+- MARRAK3CH: suola con spigoli netti, facce piatte che restano piatte.
 - L4NGA e L4NGA SLIDE: forma liscia più due texture per i puntini della suola. Da lontano si sfumano da sole, niente rumore.
 
 ## Movimento
@@ -34,17 +35,20 @@ La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse
 - **Carosello**: piatto visto dall'alto, frecce, tastiera, trascinamento.
 - **Process**: cinque passi, cinque scarpe diverse, scelte a caso a ogni caricamento (mai quella della splash).
 - **Design**, il primo passo: finestra di un programma 3D. Un cubo si allunga, si taglia, diventa la maglia della scarpa, si liscia, poi prende il materiale vero. Solo bianco, nero e grigi. Scarpe usate: tutte tranne GETA e SETTA, la fascetta si fonde con la suola quando la maglia si semplifica.
-- **Reel**: due strisce inclinate da trascinare (mouse, dito, frecce, tastiera). Scivolano un poco anche con lo scroll.
-- **Scheda**: la scarpa viene avanti, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni.
+- **Scroll down**: in Process, se per 3 secondi non si scorre, compare una freccia con la scritta. Sparisce appena si scorre; toccarla porta al passo dopo.
+- **Reel**: tre strisce inclinate da trascinare (mouse, dito, frecce, tastiera). Scivolano un poco anche con lo scroll.
+- **Reel e foto a tutto schermo**: si allargano dal punto toccato. Frecce avanti e indietro senza fine, anche col dito e con la tastiera.
+- **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Dopo "Next one" la pagina continua con Process, reel, FAQ e contatti.
 - Nessun bottone pausa nel menu. Sotto i titoli dei video c'è solo un link "Pause videos": lo chiede la regola di accessibilità sui contenuti che si muovono da soli (WCAG 2.2.2). Se il dispositivo chiede meno movimento, il sito parte fermo.
 
 ## Menu
 Trasparente solo a scroll zero. Appena si scorre prende carta nera e filo sotto.
 
 ## Voce
-Solo inglese. Frasi corte, concrete, un po' asciutte. Il numero nascosto nel nome si lascia scoprire. Niente promesse ecologiche, niente superlativi.
+Solo inglese. Frasi corte, concrete, un po' asciutte. Si parla sempre di "noi": la scarpa è di PRB, Zellerfeld è il partner che la stampa e la spedisce. Il numero nascosto nel nome si lascia scoprire. Niente promesse ecologiche, niente superlativi.
 
 ## Regole fisse
 - L4NGA e L4NGA SLIDE: COMING SOON. TOKYO2 GETA e SETTA: COMING THIS SUMMER.
-- Ogni immagine o video fatto con IA lo dice sotto. Le foto vere pure.
-- Il prezzo riporta il giorno in cui è stato letto: quello valido è su Zellerfeld.
+- Cosa è fatto in 3D e con IA sta nel testo alternativo e, in una frase, nella pagina "Legal notice".
+- Nessun dato personale: solo "PRB" e l'email.
+- Il giorno in cui è stato letto il prezzo sta solo nella "Legal notice".

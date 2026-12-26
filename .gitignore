@@ -10,5 +10,4 @@ tools/*
 !tools/perf.mjs
 !tools/covers.mjs
 !tools/crawl.mjs
-!tools/consent.mjs
 !tools/contrast.mjs

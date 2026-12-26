@@ -99,7 +99,7 @@ export const byId = (id) => PRODUCTS.find((p) => p.id === id);
 export const isLive = (p) => p.status === 'live';
 export const COLORS = { black: 'Black', oat: 'Oat', stone: 'Stone', yellow: 'Yellow', lilac: 'Lilac' };
 
-// Foto: 'vera-' = scattate davvero al campione. Tutte le altre sono generate con IA e lo dicono (AI Act, art. 50).
+// Foto: 'vera-' = scattate davvero al campione, tutte le altre sono generate con IA. Descrizione e tipo si sentono solo con lo screen reader; per tutti lo dice la Legal notice (AI Act, art. 50).
 export const isReal = (photo) => photo.startsWith('vera-');
 export const PHOTO_ALT = {
   'ja1pur-spiaggia': 'A guy on a beach chair wearing yellow JA1PUR; behind him a ship smokes on the horizon',
@@ -132,12 +132,13 @@ export const PHOTO_ALT = {
   'vera-balcone': 'A black MARRAK3CH in three-quarter view, plants on a balcony behind',
 };
 // Reel: tutti senza traccia audio. Quelli di 'reel massivo' sono girati per intero con l'IA, gli altri nascono dai modelli 3D.
-const AI = new Set(['ja1pur-gradini', 'ja1pur-rosa', 'ja1pur-roma', 'ja1pur-palazzo', 'ja1pur-aquiloni', 'slide-mare', 'slide-cemento', 'slide-ruggine', 'slide-portico', 'marrak3ch-tramonto', 'marrak3ch-neve', 'marrak3ch-citta', 'marrak3ch-sale', 'marrak3ch-verde']);
+const AI = new Set(['ja1pur-gradini', 'ja1pur-rosa', 'ja1pur-roma', 'ja1pur-palazzo', 'ja1pur-aquiloni', 'ja1pur-deserto', 'ja1pur-cerate', 'ja1pur-neve', 'slide-mare', 'slide-cemento', 'slide-ruggine', 'slide-portico', 'slide-lanterne', 'slide-tropici', 'marrak3ch-tramonto', 'marrak3ch-neve', 'marrak3ch-citta', 'marrak3ch-sale', 'marrak3ch-verde', 'marrak3ch-barche', 'marrak3ch-festa']);
 export const isAiReel = (n) => AI.has(n);
-// le due strisce di 'In motion': la prima parte da sinistra, la seconda da destra
+// le tre strisce di 'In motion': la seconda va al contrario delle altre due
 export const STRIPS = [
   ['extra-unidentified', 'ja1pur-rosa', 'l4nga-metro', 'marrak3ch-tramonto', 'geta-galleria', 'slide-mare', 'setta-piscina', 'marrak3ch-specchi', 'ja1pur-palazzo', 'l4nga-neve', 'slide-portico', 'geta-pioggia', 'marrak3ch-sale', 'ja1pur-stampe', 'l4nga-slide-cubo', 'slide-pavimenti', 'extra-infinito'],
   ['slide-torre', 'marrak3ch-neve', 'l4nga-slide-vite', 'ja1pur-aquiloni', 'setta-timbri', 'marrak3ch-citta', 'l4nga-discoteca', 'geta-domino', 'slide-cemento', 'marrak3ch-notte', 'setta-inchiostro', 'marrak3ch-verde', 'l4nga-pezzi', 'ja1pur-gradini', 'l4nga-slide-lampi', 'ja1pur-citta', 'geta-eclissi', 'extra-affissioni'],
+  ['marrak3ch-barche', 'l4nga-nastri', 'ja1pur-deserto', 'extra-orologio', 'slide-lanterne', 'setta-scala', 'marrak3ch-festa', 'l4nga-slide-rompicapo', 'ja1pur-cerate', 'geta-ombre', 'slide-proiettore', 'extra-cielo', 'marrak3ch-prismi', 'l4nga-scala', 'ja1pur-neve', 'slide-tropici', 'l4nga-slide-blocchi', 'extra-tramonti'],
 ];
 export const REEL_ALT = {
   'ja1pur-citta': 'Yellow JA1PUR on someone’s feet, on a red clay rooftop',
@@ -147,6 +148,12 @@ export const REEL_ALT = {
   'ja1pur-roma': 'Portraits and steps in a sunny old town, in oat and lilac JA1PUR',
   'ja1pur-palazzo': 'JA1PUR on the steps of a yellow stepwell',
   'ja1pur-aquiloni': 'People running, playing and flying kites on the rooftops, in JA1PUR',
+  'ja1pur-deserto': 'Friends on a desert road in JA1PUR: an old car, a diner, a water tower, red rocks at the end',
+  'ja1pur-cerate': 'JA1PUR in the underground: long raincoats, a green tunnel, a train going by, puddles',
+  'ja1pur-neve': 'JA1PUR in the snow: an orange cable car, puffer jackets, a wooden hut',
+  'slide-lanterne': 'JA1PUR SLIDE at a night market, under rows of red lanterns',
+  'slide-tropici': 'JA1PUR SLIDE on an island: red roofs, a hibiscus flower, waves breaking on a wall',
+  'slide-proiettore': 'Faces, a zebra crossing and neon lights projected on a floating JA1PUR SLIDE',
   'slide-mare': 'JA1PUR SLIDE by the sea: a harbour, an orange tree, white walls through a fisheye lens',
   'slide-cemento': 'JA1PUR SLIDE on concrete stairs, on a sports court and at the edge of a pool',
   'slide-ruggine': 'JA1PUR SLIDE on worn steps, on a rooftop and on a painted street',
@@ -160,6 +167,9 @@ export const REEL_ALT = {
   'marrak3ch-citta': 'MARRAK3CH along a harbour with coloured houses, a bike lane and a zebra crossing',
   'marrak3ch-sale': 'MARRAK3CH on a salt desert, with people lying down like the hours of a clock',
   'marrak3ch-verde': 'MARRAK3CH in an empty building with green walls and red stairs',
+  'marrak3ch-barche': 'MARRAK3CH on wet sand and on a pier, among painted fishing boats, until sunset',
+  'marrak3ch-festa': 'MARRAK3CH at a street party under paper flags, then running across a big square',
+  'marrak3ch-prismi': 'Yellow MARRAK3CH through turning panels: steps in the rain, lanterns, a hall of mirrors',
   'geta-domino': 'A line of oat TOKYO2 GETA falling like dominoes',
   'geta-giardino': 'A stone TOKYO2 GETA over raked sand, like a dry garden',
   'geta-pioggia': 'A lilac TOKYO2 GETA turning above rippling water',
@@ -178,13 +188,20 @@ export const REEL_ALT = {
   'l4nga-discoteca': 'A crowd dancing in a concrete hall, L4NGA under green light',
   'l4nga-metro': 'An oat L4NGA in front of a metro train with L4NGA written on it',
   'l4nga-pezzi': 'A black L4NGA opening into slices and closing again',
+  'l4nga-nastri': 'L4NGA turning among black, grey and oat ribbons with its name on them',
+  'l4nga-scala': 'L4NGA climbing a concrete staircase that never ends',
   'l4nga-slide-lampi': 'A stone L4NGA SLIDE falling frame by frame, as if under a strobe',
   'l4nga-slide-vite': 'An oat L4NGA SLIDE twisting around itself',
   'l4nga-slide-cubo': 'L4NGA SLIDE in a glass case full of snow',
   'l4nga-slide-grana': 'Light sliding over L4NGA SLIDE in black, oat and stone',
   'l4nga-slide-derapata': 'L4NGA SLIDE drifting on asphalt with its name painted on it',
   'l4nga-slide-carotaggio': 'A round slab of concrete opens and an oat L4NGA SLIDE comes out',
+  'l4nga-slide-rompicapo': 'A puzzle cube turning until L4NGA SLIDE appears on it',
+  'l4nga-slide-blocchi': 'Blocks of concrete sliding open and shut around L4NGA SLIDE',
   'extra-unidentified': 'A giant MARRAK3CH floats above the city at sunset',
   'extra-infinito': 'An infinite zoom through the holes of a lilac shoe',
   'extra-affissioni': 'Someone walks past PRB posters',
+  'extra-orologio': 'Little people lie down like the hours of a clock, then line up to write PRB',
+  'extra-cielo': 'JA1PUR and MARRAK3CH written huge in the sky, behind the people wearing them',
+  'extra-tramonti': 'People against the sun, one sunset after the other, until PRB appears in the sky',
 };

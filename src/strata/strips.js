@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { $, $$, t, calm, reel } from './app.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export const stripHtml = (list, i) => `<div class="mo-w"><div class="mo-r" data-dir="${i ? 1 : -1}" data-lenis-prevent-horizontal role="group" aria-label="${t('strip', { n: i + 1 })}"><div class="mo-t">${list.map(reel).join('')}</div></div>${[-1, 1].map((d) => `<button type="button" class="ar mo-a" data-go="${d}" aria-label="${t(d < 0 ? 'reelsPrev' : 'reelsNext')}, ${t('strip', { n: i + 1 })}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`).join('')}</div>`;
+export const stripHtml = (list, i) => `<div class="mo-w"><div class="mo-r" data-dir="${i % 2 ? 1 : -1}" data-lenis-prevent-horizontal role="group" aria-label="${t('strip', { n: i + 1 })}"><div class="mo-t">${list.map(reel).join('')}</div></div>${[-1, 1].map((d) => `<button type="button" class="ar mo-a" data-go="${d}" aria-label="${t(d < 0 ? 'reelsPrev' : 'reelsNext')}, ${t('strip', { n: i + 1 })}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`).join('')}</div>`;
 
 export class Strip {
   constructor(box) {
@@ -16,6 +16,8 @@ export class Strip {
     el.addEventListener('click', (e) => { if (this.moved) { e.preventDefault(); e.stopPropagation(); } }, true); el.addEventListener('dragstart', (e) => e.preventDefault());
   }
   stop() { this.v = 0; gsap.killTweensOf(this); }
+  // porta un reel al centro, subito: serve quando si chiude quello a tutto schermo
+  reveal(card) { this.stop(); const b = this.el.getBoundingClientRect(), r = card.getBoundingClientRect(); if (r.left >= b.left && r.right <= b.right) return; this.x = clamp(this.x + r.left - b.left - (b.width - r.width) / 2, 0, this.max); this.el.scrollLeft = this.x; this.put = this.el.scrollLeft; this.rest = 1.2; }
   measure() { const max = Math.max(0, this.el.scrollWidth - this.el.clientWidth), k = this.max ? this.x / this.max : this.dir < 0 ? 0 : 1; this.max = max; this.x = k * max; this.el.scrollLeft = this.x; this.put = this.el.scrollLeft; }
   // dy = di quanto e' scesa la pagina da un fotogramma all'altro
   tick(dt, dy) {
