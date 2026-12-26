@@ -1,0 +1,205 @@
+import '@fontsource-variable/archivo/wdth.css';
+import './style.css';
+import gsap from 'gsap';
+import Lenis from 'lenis';
+import { $, $$, html, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, photo, reel, reelsButton, watchReels, legalPage, legalLinks, instagramBox, split, links, ext, colorName, asset, owner } from './app.js';
+import { hasWebGL, ANGLE } from './shoe.js';
+import { Stage, markSvg, lite, KEYS } from './stage.js';
+import { Ring, ringHtml } from './ring.js';
+import { makeLoader } from './loader.js';
+import { Strip, stripHtml } from './strips.js';
+import { Cad, CadUi, cadHtml, CAGED, BEAT } from './cad.js';
+import { COPY } from './copy.js';
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
+const kf = (p, s) => { if (p <= s[0][0]) return s[0][1]; for (let i = 1; i < s.length; i++) if (p <= s[i][0]) return mix(s[i - 1][1], s[i][1], ss((p - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); return s.at(-1)[1]; };
+const loader = makeLoader($('.load'), { still: calm.on }), ORDER = PRODUCTS, app = $('#app');
+const [prb, zf, ...raw] = await Promise.all(['prb', 'zellerfeld', ...ORDER.map((p) => p.id)].map(markSvg)), marks = raw.map((svg) => { const v = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/); return { svg, ar: (v[2] / v[3]).toFixed(3) }; });
+
+// ---------- a ogni caricamento una scarpa diversa: l'ultima vista resta nella voce di cronologia della scheda, niente memoria del browser
+const seen = history.state?.shoe, asked = new URLSearchParams(location.search).get('shoe'), pool = ORDER.filter((p) => p.id !== seen), first = byId(asked) || pool[Math.floor(Math.random() * pool.length)];
+// Process: cinque passi, cinque scarpe diverse, a sorte. A ogni caricamento cambiano tutte, passo per passo; quella della splash resta fuori
+const LEN = [2.7, 1, 1, 1, 1], FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOT = FROM.at(-1) + LEN.at(-1), wish = new URLSearchParams(location.search).get('cast')?.split(',').filter(byId), was = history.state?.cast || [];
+const cast = (() => { if (wish?.length === 5) return wish; let best = null; for (let n = 0; n < 300; n++) { const c = ORDER.map((p) => p.id).filter((i) => i !== first.id); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } c.length = 5; if (!CAGED.includes(c[0])) continue; best ??= c; if (c.every((x, k) => x !== was[k])) return c; } return best; })();
+history.replaceState({ ...history.state, shoe: first.id, cast }, ''); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
+
+const NAV = [['collection', 'collection'], ['process', 'process'], ['motion', 'motion'], ['faq', 'faq'], ['contact', 'contact']].map(([s, k]) => `<a href="#/s/${s}">${t(k)}</a>`).join(''), ph = (s) => (/^\[/.test(s) ? `<mark class="ph">${s}</mark>` : s);
+app.innerHTML = `
+<header class="top"><a class="logo" href="#/" aria-label="PRB, ${t('home')}">${prb}</a>
+  <button type="button" class="mb" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
+  <nav class="nav" id="nav" aria-label="${t('menu')}">${NAV}</nav>
+  <a class="x" href="#/s/collection" data-x aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></header>
+<main id="main" tabindex="-1">
+<div id="home">
+  <section class="open" id="s-collection" aria-labelledby="h1"><div class="open-in">
+    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub')}</p><a class="btn" href="#/s/collection"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, first.color, { lazy: false })}</div>`}</div>
+    ${ringHtml(ORDER, marks, gl() ? null : still)}</div></section>
+  <section class="story" aria-label="PRB"><div class="story-in">${COPY.manifesto.map((m) => `<article class="st"><h2>${m.t}</h2><p>${m.x}</p></article>`).join('')}</div></section>
+  <section class="proc" id="s-process" aria-labelledby="pr-t"><div class="proc-in">${gl() ? cadHtml(byId(cast[0]).name) : ''}<h2 id="pr-t">${t('stepsTitle')}</h2><ol id="steps">${COPY.steps.map((s) => `<li class="ps"><h3>${s.t}</h3><p>${s.x}</p></li>`).join('')}</ol><svg class="dims" aria-hidden="true"><path/><text class="d1"></text><text class="d2"></text><text class="d3">${t('dims')}</text></svg></div></section>
+  <div class="solid" data-cut=".12">
+    <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><h2 id="mo-t">${t('motionT')}</h2><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
+      ${STRIPS.map(stripHtml).join('')}</section>
+    <section class="fq" id="s-faq" aria-labelledby="fq-t"><h2 id="fq-t">${t('faqT')}</h2><div class="fq-l">${COPY.faqItems.map((f, i) => `<div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-${i}"><span>${f.q}</span><i aria-hidden="true"></i></button></h3><div class="qa-x" id="qa-${i}" hidden><p>${f.a}</p></div></div>`).join('')}</div></section>
+    <section class="co" id="s-contact" aria-labelledby="co-t"><div><h2 id="co-t">${t('contactTitle')}</h2><p>${t('contactText')}</p><p class="co-l">${ext(links.instagram, '@prb.footwear')}${ext(links.zfHelp, t('zfHelp'))}</p></div><div class="ig" id="ig"></div></section>
+  </div>
+</div>
+<div id="page" hidden></div>
+</main>
+<footer class="foot"><div class="mar" aria-hidden="true"><div>${'<span>JA1PUR</span><span>TOKYO2</span><span>MARRAK3CH</span><span>L4NGA</span>'.repeat(4)}</div></div><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${ORDER.map((p) => `<a href="#/shoe/${p.id}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB. ${ph(owner.name)}, ${ph(owner.address)}. VAT ${ph(owner.vat)}</p></div></footer>`;
+function gl() { return (gl.ok ??= hasWebGL()); }
+instagramBox($('#ig')); document.documentElement.classList.toggle('no-gl', !gl());
+
+// ---------- scena
+const stage = gl() ? new Stage($('#gl')) : null, home = $('#home'), page = $('#page'), bar = $('.top'), cx = $('.cx'), A = stage ? ORDER.map((p) => stage.actor(p.id, p.color)) : [], ring = stage ? new Ring(cx, stage, ORDER) : null, CI = cast.map((id) => ORDER.findIndex((p) => p.id === id)), cad = stage ? (stage.cad = new Cad(stage)) : null, cadEl = $('.cad'), cadUi = cad ? new CadUi(cadEl, cad, byId(cast[0]).name) : null;
+let M = {}, mode = 'home', cur = null, homeY = 0, layer = 2, intro = false, lenis = null, last = 0, lastY = 0; const drag = { x: 0, y: 0, vx: 0, vy: 0, on: false, px: 0, py: 0 }, mouse = { x: 0, y: 0 };
+ring?.center(ORDER.indexOf(first), true);
+// apertura: 1,1 schermi per passare dalla splash al carosello, mezzo per guardarlo, mezzo per uscirne
+const PHONE = matchMedia('(max-width: 560px), (max-width: 760px) and (min-height: 521px)'), upright = () => stage.tall || PHONE.matches; // telefono in verticale: la scarpa sta sopra al testo, non di fianco
+function measure() { const H = stage ? stage.h : innerHeight, top = (s) => $(s).getBoundingClientRect().top + scrollY; if (!home.hidden) M = { H, T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: top('.story'), h: $('.story').offsetHeight }, proc: { a: top('.proc'), h: $('.proc').offsetHeight }, bar: bar.offsetHeight, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }; ring?.layout(); if (!home.hidden) { strips.forEach((s) => s.measure()); cadUi?.measure(); const R = document.createRange(); M.text = pss.map((e) => Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect().right; }))); M.top = pss.map((e) => $('#steps').offsetTop + e.offsetTop); } }
+// splash: ogni scarpa grande quanto puo' senza finire sotto al menu o sui testi
+const heroPose = () => { const E = stage.extent(A[ring.index], 0.17, -0.66), H = stage.h, W = stage.w; return stage.tall ? { x: 0, y: 0.14, d: 0, z: 0, s: Math.min(1.02, H * 0.34 / E.h), rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 } : (() => { const a = (M.bar ?? 72) - 14, b = H - (M.hb ?? 176) - 14, s = Math.min(1.16, (b - a) * 0.98 / E.h, W * 0.6 / E.w); return { x: 0.26, y: 1 - (a + b) / H - E.cy * s * 2 / H, d: 0, z: 0, s, rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 }; })(); };
+// manifesto: su desktop la scarpa sta sempre dalla parte opposta al testo
+const storyPose = (q) => ({ x: kf(q, stage.tall ? [[0.24, 0], [0.4, -0.3], [0.5, 0.3], [0.56, 0]] : [[0, 0], [0.1, 0.22], [0.24, 0.22], [0.4, -0.16], [0.5, 0.14], [0.56, 0.24], [0.76, 0.24], [0.84, -0.2], [1, -0.2]]), y: kf(q, stage.tall ? [[0.2, 0.02], [0.36, 0.1], [0.56, 0.02]] : [[0, 0.02], [0.1, 0.13], [0.36, 0.1], [0.56, 0.12], [0.76, 0.12], [0.84, -0.08], [1, -0.08]]), d: 0, z: 0, s: kf(q, [[0, 1.02], [0.2, 1.06], [0.35, 2.35], [0.5, 2.35], [0.57, 1.12], [1, 1.12]]), rx: kf(q, [[0, 0.17], [0.3, 0.22], [0.42, 0.34], [0.55, 0.16]]), ry: kf(q, [[0, -0.5], [0.24, 0.12], [0.36, 0.5], [0.5, 0.95], [0.56, -0.6], [1, -0.3]]), rz: 0, sh: 1, lift: 1 });
+const storyPrint = (q) => (calm.on ? 2 : kf(q, [[0.47, 1.05], [0.53, -0.05], [0.55, -0.05], [0.72, 1.05], [0.79, 1.05], [0.93, -0.05]])), full = (q) => (q >= 1.045 ? 2 : q);
+const sts = $$('.st'), pss = $$('.ps'), dimsEl = $('.dims');
+
+function atHome(y) {
+  const H = M.H, p = calm.on ? (y > M.T * 0.5 ? 1 : 0) : clamp(y / M.T), ex = clamp((y - M.xa) / (M.xb - M.xa)), st = (y - M.story.a) / (M.story.h - H), pr = (y - M.proc.a) / ((M.proc.h - H) / TOT), inStory = y >= M.xb - 1, inProc = pr > -0.001, c = ring.index, e = ss(p), u = stage.u, S = Math.sin(stage.time * 0.55) * sway(), kp = inProc ? stepAt(pr) : -1, li = inProc ? CI[kp] : c; stage.lead = ORDER[li].id; if (cad.open && kp !== 0) cadOff();
+  ORDER.forEach((o, i) => {
+    const a = A[i], T = a.target; if (inProc) { if (CI.includes(i)) return; if (pr > 0.04) a.dim = 1; } if (a.free) return;
+    if (i === c && !inProc) { const R = ring.pose(a, i), hp = heroPose(), k1 = ss(ex); R.ry += S * 0.07; hp.ry += S * 0.04; if (inStory) Object.assign(T, storyPose(clamp(st))); else { const s0 = ex > 0 ? storyPose(0) : null; for (const k of KEYS) { const v = mix(hp[k], R[k], e); T[k] = s0 ? mix(v, s0[k], k1) : v; } } a.tDim = 0; a.cut = a.tCut = -0.05; a.tPrint = !intro ? -0.05 : inStory ? full(storyPrint(clamp(st))) : 2; if (intro === 2) a.pace = inStory ? 4 : 2.4; if (ex > 0.35) stage.paint(a, 'black', gsap); else if (!inStory && !a.painting) stage.paint(a, o.color, gsap); return; }
+    // le altre: si stampano al loro posto mentre il piatto arriva
+    const sw = 1 - ss((p - 0.4) / 0.6), R = ring.pose(a, i, sw * 0.75), r = Math.min(3, Math.round(3.4 * R.S.d + 0.45)), ap = clamp((p - 0.5 - 0.06 * r) / 0.2), away = ex > 0.55 || p < 0.42; Object.assign(T, R); delete T.S; const hot = ring.hover === i && ring.on; T.s *= hot ? 1.07 : 1; T.lift = hot ? 1.22 : 1;
+    const dark = o.color === 'black' ? 0.45 : 1; a.tDim = inStory ? 1 : clamp(kf(R.S.d, [[0, 0], [0.2, 0.08], [0.62, 0.34], [1, 0.52]]) * dark * (hot ? 0 : 1) + ss(ex / 0.5) * 1.02); if (away) { if (a.dim > 0.97 || p < 0.42) { a.tPrint = -0.05; a.cut = a.tCut = -0.05; } } else a.tPrint = ap >= 1 ? 2 : ap > 0 ? Math.max(a.tPrint, ap * 1.1 - 0.05) : -0.05; a.pace = p < 0.42 ? 9 : 2.6 - r * 0.35; if (a.dim > 0.97 || a.print < 0) stage.paint(a, o.color);
+  });
+  if (inProc) process(pr, kp); if (y > M.xa - H * 0.6 && intro === 2) { stage.load(A[c], fine); if (!cad.a) cad.use(A[CI[0]]).catch(() => (cad.failed = true)); } // da vicino serve il modello fine
+  // scritta, piatto, luce
+  const ink = inStory ? 0 : 1 - ss(p / 0.5); u.uInk.value = ink; if (stage.wordKind === 'hero') { stage.zoom = 1 - 0.14 * e; stage.sizeWord(); } const L = ring.L; u.uRing.value += ((calm.on ? p : ss((p - 0.5) / 0.4)) * (1 - ss(ex / 0.6)) - u.uRing.value) * 0.2; u.uRot.value = -ring.rot * ring.step; u.uEl.value.set(0, (L.y + L.dy / 2) * stage.h / 2, L.x * stage.w / 2, L.dy / 4 * stage.h); u.uWarp.value.fromArray(L.c3);
+  const la = A[li].pose; halo(la.x * stage.w / 2, la.y * stage.h / 2 + stage.h * 0.03, stage.fit * stage.unit * 2.1 * Math.min(1.2, la.s), kp === 0 ? 0.22 : inStory && !inProc ? 0.34 : 0.5);
+  const show = p > 0.86 && ex < 0.1 && intro; if (ring.on !== show) { ring.on = show; cx.classList.toggle('on', show); } if (p > 0.3 && ex < 1) ring.sync(A); const he = $('.hero').style, ho = 1 - ss(p / 0.3); he.opacity = ho; he.visibility = ho < 0.01 ? 'hidden' : ''; he.transform = `translate3d(0,${(-p * 26).toFixed(2)}vh,0)`;
+  sts.forEach((el, k) => { const d = (st - (0.125 + k * 0.25)) / 0.105, o = st < -0.02 ? 0 : clamp(2.2 - 2 * Math.abs(d)); el.style.setProperty('--o', o.toFixed(3)); el.style.setProperty('--y', `${(clamp(-d, -1.5, 1.5) * 8).toFixed(2)}vh`); });
+  pss.forEach((el, k) => el.classList.toggle('on', kp === k && pr < TOT + 0.2)); const dm = kp === 2 && pr > FROM[2] + 0.22 && pr < FROM[2] + 0.94; dimsEl.classList.toggle('on', dm); if (dm) dims(A[li]);
+}
+const fine = lite ? 'lo' : 'hi', stepAt = (pr) => { let k = 0; while (k < 4 && pr >= FROM[k + 1]) k++; return k; };
+// ondeggia piano, ma solo per qualche secondo dopo l'ultimo gesto: poi si ferma tutto
+let touched = 0; for (const n of ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchmove']) addEventListener(n, () => (touched = performance.now()), { passive: true }); const sway = () => (calm.on ? 0 : 1 - ss(((performance.now() - touched) / 1000 - 3) / 1.6));
+const cadOff = () => { cad.open = false; cad.line = null; cadEl.classList.remove('on'); $('.proc').classList.remove('cad-on'); };
+const TURN = [[0, 0.4, -0.78], [0.13, 0.41, -0.7], [0.28, 0.42, -0.42], [0.45, 0.54, -1.15], [0.56, 0.42, -0.95], [0.66, 0.34, -0.4], [0.76, 0.27, 0.12], [0.84, 0.25, -0.5], [1, 0.2, -0.55]]; // il giro della vista nel passo Design: quando, su, attorno
+function process(pr, k) {
+  const tall = upright(), f = clamp((pr - FROM[k]) / LEN[k]), a = A[CI[k]], T = a.target, x = tall ? 0 : 0.37, y = tall ? 0.3 : 0.02, o = { x, y, d: 0, z: 0, s: tall ? 0.94 : 1.08, rx: 0.17, ry: -0.5 + 0.2 * Math.sin(f * 5), rz: 0, sh: 1, lift: 1 }; let print = 2, color = ORDER[CI[k]].color;
+  // chi non e' di turno se ne va: la stessa riga di luce che stampa la nuova taglia via la vecchia
+  CI.forEach((i, j) => { if (j === k) return; const b = A[i]; if (b.print < -0.03 || b.cut >= 1.03) { b.print = b.tPrint = b.cut = b.tCut = -0.05; return; } b.pace = 1.9; if (b.print < 1) b.tPrint = -0.05; else { b.tPrint = 2; b.tCut = 1.06; } });
+  for (const j of [k, k + 1]) if (CI[j] !== undefined && intro === 2) stage.load(A[CI[j]], fine); if (a.print < -0.03) a.dim = 0; a.tDim = 0; a.tCut = -0.05; a.pace = 1.9;
+  // desktop: a destra del testo, fra il menu e il fondo. Telefono: sopra al testo. La scarpa riempie quello spazio
+  const H = stage.h, W = stage.w, y0 = M.bar + H * 0.05 + 40, y1 = Math.min(H * 0.6, M.top[k] - 16), area = tall ? (y1 - y0 < 70 ? [14, M.bar + 6, W - 14, H - 10] : [14, y0, W - 14, y1]) : [M.text[k] + 40, M.bar + 26, W - 44, H - 48], fitIn = (turns, dx = 0, dt = 0, db = 0, max) => Object.assign(o, stage.spot(a, turns, [area[0], area[1] + dt, area[2] - dx, area[3] - db], max));
+  if (k < 2) fitIn([[0.17, -0.3, 0], [0.17, -0.7, 0]]);
+  if (k === 0 && !cad.failed) { // Design: comanda lo scroll. Con 'riduci movimento' solo due quadri fermi: la maglia e la scarpa finita
+    const t = calm.on ? (f < 0.6 ? 0.745 : 1) : f, open = !!intro && t < BEAT.close, q = cad.set(t, open), R = cadUi.area; if (cadEl.classList.contains('on') !== open) { cadEl.classList.toggle('on', open); $('.proc').classList.toggle('cad-on', open); } if (open) cadUi.tick(t);
+    if (R && cad.data) { const low = H < 521, up = cadUi.small ? 50 : tall || low ? 100 : 22, area = tall ? [R[0] + 14, R[1] + up, R[2] - 14, R[3] - 52] : [Math.max(R[0] + (low ? 22 : 70), M.text[0] + 24), R[1] + up, R[2] - 26, R[3] - (low ? 56 : 74)], rx = kf(t, TURN.map(([q, x]) => [q, x])), ry = kf(t, TURN.map(([q, , y]) => [q, y])), out = ss((t - BEAT.close) / (1 - BEAT.close)), P = { ...cad.spot(t, rx, ry, area, TURN), rx, ry }; for (const n of ['x', 'y', 's', 'rx', 'ry']) o[n] = mix(P[n], o[n], out); o.sh = seg0(t, 0.9, 0.96); }
+    Object.assign(T, o); if (q >= 2) a.tPrint = 2; else a.print = a.tPrint = q; stage.paint(a, color); return;
+  }
+  if (k === 1) color = f < 0.34 ? 'black' : f < 0.67 ? 'oat' : 'stone';
+  if (k === 2) { o.ry = 0; o.rx = 0.02; fitIn([[0.02, 0, 0]], tall ? 0 : 130, tall ? 0 : 40, 84); }
+  if (k === 3) { color = color === 'black' ? 'oat' : color; const rz = ANGLE[cast[3]] * Math.PI / 180; Object.assign(o, { rz, ry: 0.5, rx: 0.2, sh: 0 }); fitIn([[0.2, 0.5, rz]]); if (!calm.on) print = full(-0.05 + ss((f - 0.12) / 0.76) * 1.1); }
+  if (k === 4) { const w = calm.on ? 0 : Math.abs(Math.sin(f * 9.4)); o.ry = -0.62; fitIn([[0.17, -0.62, 0], [0.17, -0.62, 0.16]], 0, tall ? 30 : 70); o.y += w * 0.15 * (1 - f); o.rz = 0.16 * w; }
+  Object.assign(T, o); a.tPrint = intro ? print : -0.05; if (k === 3) a.pace = 3.2; stage.paint(a, color, a.print > 1 ? gsap : null, 0.9);
+}
+const seg0 = (t, a, b) => ss((t - a) / (b - a));
+function halo(x, y, r, w) { const h = stage.u.uHalo.value, k = 0.1; h.x += (x - h.x) * k; h.y += (y - h.y) * k; h.z += (r - h.z) * k; h.w += (w - h.w) * k; }
+function dims(a) { const b = a.mesh.geometry.boundingBox; if (!b) return; const svg = dimsEl, [x0, y1] = stage.at(a, b.min.x, b.min.y), [x1, y0] = stage.at(a, b.max.x, b.max.y), m = 26; $('path', svg).setAttribute('d', `M${x0} ${y1 + m}H${x1}M${x0} ${y1 + m - 9}v18M${x1} ${y1 + m - 9}v18M${x1 + m} ${y0}V${y1}M${x1 + m - 9} ${y0}h18M${x1 + m - 9} ${y1}h18`); const s = (c, x, y, v) => { const e = $(c, svg); e.setAttribute('x', x); e.setAttribute('y', y); if (v) e.textContent = v; }; s('.d1', (x0 + x1) / 2, y1 + m + 30, `${Math.round((b.max.x - b.min.x) * 100)} mm`); s('.d2', x1 + m + 14, (y0 + y1) / 2 + 6, `${Math.round((b.max.y - b.min.y) * 100)} mm`); s('.d3', (x0 + x1) / 2, y1 + m + 52); }
+
+// ---------- scheda di una scarpa
+// reel e foto mescolati a distanza regolare: in ogni colonna c'e' almeno un reel
+const weave = (a, b) => { const n = a.length + b.length, L = []; for (let i = 0, k = 0; i < n; i++) L.push(k * n < (i + 1) * a.length && k < a.length ? a[k++] : b[i - k]); return L.join(''); };
+function sheetHtml(p) {
+  const nx = ORDER[(ORDER.indexOf(p) + 1) % ORDER.length];
+  return `<article class="d"><section class="d-top"><div class="d-drag" data-drag></div>${gl() ? '' : still(p.id, p.color, { lazy: false, alt: `${p.name}, ${colorName(p.color)}` })}
+    <div class="d-c"><label><span>${t('layers')}</span><input type="range" min="0" max="100" value="100" data-layer></label></div>
+    <div class="d-i"><div class="d-a"><a class="d-bk" href="#/s/collection" data-x>${t('all')}</a><h1 data-focus>${p.name}</h1><p class="d-tag">${p.tag}</p><p class="d-x">${p.text}</p></div><div class="d-b">${swatches(p, p.color)}${buyBlock(p)}</div></div></section>
+    ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
+    <section class="d-m solid" data-cut=".09" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${weave(p.reels.map(reel), p.photos.map((n) => photo(n, { sizes: '(max-width: 760px) 46vw, 32vw' })))}</div></section>
+    <a class="d-n solid" href="#/shoe/${nx.id}"><span class="d-nt">${t('otherShoe')}</span><span class="d-nm" aria-hidden="true" style="--ar:${marks[ORDER.indexOf(nx)].ar}">${marks[ORDER.indexOf(nx)].svg}</span><span class="sr">${nx.name}</span>${still(nx.id, nx.color)}</a></article>`;
+}
+const VIEW = { rear: [0.2, -2.5, 0, 1.3], top: [1.24, -0.34, 0, 1.24], sole: [-1.02, 0.42, 0.12, 1.08], side: [0.06, -0.12, 0, 1.62], toe: [0.3, 0.72, 0, 1.4], heel: [0.34, 2.36, 0, 1.5], low: [-0.34, -0.5, 0, 1.4], strap: [0.86, -0.5, 0, 1.75] };
+// scheda: la scarpa riempie lo spazio fra menu e Layers senza toccarli (telefono: come la prima versione, che piaceva)
+const sheetPose = (p = cur) => { const E = stage.extent(A[ORDER.indexOf(p)], 0.18, -0.62), H = stage.h, up = upright(), s = up ? Math.min(1.02, H * 0.31 / E.h) : Math.min(1.24, H * 0.54 / E.h, stage.w * 0.62 / E.w); return { x: 0, y: up ? 0.2 : 0.32 - 72 / H - E.cy * s * 2 / H, d: 0, z: 0, s, rx: 0.18, ry: -0.62, rz: 0, sh: 1, lift: 1 }; };
+function atSheet(y) {
+  const a = A[ORDER.indexOf(cur)], T = a.target, H = innerHeight, tall = upright(), p = y / H, fs = $$('.d-f', page), k = fs.filter((e) => e.getBoundingClientRect().top < H * (tall ? 0.36 : 0.42)).length, f = VIEW[cur.views[k - 1]]; stage.lead = cur.id;
+  if (!a.free) { Object.assign(T, sheetPose()); if (k) { const q = tall ? { s: f[3], y: 0.22 } : stage.within(a, [f[0], f[1], f[2], f[3] * 0.98], 88, H * 0.91 - fs[k - 1].firstElementChild.offsetHeight - 14); // desktop: fra il menu e il titolo, senza toccarli
+    Object.assign(T, { ...q, rx: f[0], ry: f[1], rz: f[2], sh: Math.abs(f[0]) > 0.5 ? 0 : 1, lift: a.color === 'black' && Math.abs(f[0]) > 0.3 ? 1.3 : 1 }); } else { T.y += p * 2; T.ry += drag.x + Math.sin(stage.time * 0.5) * 0.05 * sway(); T.rx = clamp(T.rx + drag.y, -1.4, 1.5); } a.tDim = 0; a.tPrint = intro ? layer : -0.05; if (intro === 2) a.pace = 2.4; }
+  A.forEach((o) => { if (o !== a && !o.free) o.tDim = 1; }); const u = stage.u; u.uRing.value *= 0.8; if (stage.wordKind === 'sheet') { const w = k === 0 ? clamp(1 - p * 2.2, 0.1, 1) : 1; u.uInk.value += (w * inkOn - u.uInk.value) * 0.16; } halo(0, (k ? T.y : clamp(T.y, 0, 2)) * stage.h / 2, stage.fit * stage.unit * 2.6, 0.62); fs.forEach((e, i) => e.classList.toggle('on', k === i + 1 && p > 0));
+}
+let inkOn = 0; const printWord = (id, kind, dur, delay = 0) => stage.setWord(id, kind).then(() => { stage.zoom = 1; stage.sizeWord(); inkOn = 1; gsap.killTweensOf(stage.u.uW); gsap.fromTo(stage.u.uW, { value: 0 }, { value: 1, duration: calm.on ? 0 : dur, delay, ease: 'power2.inOut' }); });
+
+// ---------- cambi di pagina. Scheda: la scarpa viene avanti, il resto sparisce, poi arrivano le informazioni
+let turn = 0, clicked = null; document.addEventListener('click', (e) => { const x = e.target.closest?.('[data-x]'); if (x && inApp) { e.preventDefault(); history.back(); return; } clicked = e.target.closest?.('a[href^="#"]')?.getAttribute('href') ?? null; }); let inApp = false;
+const wait = (s) => new Promise((r) => (calm.on ? r() : gsap.delayedCall(s, r))), hide = (el) => (el && !calm.on ? gsap.to(el, { autoAlpha: 0, duration: 0.26, ease: 'power2.in' }).then() : Promise.resolve()), toY = (y) => { scrollTo(0, y); lenis?.resize(); lenis?.scrollTo(y, { immediate: true, force: true }); lastY = y; };
+async function show(to, from) {
+  menu(false); const toHome = to.name === 'home', link = clicked === location.hash; clicked = null; if (toHome && from?.name === 'home') return jump(to.section); if (from?.name === 'home') homeY = scrollY;
+  const my = ++turn, p = to.name === 'shoe' ? byId(to.id) : null, out = !from ? null : from.name === 'home' ? home : page, i = ORDER.indexOf(p), stop = () => my !== turn; inApp = !!p && (from?.name === 'home' || (from?.name === 'shoe' && inApp && !link)); if (from?.name === 'shoe' && p) inApp = false;
+  document.body.classList.add('moving'); if (cad && !toHome) { cadOff(); cad.pop = 0; } if (ring) { ring.on = false; cx.classList.remove('on'); } const fly = p && stage ? flight(p, from) : null; await hide(out); if (stop()) return;
+  gsap.set([home, page], { clearProps: 'all' }); home.hidden = !toHome; page.hidden = toHome; document.body.dataset.page = to.name; page.innerHTML = p ? sheetHtml(p) : toHome ? '' : `<div class="paper">${to.name === 'legal' ? legalPage(to.id) : `<article class="legal"><h1 data-focus>${t('notFoundT')}</h1><p class="lead">${t('notFoundX')}</p><p><a class="btn" href="#/"><span>${t('goHome')}</span></a></p></article>`}</div>`;
+  lenis?.resize(); if (toHome) { measure(); toY(to.section && (link || !from) ? sectionY(to.section) : from ? homeY : scrollY); } else toY(0); drag.x = drag.y = 0; layer = 2;
+  if (stage) { if (toHome) { inkOn = 0; A.forEach((a, k) => { if (k !== ring.index && scrollY < M.xa) a.print = -0.05; a.cut = a.tCut = -0.05; a.free = false; }); if (scrollY < M.T) stage.setWord('prb', 'hero').then(() => (stage.u.uW.value = 1)); else { stage.u.uInk.value = 0; stage.setWord('prb', 'hero').then(() => (stage.u.uW.value = 1)); } mode = 'home'; } else if (!p) { mode = 'paper'; A.forEach((a) => (a.tDim = 1)); inkOn = 0; } }
+  const inn = toHome ? home : page; reels?.disconnect(); reels = watchReels(inn); if (p) wireSheet(p); const info = p ? $$('.d-c, .d-bk, .d-a h1, .d-tag, .d-x, .sw, .buy > *', page) : []; if (!calm.on) p ? gsap.set(info, { opacity: 0 }) /* non nascosti: il titolo deve poter prendere il fuoco */ : from && gsap.from(inn, { opacity: 0, duration: 0.4, clearProps: 'all' });
+  if (fly) { await fly; if (stop()) return; } if (p && !calm.on) gsap.fromTo(info, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.055, ease: 'expo.out', clearProps: 'all' });
+  document.body.classList.remove('moving'); if (from) focusOn((toHome ? (to.section && to.section !== 'collection' ? $('#s-' + to.section) : from.name === 'shoe' && $(`.cx-i[data-i="${ring ? ring.index : ORDER.findIndex((o) => o.id === from.id)}"] a`)) : $('[data-focus]', inn)) || $('#main'));
+}
+// il volo: si risolve quando e' ora di far entrare i testi
+function flight(p, from) {
+  const i = ORDER.indexOf(p), a = A[i], P = a.pose, far = !(from?.name === 'home' && a.g.visible && scrollY > M.T * 0.6 && scrollY < M.xb), prev = from?.name === 'shoe' ? A[ORDER.indexOf(cur)] : null, end = sheetPose(p), tall = stage.tall; cur = p; mode = 'shoe'; stage.lead = p.id; ring.center(i, far); stage.load(a, lite ? 'lo' : 'hi'); inkOn = 0; gsap.killTweensOf(P); stage.paint(a, p.color); // se si sta gia' ricolorando, questo resta in coda
+  if (!from) { Object.assign(a.target, end); stage.snap(a); return printWord(p.id, 'sheet', 1.3, 0.2); }
+  if (calm.on) { Object.assign(a.target, end); a.print = a.tPrint = 2; stage.snap(a); a.free = false; printWord(p.id, 'sheet', 0); return Promise.resolve(); }
+  if (prev && prev !== a) { prev.free = true; gsap.killTweensOf(prev.pose); gsap.to(prev.pose, { z: 10.5, y: 0.1, ry: '+=0.9', duration: 0.62, ease: 'power3.in', onComplete() { prev.free = false; } }); gsap.delayedCall(0.3, () => { prev.tDim = 1; }); }
+  a.free = true; KEYS.forEach((k) => (a.v[k] = 0)); a.tDim = 0; a.print = a.tPrint = 2; if (far) { Object.assign(P, { ...end, y: 0, z: -26, rx: 0.02, ry: end.ry - 2.4 }); a.dim = 1; }
+  return new Promise((ok) => { const go = () => { gsap.timeline({ delay: prev ? 0.24 : 0 }).to(P, { x: 0, y: tall ? 0.1 : 0.02, d: 0, z: tall ? 3.6 : 5.4, s: end.s, rx: 0.05, ry: end.ry + 0.85, rz: 0, lift: 1, sh: 0, duration: far ? 0.95 : 0.78, ease: far ? 'power2.in' : 'power3.in' }).add(() => printWord(p.id, 'sheet', 0.95), '-=0.08').to(P, { ...end, duration: 1.15, ease: 'expo.out', onComplete() { a.free = false; Object.assign(a.target, end); } }).add(ok, '-=0.72'); }; Promise.race([a.job ?? stage.load(a), wait(1.6)]).then(go); });
+}
+const sectionY = (s) => { if (s === 'collection') return M.T; const e = $('#s-' + s); return e ? e.getBoundingClientRect().top + scrollY + (s === 'process' ? 4 : innerWidth * ({ motion: 0.02 }[s] || 0)) : 0; };
+let auto = false; function jump(s) { const y = s ? sectionY(s) : 0, end = () => { auto = false; if (s !== 'collection') focusOn($('#s-' + s) || $('#main')); }; if (calm.on || !lenis) { scrollTo(0, y); end(); } else { auto = true; lenis.scrollTo(y, { duration: s === 'collection' && scrollY < M.T ? 1.5 : clamp(Math.abs(y - scrollY) / 3800, 0.9, 2.4), easing: (x) => (s === 'collection' ? x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 : 1 - (1 - x) ** 4), onComplete: end }); } }
+
+let reels = null; function wireSheet(p) {
+  const a = stage && A[ORDER.indexOf(p)], L = $('[data-layer]', page); L.addEventListener('input', () => { layer = +L.value >= 100 ? 2 : -0.02 + (+L.value / 100) * 1.04; if (a) { a.print = a.tPrint = Math.min(layer, 1.03); } });
+  $$('.sw input', page).forEach((i) => i.addEventListener('change', () => { const c = i.value, im = $('.d-top > img', page); $('[data-colname]', page).textContent = colorName(c); if (im) { im.src = asset(`media/shoe/${p.id}-${c}.webp`); im.alt = `${p.name}, ${colorName(c)}`; } if (a) stage.paint(a, c, calm.on ? null : gsap, 1.25); }));
+}
+// ---------- foto e reel a tutto schermo, a colori: il riquadro si allarga fino ai bordi
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-zoom]'); if (!b) return; const card = b.closest('.card'), v = $('video, img', card), film = v.tagName === 'VIDEO', name = film ? v.getAttribute('aria-label') : v.alt, W = innerWidth, H = innerHeight, k = 0.2, r = card.getBoundingClientRect(), s = card.closest('.mo-t') ? k : 0;
+  const box = html(`<div class="lb" role="dialog" aria-modal="true" aria-label="${name}"><button type="button" class="lb-x">${t('close')}</button><p class="lb-c"><span>${name}</span> <small>${$('figcaption', card).textContent}</small></p></div>`), big = v.cloneNode(true); big.removeAttribute('data-reel'); if (film) { big.muted = big.defaultMuted = true; big.preload = 'auto'; big.controls = true; } else { big.loading = 'eager'; big.sizes = '100vw'; } box.prepend(big); document.body.append(box); lenis?.stop(); const wasOn = film && !v.paused; film && v.pause();
+  const q = (l, t2, rr, bb, z) => `polygon(${l + z}px ${t2}px, ${rr}px ${t2}px, ${rr - z}px ${bb}px, ${l}px ${bb}px)`; gsap.fromTo(box, { clipPath: q(r.left, r.top, r.right, r.bottom, r.width * s) }, { clipPath: q(0, 0, W, H, 0), duration: calm.on ? 0 : 0.85, ease: 'expo.inOut' }); if (!calm.on) gsap.from(big, { scale: 0.72, duration: 1, ease: 'expo.inOut' }); if (film) { big.currentTime = v.currentTime; big.play().catch(() => {}); } $('.lb-x', box).focus();
+  const end = () => { removeEventListener('keydown', key, true); const n = card.getBoundingClientRect(); gsap.to(box, { clipPath: q(n.left, n.top, n.right, n.bottom, n.width * s), duration: calm.on ? 0 : 0.6, ease: 'expo.inOut', onComplete() { box.remove(); lenis?.start(); if (film && v.dataset.in && wasOn) v.play().catch(() => {}); b.focus({ preventScroll: true }); } }); }, key = (ev) => { if (ev.key === 'Escape') { ev.stopImmediatePropagation(); end(); } if (ev.key === 'Tab') { const f = film ? [$('.lb-x', box), big] : [$('.lb-x', box)], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + 1) % f.length].focus(); } }; addEventListener('keydown', key, true); $('.lb-x', box).addEventListener('click', end); box.addEventListener('click', (ev) => ev.target === box && end());
+});
+$$('.qa button').forEach((b) => b.addEventListener('click', () => { const x = $('#' + b.getAttribute('aria-controls')), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); if (on) { x.hidden = false; gsap.fromTo(x, { height: 0 }, { height: 'auto', duration: calm.on ? 0 : 0.55, ease: 'expo.out' }); } else gsap.to(x, { height: 0, duration: calm.on ? 0 : 0.35, ease: 'power3.inOut', onComplete: () => (x.hidden = true) }); }));
+// menu del telefono
+const mb = $('.mb'), navEl = $('.nav'); function menu(on) { if (document.body.classList.contains('menu') === on) return; document.body.classList.toggle('menu', on); mb.setAttribute('aria-expanded', on); mb.textContent = t(on ? 'close' : 'menu'); on ? lenis?.stop() : lenis?.start(); }
+mb.addEventListener('click', () => menu(mb.getAttribute('aria-expanded') !== 'true')); navEl.addEventListener('click', (e) => e.target.closest('a') && menu(false)); PHONE.addEventListener('change', () => menu(false));
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (document.body.classList.contains('menu')) { menu(false); mb.focus(); } else if (route.now?.name === 'shoe' && !e.target.closest?.('.ck')) $('.x').click(); });
+
+// ---------- puntatore
+addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag.on) { drag.vx = (e.clientX - drag.px) * 0.0072; drag.vy = (e.clientY - drag.py) * 0.005; drag.x += drag.vx; drag.y += isTouch ? 0 : drag.vy; drag.px = e.clientX; drag.py = e.clientY; } }, { passive: true });
+addEventListener('pointerdown', (e) => { if (!e.target.closest?.('[data-drag]')) return; drag.on = true; drag.px = e.clientX; drag.py = e.clientY; document.body.classList.add('grab'); }); const up = () => { if (!drag.on) return; drag.on = false; document.body.classList.remove('grab'); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+
+// ---------- fra splash e carosello non ci si ferma a meta': quando lo scroll rallenta, il passaggio si completa da solo
+let dir = 0, touching = false; for (const [n, f] of [['wheel', () => (auto = false)], ['touchstart', () => { auto = false; touching = true; }], ['touchend', () => (touching = false)], ['touchcancel', () => (touching = false)], ['keydown', () => (auto = false)]]) addEventListener(n, f, { passive: true });
+function settle(y, vel) { if (Math.abs(vel) > 12) dir = Math.sign(vel); if (auto || touching || calm.on || !lenis || !intro || mode !== 'home' || document.body.classList.contains('moving') || y < 2 || y > M.T - 2 || !dir || Math.abs(vel) > 300) return; auto = true; const to = dir > 0 ? M.T : 0; lenis.scrollTo(to, { duration: 0.55 + 0.75 * Math.abs(to - y) / M.T, easing: (x) => 1 - (1 - x) ** 3, onComplete: () => (auto = false) }); }
+
+// ---------- avvio
+const solidNow = () => $$('.solid').some((e) => { if (e.closest('[hidden]')) return false; const r = e.getBoundingClientRect(), cut = e.dataset.cut ? innerWidth * +e.dataset.cut : 0; return r.height && r.top + cut <= 0 && r.bottom >= innerHeight; });
+const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'), mar = $('.mar'), marIn = mar.firstElementChild; function tick(now) {
+  requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); if (!drag.on) { drag.x += drag.vx; drag.vx *= 0.94; drag.y *= 0.97; }
+  if (!home.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
+  if (dy && !calm.on) { const b = mar.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) marIn.style.transform = `translate3d(${(-(innerHeight - b.top) * 0.55).toFixed(1)}px,0,0)`; } // la scritta in fondo si muove solo con la pagina
+  if (!stage) return; settle(y, vel); stage.r.userData.tick(now); stage.visible = !solidNow(); ring.tick(dt); if (mode === 'home') atHome(y); else if (mode === 'shoe') atSheet(y); else { stage.u.uInk.value *= 0.8; stage.u.uRing.value *= 0.8; halo(0, 0, 400, 0); }
+  if (!isTouch && !calm.on) { const l = stage.actors.get(stage.lead); if (l && !l.free) { l.target.rx += mouse.y * 0.05; l.target.ry += mouse.x * 0.08; } stage.u.uPar.value.set(mouse.x * 10, -mouse.y * 7); } stage.still = calm.on; stage.frame(dt, calm.on ? 0 : vel);
+}
+const mkLenis = () => { if (!calm.on && !lenis) lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1 }); if (calm.on && lenis) { lenis.destroy(); lenis = null; } }; let rz, wasW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (isTouch && innerWidth === wasW) return; wasW = innerWidth; stage?.resize(); measure(); }, 120); }); calm.watch(() => { mkLenis(); measure(); });
+const near = () => { if (lite) for (const d of [0, 1, -1]) stage.load(A[(ring.index + d + ORDER.length) % ORDER.length], 'lo'); }; // telefono: modello medio solo per la scarpa davanti e le due vicine
+if (ring) { ring.onturn = near; ring.onfocus = () => { if (scrollY < M.T * 0.9 || scrollY > M.xa) jump('collection'); }; }
+boot(); mkLenis(); document.addEventListener('visibilitychange', () => stage && (stage.dirty = true)); route.on(show); document.body.dataset.page = 'home'; measure();
+const need = [document.fonts.load('830 80px "Archivo Variable"', 'PRB'), document.fonts.load('80px PRB', '1'), ...(stage ? [stage.paper(), stage.load(A[ring.index], 'lo'), stage.word('prb')] : [])]; let n = 0; need.forEach((j, k) => j.catch(() => {}).then(() => { if (!k) document.documentElement.classList.add('fonts'); loader.set(++n / need.length); })); await loader.full;
+if (stage && route.now?.name !== 'shoe') { Object.assign(A[ring.index].target, heroPose()); stage.snap(A[ring.index]); await stage.setWord('prb', 'hero'); } route.start(); requestAnimationFrame(tick);
+// il filo si tende, il nero si apre in diagonale, la scarpa si stampa
+const q = { a: 1 }, cd = calm.on ? 0 : 1; gsap.to(q, { a: 0, duration: 0.42 * cd, ease: 'power3.in', onUpdate: () => loader.tense(q.a) }); gsap.to('.load', { clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 86% 100%)', duration: 0.85 * cd, delay: 0.5 * cd, ease: 'expo.inOut', onComplete: () => { loader.stop(); $('.load').remove(); } });
+gsap.delayedCall(0.85 * cd, () => { intro = 1; const a = stage && stage.actors.get(stage.lead ?? first.id); if (a) { a.pace = calm.on ? 99 : 0.62; gsap.delayedCall(2.2 * cd, () => { intro = 2; if (!lite) stage.load(a, 'hi'); }); } if (stage && route.now.name === 'home') gsap.fromTo(stage.u.uW, { value: 0 }, { value: 1, duration: 1.5 * cd, ease: 'power2.inOut' }); });
+if (!calm.on && route.now.name === 'home') { gsap.from(split($('#h1')), { yPercent: 115, duration: 1.1, stagger: 0.07, delay: 0.95, ease: 'expo.out' }); gsap.from('.hero-b > *', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.08, delay: 1.35, ease: 'expo.out', clearProps: 'all' }); }
+if (stage) (async () => { const o = ORDER.map((_, i) => i).sort((x, y) => Math.abs(((x - ring.index + 10) % 7) - 3) - Math.abs(((y - ring.index + 10) % 7) - 3)); for (const i of o) await stage.load(A[i], lite ? 'xs' : 'lo').catch(() => {}); near(); for (const p of ORDER) await stage.word(p.id).catch(() => {}); })();
+window.__prb = { gsap, stage, ring, cad, cast, stepY: (k, f) => M.proc.a + (FROM[k] + f * LEN[k]) * (M.proc.h - M.H) / TOT, route, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };

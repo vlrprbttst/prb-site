@@ -1,25 +1,26 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#151517">
-  <meta name="description" content="Il sito PRB in lavorazione.">
-  <title>PRB, sito in lavorazione</title>
+  <meta name="description" content="Seven shoes designed in Italy and 3D printed by Zellerfeld, in one piece.">
+  <title>PRB, 3D printed footwear</title>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PRB, sito in lavorazione">
-  <meta property="og:description" content="Sette scarpe stampate, una versione scelta.">
-  <meta property="og:image" content="https://vlrprbttst.github.io/prb-site/media/og/v1.jpg">
+  <meta property="og:title" content="PRB, 3D printed footwear">
+  <meta property="og:description" content="Seven shoes designed in Italy and 3D printed by Zellerfeld, in one piece.">
+  <meta property="og:image" content="https://vlrprbttst.github.io/prb-site/media/og/prb.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>html,.load{background:#151517}.load{position:fixed;inset:0;z-index:200}.load b{opacity:0}.fonts .load b{opacity:1}</style>
 </head>
 <body>
-  <header><h1>PRB</h1><p>Strata è il sito. Gomma resta da parte, per prenderne dei pezzi.</p></header>
-  <main id="v">
-    <a href="./v1/" style="--c:#f4bd3a;--i:#1c1200"><img src="./media/scelta/v1.webp" alt="" width="1100" height="1100"><span class="t"><strong>Strata</strong><span>Un laser ristampa lo schermo mentre scorri, una riga alla volta.</span></span></a>
-    <a href="./v3/" style="--c:#e1e2dd;--i:#fff;--p:64%"><img src="./media/scelta/v3.webp" alt="" width="1100" height="1100"><span class="t"><strong>Gomma</strong><span>Le scarpe cadono sulle parole, rimbalzano, si pizzicano e si schiacciano.</span></span></a>
-  </main>
-  <script type="module" src="./src/launcher.js"></script>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="app"></div>
+  <div class="load" role="status"><canvas aria-hidden="true"></canvas><b aria-hidden="true"><span data-n>0</span><small>%</small></b><span class="sr">Loading</span></div>
+  <noscript><style>.load{display:none}</style><p style="padding:24px;font:18px/1.5 sans-serif;color:#f2f1ee">PRB, 3D printed footwear. This site needs JavaScript. The shoes on sale are on <a style="color:inherit" href="https://www.zellerfeld.com/creators/astrothunder">Zellerfeld</a>, news on <a style="color:inherit" href="https://www.instagram.com/prb.footwear/">Instagram</a>.</p></noscript>
+  <script type="module" src="./src/strata/main.js"></script>
 </body>
 </html>
