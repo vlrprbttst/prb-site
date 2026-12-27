@@ -42,7 +42,9 @@ Il programma è `tools/aggiorna.mjs`. Con `--controlla` dice che cosa cambierebb
 
 ## Google
 
-Google non vede il 3D e non segue gli indirizzi col cancelletto. Per questo ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scritti dentro. Chi apre il sito non se ne accorge: appena parte, quel testo lascia il posto alla scheda in 3D, che dice le stesse cose. Lo legge anche chi ha JavaScript spento.
+Google non segue gli indirizzi col cancelletto e il 3D lo fa a scatti: legge le pagine con un computer senza scheda grafica e dopo circa 5 secondi ha finito. A lui, e a chi è nella stessa situazione, il sito mostra la versione a foto (`noCard` in `src/strata/shoe.js`).
+
+Ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scritti dentro. Chi apre il sito non se ne accorge: appena parte, quel testo lascia il posto alla scheda in 3D, che dice le stesse cose. Lo legge anche chi ha JavaScript spento.
 
 - `tools/pagine.mjs` scrive tutto a ogni compilazione: le pagine, `sitemap.xml` e `robots.txt`. Una scarpa nuova o un prezzo cambiato in `CERNITA` arrivano a Google da soli.
 - Titoli e descrizioni si compongono in `src/strata/seo.js` con le frasi di `src/strata/copy.js`. La riga `TIPO` di `SCHEDA.txt` (sneakers, slides, sandals) finisce nel titolo.

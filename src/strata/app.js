@@ -3,7 +3,7 @@ import { COPY } from './copy.js';
 import { LINKS } from './owner.js';
 import { PRODUCTS, byId, isLive, COLORS, COUNT, MEDIA, STRIPS } from './data.js';
 import { LEGAL } from './legal.js';
-import { asset } from './shoe.js';
+import { asset, noCard } from './shoe.js';
 import { BASE, path } from './root.js';
 import { SITE } from './owner.js';
 import { titleOf } from './seo.js';
@@ -15,7 +15,7 @@ export const t = (k, v) => { let s = COPY[k] ?? k; if (v) for (const i in v) s =
 
 // movimenti: comanda solo l'impostazione del sistema (riduci movimento)
 const mq = matchMedia('(prefers-reduced-motion: reduce)'), calmSubs = new Set();
-export const calm = { get on() { return mq.matches; }, watch(f) { calmSubs.add(f); } };
+export const calm = { get on() { return mq.matches || noCard; }, watch(f) { calmSubs.add(f); } };
 const setCalm = () => { document.documentElement.classList.toggle('calm', mq.matches); playReels(); calmSubs.forEach((f) => f(mq.matches)); };
 export const isTouch = matchMedia('(hover: none)').matches;
 

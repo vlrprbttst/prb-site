@@ -158,4 +158,6 @@ export function makeRenderer(canvas, { alpha = true, max = 1.5 } = {}) {
   r.userData = { tick(now) { const dt = now - last; last = now; if (dt > 0 && dt < 200) { acc += dt; n++; } if (n >= 40) { const ms = acc / n; acc = n = 0; if (cool > 0) { cool--; return dpr; } if (ms > 27 && dpr > 0.6) { dpr = Math.max(0.6, dpr * 0.85); r.setPixelRatio(dpr); cool = 1; } else if (ms < 17.6 && dpr < Math.min(devicePixelRatio || 1, max)) { dpr = Math.min(Math.min(devicePixelRatio || 1, max), dpr * 1.08); r.setPixelRatio(dpr); cool = 4; } } return dpr; }, get dpr() { return dpr; } };
   return r;
 }
-export const hasWebGL = () => { try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch { return false; } };
+// Senza scheda grafica Chrome fa il 3D col processore (SwiftShader), a scatti: meglio le foto, e ferme. E' il caso della macchina con cui Google legge le pagine: 10 fotogrammi al secondo, e dopo 5 secondi ha gia' finito di guardare
+const card = (() => { try { const g = window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2'); if (!g) return ''; const n = g.getParameter(g.RENDERER) || 'c\'e\'', e = /^webkit/i.test(n) && g.getExtension('WEBGL_debug_renderer_info'); return (e && g.getParameter(e.UNMASKED_RENDERER_WEBGL)) || n; } catch { return ''; } })();
+export const noCard = /swiftshader/i.test(card), hasWebGL = () => !!card && !noCard;
