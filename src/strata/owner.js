@@ -1,6 +1,7 @@
-// Chi risponde del sito nelle pagine legali: il marchio e una mail, nient'altro.
+// Chi risponde del sito nelle pagine legali: il marchio e una mail. Nome e cognome solo nella pagina Privacy (deciso il 27/12/2026).
 export const OWNER = {
   name: 'PRB',
+  person: 'Valerio Pierbattista', // chi tratta i dati: solo nella pagina Privacy. Vuoto = resta PRB
   email: 'dropitn6@gmail.com',
   // chi ospita il sito
   hosting: 'GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)',

@@ -7,6 +7,7 @@ const real = () => { const n = REAL.reduce((a, [k]) => a + k, 0), of = REAL.map(
 const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const mail = `<a href="mailto:${OWNER.email}">${OWNER.email}</a>`;
 const who = `<address>${OWNER.name}<br>Email: ${mail}</address>`;
+const whose = OWNER.person ? who.replace(OWNER.name, `${OWNER.person} (${OWNER.name})`) : who; // Privacy: chi tratta i dati
 const date = `<p class="date">Updated on ${OWNER.updated}.</p>`;
 const choice = '<button type="button" class="linkish" data-cookies>Cookie settings</button>'; // riapre l'avviso (consent.js)
 
@@ -14,7 +15,7 @@ export const LEGAL = {
   privacy: {
     title: 'Privacy',
     html: () => `<p class="lead">In short: no accounts, no forms, no newsletter, no ads. We count visits with Google Analytics, only if you accept. We don’t collect data to profile you.</p>
-<h2>Who handles your data</h2>${who}
+<h2>Who handles your data</h2>${whose}
 <h2>What data, why, for how long</h2>
 <table><thead><tr><th>Data</th><th>Why</th><th>Legal basis</th><th>How long</th></tr></thead><tbody>
 <tr><td>Browsing data (IP address, browser, time)</td><td>Received by the hosting provider to show and protect the site</td><td>Legitimate interest (Art. 6.1.f GDPR)</td><td>As set by the hosting provider</td></tr>
