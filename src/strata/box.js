@@ -1,7 +1,7 @@
 // Foto e reel a tutto schermo. Avanti e indietro all'infinito con le frecce, la tastiera o il dito.
 // Il riquadro cliccato si allarga fino ai bordi; quando si chiude torna su quello che stavi guardando, non su quello da cui eri partito.
 import gsap from 'gsap';
-import { $, $$, html, t, calm, holdReels, route } from './app.js';
+import { $, $$, html, t, calm, holdReels, route, focusOn, untouched } from './app.js';
 import { share, shareIcon, mediaLink } from './share.js';
 const mod = (a, n) => ((a % n) + n) % n, px = (v) => `${Math.round(v * 10) / 10}px`, poly = (L) => `polygon(${L.map(([x, y]) => `${px(x)} ${px(y)}`).join(', ')})`; // mai "0.0px": GSAP sbaglia l'unita' e la sagoma resta ferma
 const LEAN = Math.tan(13.5 * Math.PI / 180) / 2; // meta' della pendenza del logo
@@ -21,7 +21,7 @@ export function openBox(card, { stop, start, reveal }) {
   const frame = (c) => { const r = c.getBoundingClientRect(), s = c.closest('.mo-r') ? r.height * 0.1125 : 0, top = Math.max(r.top, $('.top').offsetHeight), f = Math.min(1, (top - r.top) / r.height); return poly([[r.left + s * (1 - f), top], [r.right - s * f, top], [r.right - s, r.bottom], [r.left, r.bottom]]); };
   const over = (c) => { const a = c.getBoundingClientRect(), b = now.big.getBoundingClientRect(); return { x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2, scale: Math.max(a.width / b.width, a.height / b.height) }; };
 
-  now = make(card); said.textContent = now.name; stage.append(now.m); document.body.append(el); live = end; stop(); holdReels(true); const small = $('video', card); if (now.film) { if (small.readyState > 1) { const f = document.createElement('canvas'); f.width = small.videoWidth; f.height = small.videoHeight; f.getContext('2d').drawImage(small, 0, 0); now.big.poster = f.toDataURL('image/jpeg', 0.85); } now.big.currentTime = small.currentTime; } play(now); /* la copia parte dal fotogramma che stavi vedendo, senza lampi */ X.focus({ preventScroll: true }); warm(i + 1); warm(i - 1);
+  now = make(card); said.textContent = now.name; stage.append(now.m); document.body.append(el); live = end; stop(); holdReels(true); const small = $('video', card); if (now.film) { if (small.readyState > 1) { const f = document.createElement('canvas'); f.width = small.videoWidth; f.height = small.videoHeight; f.getContext('2d').drawImage(small, 0, 0); now.big.poster = f.toDataURL('image/jpeg', 0.85); } now.big.currentTime = small.currentTime; } play(now); /* la copia parte dal fotogramma che stavi vedendo, senza lampi */ untouched() ? focusOn(el) : X.focus({ preventScroll: true }); warm(i + 1); warm(i - 1);
   if (!calm.on) { gsap.from(now.big, { ...over(card), duration: 0.8, ease: 'expo.inOut', clearProps: 'transform' }); gsap.fromTo(el, { clipPath: frame(card) }, { clipPath: whole(), duration: 0.8, ease: 'expo.inOut', onComplete: () => !shut && (el.style.clipPath = '') }); }
 
   // il nuovo entra dietro a un taglio inclinato con il filo bianco, come i bordi delle sezioni
@@ -31,14 +31,14 @@ export function openBox(card, { stop, start, reveal }) {
     tl = gsap.timeline({ onComplete() { a.m.remove(); line.remove(); b.m.style.clipPath = ''; gsap.set(b.big, { clearProps: 'transform' }); tl = null; } }).to(o, { k: 1, duration: 0.68, ease: 'expo.inOut', onUpdate: cut }, 0).to(a.big, { x: -d * W * 0.14, duration: 0.68, ease: 'expo.inOut' }, 0).from(b.big, { x: d * W * 0.14, duration: 0.68, ease: 'expo.inOut' }, 0);
   }
   function end(fast) {
-    if (shut) return; shut = true; live = null; tl?.progress(1); removeEventListener('keydown', keys, true); removeEventListener('popstate', back); const c = list[i], done = () => { el.remove(); start(); holdReels(false); if (fast !== true) $('.card-b', c).focus({ preventScroll: true }); }; if (now.film) { now.big.pause(); $('video', c).currentTime = now.big.currentTime; } if (fast === true) return done();
+    if (shut) return; shut = true; live = null; tl?.progress(1); removeEventListener('keydown', keys, true); removeEventListener('popstate', back); const c = list[i], done = () => { el.remove(); start(); holdReels(false); if (fast !== true) untouched() ? focusOn(c) : $('.card-b', c).focus({ preventScroll: true }); }; if (now.film) { now.big.pause(); $('video', c).currentTime = now.big.currentTime; } if (fast === true) return done();
     if (c !== card) reveal(c); if (calm.on) return done(); gsap.killTweensOf([el, now.big]); gsap.set(now.big, { clearProps: 'transform' }); now.big.controls = false; gsap.to(now.big, { ...over(c), duration: 0.62, ease: 'expo.inOut' }); gsap.fromTo(el, { clipPath: whole() }, { clipPath: frame(c), duration: 0.62, ease: 'expo.inOut', onComplete: done });
   }
   // il tasto "indietro" del telefono chiude il video, non la pagina
   const back = () => end(), close = () => (history.state?.box ? history.back() : end()); history.pushState({ ...history.state, box: 1 }, ''); addEventListener('popstate', back);
   function keys(e) {
     if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); go(d); }
-    if (e.key === 'Tab') { e.preventDefault(); const f = [S, X, ...arrows, ...(now.film ? [now.big] : [])], n = f.indexOf(document.activeElement); f[mod(n + (e.shiftKey ? -1 : 1), f.length)].focus(); }
+    if (e.key === 'Tab') { e.preventDefault(); const f = [S, X, ...arrows, ...(now.film ? [now.big] : [])], n = f.indexOf(document.activeElement); f[mod(e.shiftKey ? Math.max(n, 0) - 1 : n + 1, f.length)].focus(); }
   }
   addEventListener('keydown', keys, true); X.addEventListener('click', close); S.addEventListener('click', () => share(S, mediaLink(list[i].dataset.m, route.now.id))); /* sempre quello che si sta guardando */ arrows.forEach((b) => b.addEventListener('click', () => go(+b.dataset.go))); stage.addEventListener('click', (e) => e.target.matches('.lb-m') && close());
   // dito: si sfoglia di lato. Non sui comandi del video e non con la pagina ingrandita

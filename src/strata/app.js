@@ -32,6 +32,8 @@ addEventListener('hashchange', () => fire());
 // stesso indirizzo cliccato due volte: la pagina si muove lo stesso
 document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#/s/"], a[href="#/"]'); if (a && a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); const to = parse(); routeSubs.forEach((f) => f(to, current)); } });
 export const focusOn = (el) => { if (!el) return; if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); };
+// Nessuno ha ancora toccato la pagina (aperta da un link condiviso). In questo caso il fuoco va su un contenitore: su un tasto il browser disegnerebbe il bordo della tastiera anche a chi usa il dito
+export const untouched = () => navigator.userActivation?.hasBeenActive === false;
 
 // ---------- pezzi pronti
 export const price = (p) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(p.price);
