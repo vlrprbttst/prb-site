@@ -28,7 +28,7 @@ function shoeOf(dir) {
   { const L = one('COLORI').toLowerCase().split(/[^a-z]+/).filter((w) => w && w !== 'e'), odd = L.filter((w) => !COLOR[w]), own = FIVE.filter((k) => L.some((w) => COLOR[w] === k)); if (odd.length) bad(`COLORI: "${odd.join(', ')}" non lo conosco. Scrivi quelli che si vendono fra nero, oat, stone, giallo e lilla.`); else if (own.length && own.length < FIVE.length) { p.colors = own; if (p.color && !own.includes(p.color)) bad(`COLORE è "${one('COLORE')}" ma fra i COLORI non c'è.`); } } // tutti e cinque, o riga vuota: non si scrive niente
   p.tag = safe(one('FRASE')); if (!p.tag) bad('FRASE è vuota.');
   const par = (c.TESTO || []).join('\n').split(/\n\s*\n/).map((s) => safe(s.replace(/\s*\n\s*/g, ' ').trim())).filter(Boolean); if (!par.length) bad('TESTO è vuoto.'); p.text = par.length > 1 ? par : par[0]; p.facts = (c.DETTAGLI || []).map((s) => safe(s.replace(/^[-•\d.)\s]+(?=\D)/, (m) => (/^\d+\s+$/.test(m) ? m : '')).trim())).filter(Boolean); if (p.facts.length !== 3) bad(`DETTAGLI: servono 3 righe, ce ne sono ${p.facts.length}.`);
-  if (!p.id && name) { p.id = slug(name); p.newId = file; } if (/^(app|assets|media|models|r|v1)$/.test(p.id)) bad(`CODICE "${p.id}" non si può usare: sul sito c'è già una cartella con quel nome. Aggiungi qualcosa, per esempio ${p.id}-1.`); return p; // ogni scarpa ha la sua cartella sul sito: /ja1pur/
+  if (!p.id && name) { p.id = slug(name); p.newId = file; } if (/^(app|assets|media|models|r|v1|en|es|fr|ja|ko|zh|ar)$/.test(p.id)) bad(`CODICE "${p.id}" non si può usare: sul sito c'è già una cartella con quel nome. Aggiungi qualcosa, per esempio ${p.id}-1.`); return p; // ogni scarpa ha la sua cartella sul sito: /ja1pur/
 }
 
 // ---------- i materiali
@@ -119,6 +119,9 @@ const line = (o) => Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: $
 // via i file che non servono piu'. Quelli che il catalogo non conosce non si toccano
 let gone = 0; for (const c of Object.values(cat)) if (!used.has(c.name)) for (const f of c.type === 'photo' ? [path.join(FOTO, c.name + '.webp'), path.join(FOTO, c.name + '-s.webp')] : [path.join(REEL, c.name + '.mp4'), path.join(REEL, c.name + '.webp')]) if (fs.existsSync(f)) { fs.unlinkSync(f); gone++; }
 for (const s of live) if (s.colors) for (const f of pics(s, FIVE.filter((c) => !s.colors.includes(c)))) if (fs.existsSync(f)) { fs.unlinkSync(f); gone++; } // foto dei colori che non si vendono: se tornano si rifanno
+
+// ---------- le altre lingue: che cosa resta da tradurre, poi i caratteri con le lettere che servono ai testi di adesso
+{ const { note } = await (await import('./traduzioni.mjs')).traduzioni(ROOT); if (note) say('\n' + note); const f = spawnSync(process.execPath, [at('tools/caratteri.mjs')], { cwd: ROOT, encoding: 'utf8' }); if (f.status) stop(['I caratteri delle altre lingue non sono venuti. Scrivi a Claude e incolla questo:', (f.stderr || f.stdout).trim().slice(-600)]); if (f.stdout.trim()) say('\n' + f.stdout.trim()); }
 
 // ---------- compila, anteprima, online
 say('\nCompilo il sito...'); const b = spawnSync(process.execPath, [at('node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' }); if (b.status) stop(['Il sito non si compila. Scrivi a Claude e incolla questo:', (b.stderr || b.stdout).trim().slice(-900)]); say('Fatto.'); if (flag('--prepara')) process.exit(0);

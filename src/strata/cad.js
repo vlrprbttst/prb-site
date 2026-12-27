@@ -6,6 +6,7 @@ import { again, asset, printAxis } from './shoe.js';
 import TECH from './tech.json';
 import { block, subdivide, spread, quadNormals, GRID } from './quads.js';
 import { $, $$, html } from './app.js';
+import { RTL } from './root.js';
 import { RUN } from './stage.js';
 
 export const CAGED = Object.keys(TECH).filter((id) => TECH[id].cage); // chi ha la sua gabbia (tools/build-design.mjs). Le due TOKYO2 ne hanno due in una: suola e fascetta, che e' troppo sottile per stare nella stessa
@@ -101,8 +102,8 @@ export class CadUi {
   flag(sel, i) { const k = '#' + sel; if (this.text.get(k) === i) return; this.text.set(k, i); $$(`[data-${sel}]`, this.root).forEach((e) => e.classList.toggle('on', +e.dataset[sel] === i)); }
   measure() { // l'area di lavoro in px dello schermo quando la sezione e' ferma
     const st = this.root.parentElement.querySelector('#steps'); if (st) this.root.style.setProperty('--ct', `${st.offsetTop + st.firstElementChild.offsetTop}px`); /* dove comincia il testo: sul telefono la finestra si ferma prima */
-    this.root.classList.toggle('sm', (this.small = this.box.offsetHeight < 345)); this.root.classList.add('mis'); const inn = this.root.offsetParent?.getBoundingClientRect(), b = this.box.getBoundingClientRect(); if (!inn || !b.width) { this.root.classList.remove('mis'); return (this.area = null); } const y = -inn.top, side = $('.cad-r', this.root), head = $('.cad-h', this.root), sr = side.offsetWidth ? side.getBoundingClientRect().left : b.right; this.at = [b.left, b.top + y]; this.pts.clear(); for (const e of ['[data-mode]', '[data-go=remesh]', '[data-go=sub]', '[data-ball="2"]']) { const el = $(e, this.root), r = el?.getBoundingClientRect(); if (r?.width) this.pts.set(e, [r.left + r.width * 0.6 - b.left, r.top + r.height * 0.6 - b.top]); } this.root.classList.remove('mis');
-    this.area = [b.left, head.getBoundingClientRect().bottom + y, sr, b.bottom + y]; this.cad.rect = this.area; return this.area;
+    this.root.classList.toggle('sm', (this.small = this.box.offsetHeight < 345)); this.root.classList.add('mis'); const inn = this.root.offsetParent?.getBoundingClientRect(), b = this.box.getBoundingClientRect(); if (!inn || !b.width) { this.root.classList.remove('mis'); return (this.area = null); } const y = -inn.top, side = $('.cad-r', this.root), head = $('.cad-h', this.root), sb = side.offsetWidth ? side.getBoundingClientRect() : null, sl = RTL && sb ? sb.right : b.left, sr = !RTL && sb ? sb.left : b.right; /* il pannello dei numeri sta a destra, in arabo a sinistra */ this.at = [b.left, b.top + y]; this.pts.clear(); for (const e of ['[data-mode]', '[data-go=remesh]', '[data-go=sub]', '[data-ball="2"]']) { const el = $(e, this.root), r = el?.getBoundingClientRect(); if (r?.width) this.pts.set(e, [r.left + r.width * 0.6 - b.left, r.top + r.height * 0.6 - b.top]); } this.root.classList.remove('mis');
+    this.area = [sl, head.getBoundingClientRect().bottom + y, sr, b.bottom + y]; this.cad.rect = this.area; return this.area;
   }
   point(p) { const [x0, y0, x1, y1] = this.area; if (p.e && this.pts.has(p.e)) return this.pts.get(p.e); if (p.e) p = { m: [0.7, 0.2, 0.5] }; /* telefono: il pannello non c'e', il cursore resta sulla scarpa */ if (p.m && this.cad.data) { const [x, y] = this.cad.stage.at(this.cad, ...p.m); return [x - this.at[0], y - this.at[1]]; } const v = p.v ?? [0.86, 0.12]; return [x0 + (x1 - x0) * v[0] - this.at[0], y0 + (y1 - y0) * v[1] - this.at[1]]; }
   tick(t) {

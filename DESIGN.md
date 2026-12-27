@@ -21,7 +21,7 @@ Una sola inclinazione, 13,5 gradi: quella del logo PRB. Taglia bottoni, frecce, 
 
 ## Caratteri
 - **PRB**: logo, numeri 1 2 3 4, nastro nel piè di pagina. Mai per testi da leggere.
-- **Archivo largo** per tutto il resto.
+- **Archivo largo** per tutto il resto. Dove non arriva (giapponese, coreano, cinese, arabo) ha accanto Noto Sans e Alexandria, con gli stessi pesi: titoli a 830, righe un po' più distanti e lettere mai avvicinate.
 - Ogni modello ha il suo logo disegnato, in `src/assets/marks`: è il suo nome nel carosello e la scritta gigante nella scheda.
 
 ## Materiale 3D
@@ -55,7 +55,8 @@ Trasparente solo a scroll zero. Appena si scorre prende carta nera e filo sotto.
 - Telefono: si vede a menu aperto. Parte dal bordo dello schermo e si stampa quando il menu si apre.
 
 ## Voce
-Solo inglese, da madrelingua: mai tradotto dall'italiano. Frasi corte, concrete, un po' asciutte.
+L'inglese è la base, da madrelingua: mai tradotto dall'italiano. Frasi corte, concrete, un po' asciutte.
+- Le altre sei lingue dicono la stessa cosa come la direbbe chi vende scarpe lì, non parola per parola. Tono: "tú" in spagnolo, "vous" in francese, forma cortese in giapponese e coreano, "你" in cinese. Prezzi sempre in euro.
 - "Noi" siamo PRB e disegniamo. Stampa, taglie su misura, spedizione, ristampa e assistenza sono di Zellerfeld, e si dice.
 - Niente frasi da negozio qualunque (cuciture, colla, pezzo unico, "made to move with you") e niente ovvietà. Niente promesse ecologiche, niente superlativi.
 - "3D printed" senza trattino, una volta in ogni descrizione. Nei testi una parola può aprire un'altra scarpa: `[slide](JA1PUR SLIDE)`.

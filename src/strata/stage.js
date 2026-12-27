@@ -1,7 +1,7 @@
 // Il palco: carta nera con la grana dei poster, una scritta gigante consumata, sette scarpe.
 // Ogni scarpa ha una posa e la raggiunge con una molla: le scene (splash, carosello, scheda...) decidono solo dove deve stare.
 import * as THREE from 'three';
-import { again, asset, foamMaterial, setFoam, altFoam, loadGeometry, printAxis, studioEnv, contactShadow, shadowPlane, makeRenderer, PAPER } from './shoe.js';
+import { again, asset, foamMaterial, setFoam, altFoam, loadGeometry, printAxis, studioEnv, contactShadow, dropShadows, shadowPlane, makeRenderer, PAPER } from './shoe.js';
 import grainUrl from '../assets/grain.webp';
 import wearUrl from '../assets/wear.webp';
 export { asset };
@@ -42,8 +42,10 @@ export class Stage {
     const v2 = () => new THREE.Vector2(), v4 = (...a) => new THREE.Vector4(...a), v3 = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return new THREE.Vector3(c.r, c.g, c.b); }; this.rgb = v3;
     const u = this.u = Object.fromEntries(Object.entries({ uRes: v2(), uLP: v2(), uLN: new THREE.Vector2(1, 0), uPar: v2(), uDpr: 1, uTime: 0, uVel: 0, uGrain: 512, uW: 0, uSw: 0, uInk: 0, uLine: 0, uRot: 0, uRing: 0, tGrain: mid, tWear: this.blank, tW: this.blank, uS: v4(0, 0, 1, 1), uHalo: v4(0, 0, 400, 0), uEl: v4(0, 0, 1, 1), uWarp: new THREE.Vector3(), uWT: v3('#34343a'), uWB: v3('#34343a'), uPaper: new THREE.Vector3(...PAPER) }).map(([k, v]) => [k, { value: v }]));
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: BG })); q.frustumCulled = false; q.renderOrder = -10; this.scene.add(q);
-    this.grain = { t: u.tGrain, s: { value: v2() }, res: u.uRes, dpr: u.uDpr, halo: u.uHalo }; this.actors = new Map(); this.words = new Map(); this.time = 0; this.visible = true; this.lead = null; this.glow = 1; /* quanto si vede la riga di luce sullo sfondo */ this.wordKind = 'hero'; this.wd = null; this.zoom = 1; this.sweep = null; this.resize();
+    this.grain = { t: u.tGrain, s: { value: v2() }, res: u.uRes, dpr: u.uDpr, halo: u.uHalo }; this.actors = new Map(); this.words = new Map(); this.time = 0; this.visible = true; this.lead = null; this.glow = 1; /* quanto si vede la riga di luce sullo sfondo */ this.wordKind = 'hero'; this.wd = null; this.zoom = 1; this.sweep = null; this.resize(); canvas.addEventListener('webglcontextrestored', () => this.relight());
   }
+  // in sottofondo il telefono puo' svuotare la memoria grafica. Al ritorno Three ricarica scarpe e immagini, ma la luce dello studio e le ombre erano state disegnate li' dentro: senza rifarle le scarpe restano al buio
+  relight() { this.scene.environment = studioEnv(this.r); dropShadows(); for (const a of this.actors.values()) if (a.ready) a.shadow.material.uniforms.t.value = contactShadow(this.r, a.mesh.geometry); this.dirty = true; }
   // grana e consumo della stampa: la stessa grana del CSS, alla stessa misura
   async paper() { const L = new THREE.TextureLoader(), [g, w] = await Promise.all([grainUrl, wearUrl].map((x) => again(() => L.loadAsync(x)))); for (const t of [g, w]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; } g.generateMipmaps = false; g.minFilter = THREE.LinearFilter; this.u.tGrain.value = g; this.u.tWear.value = w; }
   // l'altezza e' quella del canvas (100lvh): sul telefono la barra del browser va e viene senza far saltare la scena
@@ -87,7 +89,7 @@ export class Stage {
   // un punto ogni tanto della scarpa vera: basta a misurarla
   points(a) { const g = a.mesh.geometry, P = g.attributes.position; if (!P || P.count < 500) return null; if (a.pts?.id === g.id) return a.pts.p; const step = Math.max(1, Math.floor(P.count / 1500)), p = []; for (let i = 0; i < P.count; i += step) p.push(P.getX(i), P.getY(i), P.getZ(i)); a.pts = { id: g.id, p: Float32Array.from(p) }; return a.pts.p; }
   // i bordi della scarpa in quella posa, in px dello schermo: il destro, e quello alto guardando solo i punti a destra di x0
-  edges(a, P, x0 = 0) { const L = this.points(a); if (!L) return { right: 0, top: 1e9 }; const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(P.rx, P.ry, P.rz)).elements, f = P.s * this.fit, X = P.x * this.vw / 2, Y = P.y * this.vh / 2; let right = this.w / 2, top = 1e9; for (let i = 0; i < L.length; i += 3) { const x = L[i], y = L[i + 1], z = L[i + 2], k = DIST / (DIST - (m[2] * x + m[6] * y + m[10] * z) * f) * this.unit, u = this.w / 2 + (X + (m[0] * x + m[4] * y + m[8] * z) * f) * k; right = Math.max(right, u); if (u > x0) top = Math.min(top, this.h / 2 - (Y + (m[1] * x + m[5] * y + m[9] * z) * f) * k); } return { right, top }; }
+  edges(a, P, x0 = 0, side = 1) { const L = this.points(a); if (!L) return { left: this.w, right: 0, top: 1e9 }; const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(P.rx, P.ry, P.rz)).elements, f = P.s * this.fit, X = P.x * this.vw / 2, Y = P.y * this.vh / 2; let left = this.w / 2, right = left, top = 1e9; for (let i = 0; i < L.length; i += 3) { const x = L[i], y = L[i + 1], z = L[i + 2], k = DIST / (DIST - (m[2] * x + m[6] * y + m[10] * z) * f) * this.unit, u = this.w / 2 + (X + (m[0] * x + m[4] * y + m[8] * z) * f) * k; left = Math.min(left, u); right = Math.max(right, u); if ((u - x0) * side > 0) top = Math.min(top, this.h / 2 - (Y + (m[1] * x + m[5] * y + m[9] * z) * f) * k); } return { left, right, top }; }
   // misura e posto con cui i punti P, girati cosi', riempiono un riquadro dello schermo (px), prospettiva compresa. Con s data cerca solo il centro
   see(P, [rx, ry, rz], [x0, y0, x1, y1], fixed) {
     const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).elements; let s = fixed ?? 1, x = 0, y = 0;

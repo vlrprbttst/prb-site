@@ -1,15 +1,22 @@
-// Tutti i testi del sito, solo in inglese.
+// Tutti i testi del sito in inglese. Le altre lingue stanno in lang/ e partono da questi: se se ne cambia uno, la sua traduzione va rifatta (lo ricorda tools/aggiorna.mjs).
 export const COPY = {
   bio: 'Footwear for your future self.',
   // titoli e descrizioni per Google e per la scheda del browser: li compone seo.js
   metaTitle: 'PRB Footwear | 3D Printed Shoes, Sneakers and Slides',
   metaText: '3D printed shoes designed in Italy{kinds}. Printed to order in standard sizes or a custom fit, and shipped by Zellerfeld.',
-  metaShoe: '{name} | 3D Printed {kind} by PRB Footwear',
+  metaShoe: '{name} | 3D Printed {Kind} by PRB Footwear',
   metaShoeText: '{name} by PRB Footwear: 3D printed {kind}, made to order. {tag} {end}',
   kind: '3D printed {kind}',
+  onZf: '{price} on Zellerfeld.',
+  by: '{name} by PRB',
+  prb: 'PRB, 3D printed footwear',
 
   skip: 'Skip to content',
   menu: 'Menu',
+  language: 'Language',
+  mm: 'mm',
+  colon: ': ',
+  carousel: 'carousel',
   close: 'Close',
   next: 'Next shoe',
   prev: 'Previous shoe',
@@ -33,7 +40,7 @@ export const COPY = {
   before: 'Previous one',
   after: 'Next one',
   share: 'Share',
-  shareThis: 'this shoe',
+  shareThis: 'Share this shoe',
   copied: 'Link copied',
   copyIt: 'Copy this link',
   drag: 'Turn the shoe: drag it in any direction, or use the arrow keys.',
@@ -84,7 +91,7 @@ export const COPY = {
   ],
   faqItems: [
     { q: 'Where can I buy them?', a: 'On Zellerfeld, our printing partner. Hit “Buy” on a shoe to open its page there, then choose your size and colour.' },
-    { q: 'How long does delivery take?', a: 'About 7 to 10 days. Zellerfeld prints each pair to order and ships it free across the EU and the US.' },
+    { q: 'How long does delivery take?', a: 'About 7 to 10 days. Zellerfeld prints each pair to order and ships it worldwide: free across the EU and the US, at a flat rate everywhere else. Some places take longer, and local customs may apply.' },
     { q: 'What size should I get?', a: 'Your usual one. Sizes come in US men’s, US women’s, UK and EU, half sizes included. For a custom fit, scan your feet with your phone after ordering.' },
     { q: 'What if they don’t fit?', a: 'Zellerfeld’s Perfect Fit Guarantee has you covered. Send them your fit feedback and they’ll reprint your pair with an updated fit.' },
     { q: 'Can I return them?', a: 'Zellerfeld prints every pair to order, so there are no returns or exchanges. If the fit is off or there’s a fault, contact their support team. This doesn’t affect your statutory rights.' },
@@ -110,4 +117,7 @@ export const COPY = {
   decline: 'Decline',
   cookieSet: 'Cookie settings',
   legal: 'Legal',
+  legalPages: 'Legal pages',
+  // se il sito non si carica tutto (vite.config.js)
+  failed: 'The site didn’t load all the way. <a href="">Try again</a>, or go to {zf} or {ig}.',
 };

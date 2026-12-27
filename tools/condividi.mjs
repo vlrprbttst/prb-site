@@ -1,7 +1,8 @@
 // I link del tasto Share. Una scarpa ha la sua pagina vera (tools/pagine.mjs). Ogni reel e ogni foto ha una paginetta (/r/nome/): le chat ci leggono il titolo e l'immagine giusta, chi la apre finisce subito sul sito nel punto giusto.
 // Fa anche le immagini: l'anteprima per le chat (media/link) e le foto da negozio che Google mette accanto al risultato (media/shop, scarpa su fondo chiaro, tre formati).
 // La chiama vite.config.js a ogni compilazione, non va lanciata a mano. Le immagini (1200x630) gia' fatte si riprendono da node_modules/.cache/prb-link
-import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import sharp from 'sharp'; import { SITE } from '../src/strata/owner.js'; import { SHOP } from './pagine.mjs'; import { COPY } from '../src/strata/copy.js'; import { madeAs } from '../src/strata/seo.js';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import sharp from 'sharp'; import { SITE } from '../src/strata/owner.js'; import { SHOP } from './pagine.mjs'; import { COPY } from '../src/strata/copy.js'; import { seoOf } from '../src/strata/seo.js';
+const { madeAs } = seoOf(COPY, 'en'); // chi riceve il link apre il sito nella sua lingua, ma l'anteprima della chat e' una sola: in inglese
 const W = 1200, H = 630, LOOK = 1, LEAN = Math.round(H * Math.tan(13.5 * Math.PI / 180)), safe = (s) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 export async function condividi(root, out) {

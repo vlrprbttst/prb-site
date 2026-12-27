@@ -135,6 +135,7 @@ export function altFoam(m, color) { const f = FOAM[color], u = m.userData.u; u.u
 
 // Ombra morbida a terra: sagoma vista da sotto, sfocata una volta sola.
 const shCache = new Map();
+export const dropShadows = () => shCache.clear();
 export function contactShadow(renderer, geo, size = 5, res = 256) {
   const key = geo.userData.id; if (shCache.has(key)) return shCache.get(key);
   const y = geo.boundingBox.min.y, cam = new THREE.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 0, 1.2); cam.position.set(0, y - 0.001, 0); cam.up.set(0, 0, 1); cam.lookAt(0, y + 1, 0);

@@ -1,8 +1,11 @@
 // Statistiche di Google Analytics, solo dopo un si'. Finche' non si accetta, da Google non arriva niente: ne' codice ne' cookie.
 // La risposta (si' o no, con la data) resta nel browser di chi guarda, vale sei mesi e poi si richiede. "Cookie settings", in fondo a ogni pagina, la fa cambiare: da si' a no le statistiche si fermano e i loro cookie si cancellano.
 // Per togliere tutto: GA vuoto in owner.js, e i testi in legal.js.
+// In Cina continentale non si chiede e non si conta: Google li' e' bloccato, e la legge cinese vuole un consenso a parte per mandare dati all'estero. Meno dati, meno problemi.
 import { $, html, t, route, byId, isLive, path, focusOn } from './app.js';
 import { GA, SITE } from './owner.js';
+import { LANG, folder } from './root.js';
+import { inChina, LANGS } from './langs.js';
 
 const KEY = 'prb-cookies', DAYS = 183, off = `ga-disable-${GA}`, root = document.documentElement; // se un giorno cambia quello che si chiede, si cambia KEY: cosi' si richiede a tutti
 const saved = () => { try { const c = JSON.parse(localStorage.getItem(KEY)); return Date.now() - c.at < DAYS * 864e5 ? c.yes : null; } catch { return null; } };
@@ -26,7 +29,7 @@ function count() {
 }
 // una pagina vista: la partenza o una scarpa. Scorrere fra le sezioni non conta
 function view(to) {
-  const here = SITE + (to.id ? `${to.id}/` : ''); if (!live || !yes || !['home', 'shoe'].includes(to.name) || here === last) return; const d = { page_title: document.title, page_location: tags && !last ? `${here}?${tags}` : here }; if (last) d.page_referrer = last;
+  const here = SITE + folder(LANG) + (to.id ? `${to.id}/` : ''); if (!live || !yes || !['home', 'shoe'].includes(to.name) || here === last) return; const d = { page_title: document.title, page_location: tags && !last ? `${here}?${tags}` : here }; if (last) d.page_referrer = last;
   last = here; gtag('set', d); gtag('event', 'page_view');
 }
 route.on((to, was) => { if (to.key !== was?.key) view(to); });
@@ -36,7 +39,7 @@ document.addEventListener('click', (e) => { const p = live && yes && e.target.cl
 // ---------- l'avviso
 let box = null, el = null, from = null; const size = new ResizeObserver(([e]) => root.style.setProperty('--ask', `${e.target.offsetHeight}px`));
 function ask(by) {
-  if (el) return by && focusOn(el); from = by; const k = yes === null ? '' : yes ? 'Yes' : 'No', me = el = html(`<section class="ask" aria-label="${t('cookies')}" data-nosnippet><p>${t('ask' + k)} <a href="${path.legal('cookies')}">${t('askMore')}</a></p><button type="button" class="btn" data-yes=""><span>${t('decline')}</span></button><button type="button" class="btn" data-yes="1"><span>${t('accept')}</span></button><button type="button" class="ask-x" aria-label="${t(k ? 'close' : 'askX')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button></section>`);
+  if (el) return by && focusOn(el); from = by; const k = yes === null ? '' : yes ? 'Yes' : 'No', me = el = html(`<section class="ask" aria-label="${t('cookies')}" data-nosnippet><p>${t('ask' + k)}${LANGS[LANG].gap ?? ' '}<a href="${path.legal('cookies')}">${t('askMore')}</a></p><button type="button" class="btn" data-yes=""><span>${t('decline')}</span></button><button type="button" class="btn" data-yes="1"><span>${t('accept')}</span></button><button type="button" class="ask-x" aria-label="${t(k ? 'close' : 'askX')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button></section>`);
   // X e Esc: alla prima domanda valgono come un no; dopo lasciano le cose come stanno
   me.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) answer('yes' in b.dataset ? !!b.dataset.yes : yes ?? false); }); me.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); answer(yes ?? false); } });
   box.append(me); size.observe(me); me.getBoundingClientRect(); /* cosi' il taglio parte da chiuso */ me.classList.add('on'); root.classList.add('asking'); if (by) focusOn(me);
@@ -47,4 +50,5 @@ function answer(now) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-cookies]'); if (b && box) ask(b); });
 // da chiamare quando l'apertura e' finita. Il contenitore c'e' un attimo prima dell'avviso: cosi' uno screen reader lo legge appena arriva
-export function askCookies() { if (!GA) return; box = html('<div aria-live="polite"></div>'); $('#app').prepend(box); yes = saved(); count(); if (yes === null) setTimeout(ask, 150); }
+export const CN = inChina(); root.classList.toggle('cn', CN);
+export function askCookies() { if (!GA || CN) return; box = html('<div aria-live="polite"></div>'); $('#app').prepend(box); yes = saved(); count(); if (yes === null) setTimeout(ask, 150); }

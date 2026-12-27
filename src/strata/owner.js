@@ -5,7 +5,8 @@ export const OWNER = {
   email: 'dropitn6@gmail.com',
   // chi ospita il sito
   hosting: 'GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)',
-  updated: '27 December 2026', // data delle pagine legali
+  updated: '2026-12-28', // data delle pagine legali: anno-mese-giorno, ogni lingua la scrive a modo suo
+  tests: 57, // schermate passate al controllo automatico (dev/accesso.mjs): lo dice la pagina Accessibility
 };
 export const SITE = 'https://prbfootwear.com/'; // l'indirizzo pubblico: titoli, anteprime e mappa per Google partono da qui
 export const GA = 'G-ZEPLWXKPBK'; // Google Analytics, proprieta' prbfootwear.com. Parte solo dopo il si' di chi guarda (consent.js)

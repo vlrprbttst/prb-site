@@ -1,9 +1,9 @@
 // Caricamento: da 0 a 100%. La riga e' un filo steso da un ugello che corre su un binario, come il riempimento di una stampa 3D.
 // Il filo esce bianco e si raffredda in grigio; al 100% si tende e diventa una riga dritta.
-export function makeLoader(el, { still = false } = {}) {
+export function makeLoader(el, { still = false, quick = false } = {}) {
   const cv = el.querySelector('canvas'), x = cv.getContext('2d'), num = el.querySelector('[data-n]'), big = el.querySelector('b'); let Y = 0, W = 0, H = 0, D = 1, amp = 1, shown = 0, goal = 0, t0 = performance.now(), last = t0, raf = 0, over = false;
   const size = () => { D = Math.min(2, devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; cv.width = W * D; cv.height = H * D; Y = Math.round(big.getBoundingClientRect().top - (W < 700 ? 44 : 66)); }; size(); addEventListener('resize', size);
-  const MIN = still ? 0 : 1700; // abbastanza da vedere la riga, mai di piu' se i file ci sono gia'
+  const MIN = still ? 0 : quick ? 450 : 1700; // quick: si e' solo cambiata la lingua. Se no abbastanza da vedere la riga, mai di piu' se i file ci sono gia'
   // cammino dell'ugello: colonne inclinate come il logo, unite da curve
   const path = (s, A, P, sl, y0) => { const c = s / P, i = Math.floor(c), f = c - i, up = i % 2 === 0, u = Math.min(1, f / 0.62), k = f > 0.62 ? (f - 0.62) / 0.38 : 0, v = up ? u : 1 - u, bow = Math.sin(k * Math.PI) * P * 0.2 * (up ? 1 : -1); return [i * P + k * P + (v - 0.5) * A * sl * 2, y0 - (v - 0.5) * 2 * A - bow]; };
   function draw() {

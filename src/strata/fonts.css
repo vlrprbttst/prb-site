@@ -1,0 +1,22 @@
+/* Caratteri delle lingue. Archivo resta il primo per lettere latine e numeri; giapponese, coreano, cinese e arabo hanno accanto il loro (tools/caratteri.mjs: solo le lettere che servono, in lang/<xx>.css).
+   Le bandierine sono quelle del telefono; Windows non le ha, quindi li' arrivano da un file di 78 KB. --face lo legge main.js: l'apertura aspetta che ci sia */
+@font-face { font-family: 'PRB Flags'; src: url('../assets/fonts/flags.woff2') format('woff2'); font-display: block; unicode-range: U+1f1e6-1f1ff; }
+.fl { font-family: 'Apple Color Emoji', 'Noto Color Emoji', 'PRB Flags', sans-serif; }
+
+:root:lang(ja) { --face: 'PRB JA'; --lh: 1.16; font-family: 'Archivo Variable', 'PRB JA', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif; }
+:root:lang(ko) { --face: 'PRB KO'; --lh: 1.14; font-family: 'Archivo Variable', 'PRB KO', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+:root:lang(zh) { --face: 'PRB ZH'; --lh: 1.16; font-family: 'PRB ZH P', 'Archivo Variable', 'PRB ZH', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+:root:lang(ar) { --face: 'PRB AR'; --lh: 1.42; font-family: 'Archivo Variable', 'PRB AR', 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif; }
+
+/* queste scritture riempiono la riga da cima a fondo: titoli meno stretti in altezza e niente lettere avvicinate (in arabo si staccherebbero) */
+:root:is(:lang(ja), :lang(ko), :lang(zh), :lang(ar)) :is(h1, h2, h3) { line-height: var(--lh); letter-spacing: 0; }
+:root:is(:lang(ja), :lang(ko), :lang(zh), :lang(ar)) .qa button { line-height: 1.3; }
+:root:lang(ar) :is(a, b, i, p, span, button) { letter-spacing: 0; }
+@media (max-width: 560px), (max-width: 760px) and (min-height: 521px) { :root:lang(ar) { --lh: 1.6; } }
+:root:lang(ar) :is(.st h2, .ps h3, .mo-h h2, .co h2, .fq h2, .legal h1, .legal h2) { padding-bottom: .16em; } /* i puntini sotto le lettere scendono di .6em: senza, toccano la riga dopo */
+/* a capo: nei titoli solo dove c'e' il segno (\200b) o la punteggiatura, mai a meta' parola. In coreano sempre fra una parola e l'altra */
+:root:is(:lang(ja), :lang(zh)) :is(h1, h2, h3, .d-tag, .btn, .nav a, .foot nav a) { word-break: keep-all; overflow-wrap: break-word; } :root:lang(ko) { word-break: keep-all; } :root:is(:lang(ja), :lang(zh)) { line-break: strict; text-autospace: normal; } :root:lang(ja) p:not(.legal p) { word-break: auto-phrase; }
+:root:is(:lang(ja), :lang(zh)) :is(.d-i p, .ask) a { white-space: nowrap; }
+:root:is(:lang(ja), :lang(ko), :lang(zh), :lang(ar)) .d-a h1 { letter-spacing: -.025em; } /* i nomi delle scarpe sono in lettere latine */
+/* titoli delle pagine legali fatti di una parola sola e lunga: sul telefono devono stare in una riga */
+:root:lang(fr) .legal h1 { font-size: clamp(min(44px, 9.6vw), 8vw, 88px); } :root:lang(ja) .legal h1 { font-size: clamp(min(44px, 8.8vw), 8vw, 77px); } @media (max-width: 374px) { :root:lang(ja) .hero h1 { font-size: 11.2vw; } }

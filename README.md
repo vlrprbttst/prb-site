@@ -1,6 +1,6 @@
 # Sito PRB
 
-Il sito è **Strata**: nero, bianco e grana, solo in inglese. Una pagina sola, più una scheda a tutto schermo per ogni scarpa, ognuna con il suo indirizzo (`/ja1pur/`).
+Il sito è **Strata**: nero, bianco e grana, in sette lingue. Una pagina sola, più una scheda a tutto schermo per ogni scarpa, ognuna con il suo indirizzo (`/ja1pur/`, in spagnolo `/es/ja1pur/`).
 
 Le altre versioni sono solo nella storia di git: Infinito, la prima Strata a colori e Gomma, tolta il 27/12/2026 (ultima copia nel commit `e9dad33`: `v3`, `src/v3`, `src/core`).
 
@@ -39,6 +39,19 @@ Il programma è `tools/aggiorna.mjs`. Con `--controlla` dice che cosa cambierebb
 
 **Scarpa nuova**: copia `CERNITA/_NUOVA SCARPA` e segui le istruzioni lì dentro. `tools/nuova-scarpa.mjs` prepara modello, logo e foto. Restano a mano due rifiniture facoltative: le tre inquadrature dei dettagli (`views` in `tech.json`) e la maglia per il passo Design (`tools/build-design.mjs`, poi `"cage": true`). Senza la maglia la scarpa non esce nel passo Design, negli altri sì.
 
+## Le lingue
+
+Inglese, spagnolo, francese, giapponese, coreano, cinese e arabo. Il sito si apre da solo in quella del paese di chi guarda e non chiede niente. Per cambiarla c'è la tendina in alto, bandierina e sigla: resta tutto dov'è (stessa sezione, stesse scarpe, stessi colori) e la scelta vale anche le volte dopo.
+
+- **Come sceglie**: dal fuso orario del dispositivo. È gratis, non chiede permessi e non manda niente a nessuno. Con una VPN conta l'orologio del dispositivo, non la VPN. I paesi stanno in `src/strata/langs.js`: chi non è in elenco vede l'inglese (Italia, Finlandia, Islanda). Dove si parlano più lingue (Canada, Svizzera, Marocco) decide quella del browser. Taiwan, Hong Kong e Macao restano in inglese, perché lì il cinese si scrive con altri caratteri.
+- **Dove stanno i testi**: l'inglese in `copy.js`, nelle `SCHEDA.txt` e in `legal.js`. Le altre in `src/strata/lang/es.js` e così via: testi del sito, scarpe, descrizioni di foto e video, pagine legali.
+- **Se cambi un testo in inglese** la sua traduzione non vale più: finché non la si rifà, nelle altre lingue quella riga esce in inglese, mai una frase vecchia. Lo stesso per scarpe e materiali nuovi. `AGGIORNA SITO` te lo dice: scrivi a Claude "traduci i testi nuovi del sito". Lo controlla `tools/traduzioni.mjs`. Le pagine legali non le controlla: se cambi `legal.js`, vanno riviste a mano anche nelle altre lingue.
+- **Pagine legali**: non sono traduzioni. Ogni lingua cita le leggi e le autorità dei suoi paesi. In tutte manca l'indirizzo postale, che diverse di quelle leggi chiedono.
+- **Cina**: dalla Cina continentale niente statistiche, quindi niente avviso.
+- **Caratteri**: Archivo non ha giapponese, coreano, cinese e arabo. `tools/caratteri.mjs` prende quelli interi da `dev/caratteri` (solo su questo computer) e tiene le lettere che il sito usa: da 14 a 155 KB per lingua, e si scaricano solo in quella lingua. Le bandierine sono quelle del telefono; Windows non le ha, quindi lì arrivano da un file.
+- **Arabo**: si legge da destra, quindi si gira tutta la pagina, scena 3D compresa. Restano come sono l'inclinazione (è quella del logo), la finestra di disegno, le taglie e le strisce di reel.
+- **Una lingua in più**: `langs.js`, un file in `lang/`, `lang.js` e, se serve un altro carattere, `tools/caratteri.mjs`.
+
 ## Google
 
 Google non segue gli indirizzi col cancelletto e il 3D lo fa a scatti: legge le pagine con un computer senza scheda grafica e dopo circa 5 secondi ha finito. A lui, e a chi è nella stessa situazione, il sito mostra la versione a foto (`noCard` in `src/strata/shoe.js`).
@@ -51,6 +64,7 @@ Ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scr
 - `public/google8564573c7391fb00.html`: la prova che il sito è tuo, per Google Search Console. Non va cancellato, anche dopo la verifica.
 - `media/shop`: la scarpa su fondo chiaro, in tre formati. La usa Google accanto al risultato, sul sito non si vede. La disegna `tools/condividi.mjs`.
 - `src/strata/pages.json`: quando è cambiata davvero ogni pagina. Lo aggiorna la compilazione.
+- Ogni pagina esiste in sette lingue e dice a Google dove sono le altre (`hreflang`). Google e gli altri robot non vengono spostati da una lingua all'altra.
 
 ## L'app
 
@@ -58,7 +72,7 @@ Il sito si installa come app: su Android e su computer da Chrome o Edge ("Instal
 
 - `public/app.webmanifest`: nome, colori, icone e schermate della finestra d'installazione.
 - `public/app`: le immagini. Le icone nascono dal logo con `node tools/build-app.mjs`.
-- `src/strata/sw.js`: tiene la copia dei file per aprirla senza rete, circa 8 MB senza i video, e solo a chi l'ha installata. A ogni compilazione `vite.config.js` ci scrive dentro l'elenco dei file. `src/strata/pwa.js` lo accende.
+- `src/strata/sw.js`: tiene la copia dei file per aprirla senza rete, circa 8 MB senza i video, e solo a chi l'ha installata. Le lingue ci sono solo se l'app è stata aperta almeno una volta in quella lingua. A ogni compilazione `vite.config.js` ci scrive dentro l'elenco dei file. `src/strata/pwa.js` lo accende.
 - Modelli 3D e foto di "Next one" tengono lo stesso nome anche quando cambiano. Sul sito `vite.config.js` gli aggiunge l'impronta del contenuto (`ja1pur.hi.glb` diventa `ja1pur.hi.a6fc54.glb`): file nuovo, nome nuovo, e nessun telefono può mostrare quello di prima. Reel e foto di `CERNITA` l'impronta ce l'hanno già nel nome.
 - Per spegnerlo: pubblica un `sw.js` che contiene solo `self.registration.unregister()`.
 
