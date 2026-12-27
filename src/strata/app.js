@@ -16,18 +16,18 @@ export const calm = { get on() { return mq.matches; }, watch(f) { calmSubs.add(f
 const setCalm = () => { document.documentElement.classList.toggle('calm', mq.matches); playReels(); calmSubs.forEach((f) => f(mq.matches)); };
 export const isTouch = matchMedia('(hover: none)').matches;
 
-// ---------- rotte: #/  #/shoe/ja1pur  #/legal/privacy  #/s/faq
+// ---------- rotte: #/  #/shoe/ja1pur  #/legal/privacy  #/s/faq. Con un reel o una foto da aprire subito (link condiviso): #/shoe/ja1pur/nome  #/s/motion/nome
 export function parse(h = location.hash) {
-  const [, a = '', b = ''] = h.replace(/^#/, '').split('/');
+  const [, a = '', b = '', open = ''] = h.replace(/^#/, '').split('/');
   if (!a) return { name: 'home', key: 'home' };
-  if (a === 'shoe' && byId(b)) return { name: 'shoe', id: b, key: 'shoe/' + b };
+  if (a === 'shoe' && byId(b)) return { name: 'shoe', id: b, key: 'shoe/' + b, open };
   if (a === 'legal' && LEGAL[b]) return { name: 'legal', id: b, key: 'legal/' + b };
-  if (a === 's' && b) return { name: 'home', section: b, key: 'home' };
+  if (a === 's' && b) return { name: 'home', section: b, key: 'home', open };
   return { name: '404', key: '404' };
 }
 const routeSubs = new Set(); let current = null;
 export const route = { get now() { return current; }, on(f) { routeSubs.add(f); }, start() { fire(); } };
-function fire() { const to = parse(), from = current; if (from && to.key === from.key && to.section === from.section) return; current = to; const p = to.id && byId(to.id); document.title = p ? `${p.name} · PRB` : to.name === 'legal' ? `${LEGAL[to.id].title} · PRB` : to.name === '404' ? `${t('notFoundM')} · PRB` : t('metaTitle'); routeSubs.forEach((f) => f(to, from)); }
+function fire() { const to = parse(), from = current; if (from && to.key === from.key && to.section === from.section && !to.open) return; current = to; const p = to.id && byId(to.id); document.title = p ? `${p.name} · PRB` : to.name === 'legal' ? `${LEGAL[to.id].title} · PRB` : to.name === '404' ? `${t('notFoundM')} · PRB` : t('metaTitle'); routeSubs.forEach((f) => f(to, from)); }
 addEventListener('hashchange', () => fire());
 // stesso indirizzo cliccato due volte: la pagina si muove lo stesso
 document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#/s/"], a[href="#/"]'); if (a && a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); const to = parse(); routeSubs.forEach((f) => f(to, current)); } });
@@ -41,19 +41,19 @@ export const buyBlock = (p) => (isLive(p)
   ? `<div class="buy"><p class="buy-p">${price(p)}</p>${ext(p.buy, `<span>${t('buy')}</span>`, 'btn')}</div>`
   : `<div class="buy"><p class="buy-p buy-s">${t(p.status)}</p>${ext(LINKS.instagram, `<span>${t('follow')}</span>`, 'btn')}<p class="buy-n">${t(p.status + 'Note')}</p></div>`);
 export const colorName = (c) => COLORS[c];
-export const swatches = (p, on) => `<fieldset class="sw"><legend>${t('color')}: <span data-colname>${colorName(on)}</span></legend>${Object.keys(COLORS).map((c) => `<label style="--c:var(--foam-${c})"><input type="radio" name="col-${p.id}" value="${c}" ${c === on ? 'checked' : ''}><i aria-hidden="true"></i><span class="sr">${colorName(c)}</span></label>`).join('')}</fieldset>`;
-export const still = (id, c, { lazy = true, alt = '' } = {}) => `<img src="${asset(`media/shoe/${id}-${c}.webp`)}" width="1000" height="640" alt="${alt}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
+export const swatches = (p, on) => `<fieldset class="sw"><legend><span>${t('color')}: </span><span data-colname>${colorName(on)}</span></legend>${Object.keys(COLORS).map((c) => `<label style="--c:var(--foam-${c})"><input type="radio" name="col-${p.id}" value="${c}" ${c === on ? 'checked' : ''}><i aria-hidden="true"></i><span class="sr">${colorName(c)}</span></label>`).join('')}</fieldset>`;
+export const still = (id, c, { lazy = true, alt = '' } = {}) => `<img data-still="${id}" src="${asset(`media/row/${id}-${c}.webp`)}" width="1080" height="680" alt="${alt}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
 // foto e reel: sempre a colori e senza scritte. Che cosa si vede e come e' fatto lo dice solo il testo per chi usa uno screen reader. I reel sono muti, senza traccia audio. La copertina si carica solo quando la scheda sta per arrivare
 // --r = larghezza diviso altezza: ognuno tiene le sue proporzioni
 const MADE = { 'photo-real': 'realPhoto', 'video-real': 'realVideo', 'video-ai': 'aiVideo', 'video-3d': 'aiReel' };
-const figure = (n, cls, inner) => { const m = MEDIA[n]; return `<figure class="card ${cls}" style="--r:${(m.w / m.h).toFixed(4)}">${inner(m, `width="${m.w}" height="${m.h}"`, `${m.alt}. ${t(MADE[`${m.type}-${m.made}`] ?? 'aiPhoto')}`)}<button type="button" class="card-b" data-zoom aria-label="${t('open')}: ${m.alt}"></button></figure>`; };
+const figure = (n, cls, inner) => { const m = MEDIA[n]; return `<figure class="card ${cls}" data-m="${n}" style="--r:${(m.w / m.h).toFixed(4)}">${inner(m, `width="${m.w}" height="${m.h}"`, `${m.alt}. ${t(MADE[`${m.type}-${m.made}`] ?? 'aiPhoto')}`)}<button type="button" class="card-b" data-zoom aria-label="${t('open')}: ${m.alt}"></button></figure>`; };
 export const photo = (n) => figure(n, 'ph-f', (m, size, alt) => `<img src="${asset(`media/foto/${n}.webp`)}" srcset="${asset(`media/foto/${n}-s.webp`)} ${Math.min(560, m.w)}w, ${asset(`media/foto/${n}.webp`)} ${m.w}w" sizes="33vw" ${size} alt="${alt}" loading="lazy" decoding="async">`);
 export const reel = (n) => figure(n, 'rl-f', (m, size, alt) => `<video data-reel muted loop playsinline preload="none" data-poster="${asset(`media/reel/${n}.webp`)}" aria-label="${alt}" ${size}><source src="${asset(`media/reel/${n}.mp4`)}" type="video/mp4"></video>`);
 export const shot = (n) => (MEDIA[n].type === 'photo' ? photo : reel)(n);
 // partono solo i reel che si vedono, e mai piu' di MANY insieme: i piu' vicini al centro. Troppi video accesi fanno faticare il computer.
 // Il tasto 'Pause videos' li ferma tutti (WCAG 2.2.2); con 'riduci movimento' partono fermi. held = c'e' un reel a tutto schermo: sotto non gira niente
 const MANY = matchMedia('(max-width: 700px)').matches ? 8 : 12, away = (v) => { const r = v.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
-let paused = null, held = false; const still0 = () => paused ?? calm.on;
+let paused = null, held = false; export const still0 = () => paused ?? calm.on; // vale anche per le due simulazioni che girano da sole in Process: i colori e le taglie
 function playReels() {
   const all = $$('video[data-reel]'), go = still0() || held ? [] : all.filter((v) => v.dataset.in).map((v) => [away(v), v]).sort((a, b) => a[0] - b[0]).slice(0, MANY).map((x) => x[1]);
   all.forEach((v) => (go.includes(v) ? v.play().catch(() => {}) : v.pause())); $$('[data-reels]').forEach((b) => (b.textContent = t(still0() ? 'reelsPlay' : 'reelsPause')));
@@ -77,7 +77,7 @@ export const socials = () => `<ul class="so">${[['Instagram', LINKS.instagram], 
 // Testo spezzato per le animazioni: chi usa uno screen reader sente la frase intera.
 export function split(el) { const s = el.textContent.trim(); el.innerHTML = `<span class="sr">${s}</span><span aria-hidden="true" class="sp">${s.split(' ').map((w) => `<span class="w"><i>${w}</i></span>`).join(' ')}</span>`; return $$('i', el); }
 export const links = LINKS;
-export { PRODUCTS, STRIPS, COUNT, byId, isLive, asset };
+export { PRODUCTS, STRIPS, MEDIA, COUNT, byId, isLive, asset };
 
 // ---------- avvio
 export function boot() {

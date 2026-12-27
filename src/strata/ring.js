@@ -6,7 +6,7 @@ const TAU = Math.PI * 2, wrap = (a) => ((a + Math.PI) % TAU + TAU) % TAU - Math.
 export const ringHtml = (order, marks, pic) => `<div class="cx" role="group" aria-roledescription="carousel" aria-label="${t('collection')}">
   <h2 class="sr">${t('collection')}</h2>
   <button type="button" class="ar cx-a" data-dir="-1" aria-label="${t('prev')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 14L20 32l18 18"/></svg></button>
-  <ul class="cx-l">${order.map((p, i) => `<li class="cx-i" data-i="${i}"><a href="#/shoe/${p.id}" draggable="false">${pic ? pic(p.id, p.color) : ''}<span class="cx-c"><span class="cx-m" aria-hidden="true" style="--rt:${Math.sqrt(marks[i].ar).toFixed(3)}">${marks[i].svg}</span><span class="sr">${p.name}, </span><span class="cx-s">${status(p)}</span></span></a></li>`).join('')}</ul>
+  <ul class="cx-l">${order.map((p, i) => `<li class="cx-i" data-i="${i}"><a href="#/shoe/${p.id}" draggable="false">${pic ? pic(p) : ''}<span class="cx-c"><span class="cx-m" aria-hidden="true" style="--rt:${Math.sqrt(marks[i].ar).toFixed(3)}">${marks[i].svg}</span><span class="sr">${p.name}, </span><span class="cx-s">${status(p)}</span></span></a></li>`).join('')}</ul>
   <button type="button" class="ar cx-a" data-dir="1" aria-label="${t('next')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 14l18 18-18 18"/></svg></button>
   <p class="sr" aria-live="polite" data-say></p></div>`;
 

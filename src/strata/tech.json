@@ -4,6 +4,6 @@
  "ja1pur-slide": {"views":["rear","toe","sole"],"angle":100,"cage":true},
  "ja1pur": {"views":["rear","sole","top"],"angle":120,"cage":true},
  "marrak3ch": {"views":["rear","side","heel"],"angle":120,"cage":true},
- "tokyo2-setta": {"views":["sole","side","strap"],"angle":100},
- "tokyo2-geta": {"views":["low","side","strap"],"angle":100}
+ "tokyo2-setta": {"views":["sole","side","strap"],"angle":100,"cage":true},
+ "tokyo2-geta": {"views":["low","side","strap"],"angle":100,"cage":true}
 }

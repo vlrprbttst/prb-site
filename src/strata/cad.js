@@ -8,7 +8,7 @@ import { block, subdivide, spread, quadNormals, GRID } from './quads.js';
 import { $, $$, html } from './app.js';
 import { RUN } from './stage.js';
 
-export const CAGED = Object.keys(TECH).filter((id) => TECH[id].cage); // le due TOKYO2 no: hanno la fascetta troppo sottile per una gabbia larga
+export const CAGED = Object.keys(TECH).filter((id) => TECH[id].cage); // chi ha la sua gabbia (tools/build-design.mjs). Le due TOKYO2 ne hanno due in una: suola e fascetta, che e' troppo sottile per stare nella stessa
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, seg = (t, a, b) => clamp((t - a) / (b - a)), full = (q) => (q >= 1.045 ? 2 : q);
 // quando succede cosa (0 = inizio del passo, 1 = fine)
 export const BEAT = { stretch: [0.045, 0.125], edit: 0.14, cut: [0.165, 0.275], pull: [0.29, 0.455], remesh: [0.465, 0.555], sub1: [0.57, 0.635], sub2: [0.67, 0.735], smooth: [0.765, 0.81], paint: [0.835, 0.945], close: 0.955 };

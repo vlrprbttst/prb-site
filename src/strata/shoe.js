@@ -21,13 +21,13 @@ const loadDetail = (id) => { if (!detail.has(id)) detail.set(id, Promise.all(['n
 export const angle = (id) => TECH[id]?.angle ?? 120;
 export const printAxis = (id) => { const a = THREE.MathUtils.degToRad(angle(id)); return new THREE.Vector3(Math.sin(a), Math.cos(a), 0); };
 
-// hex = schiuma, cap = interno visto dal taglio, rough e env = quanto riflette
+// hex = schiuma, cap = interno visto dal taglio, rough = quanto e' opaca
 export const FOAM = {
-  black: { hex: '#343435', cap: '#6a6a6e', rough: 0.46, env: 1.9 },
-  oat: { hex: '#efdcbe', cap: '#c99a63', rough: 0.6, env: 1 },
-  stone: { hex: '#e2e2de', cap: '#a9aba6', rough: 0.6, env: 1 },
-  yellow: { hex: '#f6cd43', cap: '#c98a00', rough: 0.56, env: 1 },
-  lilac: { hex: '#c994ea', cap: '#8e55bd', rough: 0.56, env: 1 },
+  black: { hex: '#343435', cap: '#6a6a6e', rough: 0.46 },
+  oat: { hex: '#efdcbe', cap: '#c99a63', rough: 0.6 },
+  stone: { hex: '#e2e2de', cap: '#a9aba6', rough: 0.6 },
+  yellow: { hex: '#f6cd43', cap: '#c98a00', rough: 0.56 },
+  lilac: { hex: '#c994ea', cap: '#8e55bd', rough: 0.56 },
 };
 // la carta nera del sito, in sRGB
 export const PAPER = [21 / 255, 21 / 255, 23 / 255];
@@ -70,21 +70,21 @@ attribute vec4 aData; attribute vec2 aAtlas; varying vec2 vAtlas; varying vec3 v
 const VERT_BODY = `#include <begin_vertex>
 vData = aData; vAtlas = aAtlas; vNob = normal; vObj = position; vAxisV = normalMatrix * uAxis;`;
 const FRAG_HEAD = `#include <common>
-varying vec4 vData; varying vec2 vAtlas; varying vec3 vNob; varying vec3 vObj; varying vec3 vAxisV; uniform sampler2D uNor; uniform sampler2D uAux; uniform float uTex; uniform mat3 normalMatrix; uniform vec3 uAxis; uniform vec2 uRange; uniform float uPrint; uniform float uCut; uniform float uLayers; uniform float uPitch; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uAlt; uniform vec3 uAltCap; uniform vec3 uAltP; uniform vec3 uFog; uniform float uDim; uniform float uLift; uniform sampler2D tGrain; uniform vec2 uGrain, uRes; uniform float uDpr; uniform vec4 uHalo;
+varying vec4 vData; varying vec2 vAtlas; varying vec3 vNob; varying vec3 vObj; varying vec3 vAxisV; uniform sampler2D uNor; uniform sampler2D uAux; uniform float uTex; uniform mat3 normalMatrix; uniform vec3 uAxis; uniform vec2 uRange; uniform float uPrint; uniform float uCut; uniform float uLayers; uniform float uPitch; uniform vec3 uCap; uniform vec3 uRim; uniform float uLineW; uniform vec3 uAlt; uniform vec3 uAltCap; uniform vec2 uAltP; uniform vec3 uFog; uniform float uDim; uniform float uLift; uniform float uLiftB; uniform sampler2D tGrain; uniform vec2 uGrain, uRes; uniform float uDpr; uniform vec4 uHalo;
 float prbSlits(vec2 p, out float cover) {
   float f = max(fwidth(p.x), fwidth(p.y)); float tri = floor(p.x / 3.4); vec2 q = vec2(fract(p.x / 1.1333) - 0.5, fract(p.y / 7.6 + 0.5 * mod(tri, 2.0)) - 0.5) * vec2(1.1333, 7.6);
   float w = clamp(f, 0.05, 0.6); float a = 1.0 - smoothstep(0.255 - w * 0.5, 0.255 + w * 0.5, abs(q.x)); float b = 1.0 - smoothstep(1.55 - w * 0.5, 1.55 + w * 0.5, abs(q.y));
   cover = smoothstep(0.55, 1.5, f); float block = b * 0.45; return mix(a * b, mix(block, 0.19, smoothstep(2.0, 5.0, f)), cover); }`;
 
 export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, grain = null } = {}) {
-  const f = FOAM[color], m = new THREE.MeshStandardMaterial({ color: f.hex, roughness: f.rough, metalness: 0, side: THREE.DoubleSide, envMapIntensity: f.env });
+  const f = FOAM[color], m = new THREE.MeshStandardMaterial({ color: f.hex, roughness: f.rough, metalness: 0, side: THREE.DoubleSide });
   const u = m.userData.u = {
     uAxis: { value: printAxis(id) }, uRange: { value: new THREE.Vector2(-2, 2) }, uLineW: { value: 0.014 }, uLayers: { value: layers }, uPitch: { value: pitch },
     uPrint: { value: 2 }, // quanto e' stampata: 0 = niente, 1 = tutta, 2 = finita e senza riga di luce
     uCut: { value: -1 }, // da dove comincia: chi esce viene tagliata dalla stessa riga che stampa la nuova
     uCap: { value: new THREE.Color(f.cap) }, uRim: { value: new THREE.Color(f.hex) },
-    uAlt: { value: new THREE.Color() }, uAltCap: { value: new THREE.Color() }, uAltP: { value: new THREE.Vector3(-1, 0.5, 1) }, // colore nuovo: fin dove e' arrivato, rugosita', riflesso rispetto al vecchio
-    uFog: { value: new THREE.Vector3(...PAPER) }, uDim: { value: 0 }, uLift: { value: 1 }, tGrain: grain?.t ?? { value: FLAT }, uGrain: grain?.s ?? { value: new THREE.Vector2(1 / 512, 0) }, uRes: grain?.res ?? { value: new THREE.Vector2(1, 1) }, uDpr: grain?.dpr ?? { value: 1 }, uHalo: grain?.halo ?? { value: new THREE.Vector4(0, 0, 400, 0) },
+    uAlt: { value: new THREE.Color() }, uAltCap: { value: new THREE.Color() }, uAltP: { value: new THREE.Vector2(-1, 0.5) }, // colore nuovo: fin dove e' arrivato, rugosita'. Tutto il resto (luce, riflessi) e' uguale per i due colori, se no alla fine del passaggio si vede uno stacco
+    uFog: { value: new THREE.Vector3(...PAPER) }, uDim: { value: 0 }, uLift: { value: 1 }, uLiftB: { value: 1 }, tGrain: grain?.t ?? { value: FLAT }, uGrain: grain?.s ?? { value: new THREE.Vector2(1 / 512, 0) }, uRes: grain?.res ?? { value: new THREE.Vector2(1, 1) }, uDpr: grain?.dpr ?? { value: 1 }, uHalo: grain?.halo ?? { value: new THREE.Vector4(0, 0, 400, 0) },
     uNor: { value: FLAT }, uAux: { value: PLAIN }, uTex: { value: 0 },
   };
   m.onBeforeRender = (r, sc, cam, geo) => { const t = geo.userData.tex; u.uNor.value = t ? t.nor : FLAT; u.uAux.value = t ? t.aux : PLAIN; u.uTex.value = t ? 1 : 0; };
@@ -95,8 +95,7 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
       .replace('#include <clipping_planes_fragment>', `
         float prbQ = (dot(vObj, uAxis) - uRange.x) / (uRange.y - uRange.x); if (prbQ > uPrint || prbQ < uCut) discard;
         float neu = step(prbQ, uAltP.x); diffuseColor.rgb = mix(diffuseColor.rgb, uAlt, neu);`)
-      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        radiance *= mix(1.0, uAltP.z, neu); irradiance *= mix(1.0, uAltP.z, neu);`)
+
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 aux = vec3(0.502, vData.y, 1.0); roughnessFactor = mix(roughnessFactor, uAltP.y, neu);
         if (uTex > 0.0) {
@@ -118,7 +117,7 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
         if (!gl_FrontFacing) {
           outgoingLight = mix(uCap, uAltCap, neu);
         }
-        outgoingLight *= uLift; float glow = 1.0 - smoothstep(0.0, uLineW, min(min(abs(prbQ - uPrint), abs(prbQ - uAltP.x)), abs(prbQ - uCut))); outgoingLight = mix(outgoingLight, vec3(1.35), glow * glow);
+        outgoingLight *= mix(uLift, uLiftB, neu); float glow = 1.0 - smoothstep(0.0, uLineW, min(min(abs(prbQ - uPrint), abs(prbQ - uAltP.x)), abs(prbQ - uCut))); outgoingLight = mix(outgoingLight, vec3(1.35), glow * glow);
         #include <opaque_fragment>`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         // chi se ne va diventa carta, luce dello sfondo compresa: sfuma, non resta una sagoma nera
@@ -128,8 +127,8 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
   m.userData.id = id; m.userData.color = color; return m;
 }
 // colore: subito, oppure stampato sopra quello vecchio lungo l'asse vero della stampa
-export function setFoam(m, color) { const f = FOAM[color], u = m.userData.u; m.color.set(f.hex); u.uRim.value.set(f.hex); u.uCap.value.set(f.cap); m.roughness = f.rough; m.envMapIntensity = f.env; u.uAltP.value.x = -1; m.userData.color = color; }
-export function altFoam(m, color) { const f = FOAM[color], u = m.userData.u; u.uAlt.value.set(f.hex); u.uAltCap.value.set(f.cap); u.uAltP.value.set(-0.03, f.rough, f.env / m.envMapIntensity); return u.uAltP.value; }
+export function setFoam(m, color) { const f = FOAM[color], u = m.userData.u; m.color.set(f.hex); u.uRim.value.set(f.hex); u.uCap.value.set(f.cap); m.roughness = f.rough; u.uAltP.value.x = -1; m.userData.color = color; }
+export function altFoam(m, color) { const f = FOAM[color], u = m.userData.u; u.uAlt.value.set(f.hex); u.uAltCap.value.set(f.cap); u.uAltP.value.set(-0.03, f.rough); return u.uAltP.value; }
 
 // Ombra morbida a terra: sagoma vista da sotto, sfocata una volta sola.
 const shCache = new Map();

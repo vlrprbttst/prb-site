@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { condividi } from './tools/condividi.mjs';
 const r = (p) => resolve(import.meta.dirname, p), shoes = JSON.parse(fs.readFileSync(r('src/strata/content.json'), 'utf8')).shoes.length, COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][shoes] ?? shoes; // "Seven shoes" nella descrizione della pagina segue il catalogo
 const pages = Object.fromEntries([['prb', 'index.html'], ['v3', 'v3/index.html'], ['notfound', '404.html']].filter(([, f]) => fs.existsSync(r(f))).map(([k, f]) => [k, r(f)]));
 // index.html e' il sito (Strata). v3/ e' Gomma: ferma, solo da guardare come riferimento.
@@ -15,4 +16,6 @@ const app = { name: 'app', apply: 'build', enforce: 'post', writeBundle: { order
   const { shoes } = JSON.parse(fs.readFileSync(r('src/strata/content.json'), 'utf8')), pub = ['icon.svg', 'app.webmanifest', 'app/icon-192.png', ...shoes.flatMap((s) => [...['hi.glb', 'lo.glb', 'xs.glb', 'cage.bin', 'nor.avif', 'aux.avif', 'nor-s.avif', 'aux-s.avif'].map((x) => `models/${s.id}.${x}`), `media/row/${s.id}-${s.color}.webp`, `media/row/${s.id}-${s.color}-m.webp`])]; for (const f of pub) if (fs.existsSync(r('public/' + f))) files[f] = print(fs.readFileSync(r('public/' + f)));
   const list = JSON.stringify(files), code = fs.readFileSync(r('src/strata/sw.js'), 'utf8').replace('__VERSION__', print(list)).replace('__FILES__', () => list); fs.writeFileSync(resolve(o.dir, 'sw.js'), code);
 } } };
-export default defineConfig({ base: './', plugins: [guard, app], server: { port: 5173, strictPort: true }, preview: { port: 4173, strictPort: true }, build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1200, rollupOptions: { input: pages } } });
+// I link del tasto Share, con la loro anteprima: una paginetta per scarpa, reel e foto
+let out; const share = { name: 'condividi', apply: 'build', configResolved(c) { out = resolve(c.root, c.build.outDir); }, async writeBundle() { await condividi(import.meta.dirname, out); } };
+export default defineConfig({ base: './', plugins: [guard, app, share], server: { port: 5173, strictPort: true }, preview: { port: 4173, strictPort: true }, build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1200, rollupOptions: { input: pages } } });

@@ -13,4 +13,5 @@ tools/*
 !tools/contrast.mjs
 !tools/aggiorna.mjs
 !tools/catalogo.json
+!tools/condividi.mjs
 CERNITA/

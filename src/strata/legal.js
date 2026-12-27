@@ -22,13 +22,14 @@ export const LEGAL = {
 <ul><li><strong>Hosting:</strong> ${OWNER.hosting}. Data may go to the United States, under the safeguards of Articles 45 and 46 GDPR.</li>
 <li><strong>Zellerfeld:</strong> the “Buy” button opens our partner’s site. Order, payment, measurements and shipping are handled there by Zellerfeld Shoe Company Inc., as an independent controller. We never see your payment data. ${a(LINKS.zfPrivacy, 'Zellerfeld privacy policy')}.</li>
 <li><strong>Instagram and TikTok:</strong> here you only find links. They receive nothing until you open one, then their own rules apply: ${a('https://privacycenter.instagram.com/policy', 'Instagram')}, ${a('https://www.tiktok.com/legal/page/eea/privacy-policy/en', 'TikTok')}.</li></ul>
+<p>The “Share” buttons load nothing from other companies: on a phone they open its own sharing menu, on a computer they copy a link. What happens next depends on the app you choose.</p>
 <h2>Your rights</h2><p>You can ask for access, correction, deletion, restriction, portability, and you can object (Articles 15 to 22 GDPR). Write to ${mail}. If you think something is wrong you can contact the ${a('https://www.garanteprivacy.it', 'Italian data protection authority')} or the one in your country.</p>
 <h2>Automated decisions</h2><p>None.</p>${date}`,
   },
   cookies: {
     title: 'Cookies',
     html: () => `<p class="lead">This site uses no cookies. That’s why there’s no banner asking you about them.</p>
-<h2>What stays in your browser</h2><p>While the tab is open, its history remembers which shoes you saw first, so that the next time you load the page they change. It’s not a cookie, nobody else reads it, and it’s gone when you close the tab.</p>
+<h2>What stays in your browser</h2><p>While the tab is open, its history remembers which shoes you saw first, so that the next time you load the page they change, and the colours you picked. It’s not a cookie, nobody else reads it, and it’s gone when you close the tab.</p>
 <p>Your browser also keeps a small script of ours, the one that lets you install the site as an app. If you do install it, your device stores a copy of the site’s own files (pages, 3D models, the pictures you’ve seen), so the app opens even without a connection. There’s nothing about you in there and nobody else reads it. To remove it, clear the data of this site in your browser settings.</p>
 <h2>Other sites</h2><p>Zellerfeld, Instagram and TikTok are links, not pieces of this page: they can use their own cookies only once you open them, and their own rules apply there.</p>
 <h2>If this changes</h2><p>If one day we add something that needs your consent, we’ll ask first and nothing will start before your yes.</p>${date}`,
@@ -46,8 +47,8 @@ export const LEGAL = {
   a11y: {
     title: 'Accessibility',
     html: () => `<p class="lead">This site moves a lot. It also has to work for people who don’t want to, or can’t, watch it move.</p>
-<h2>What we aim for</h2><ul><li>Target: WCAG 2.2, level AA.</li><li>Everything works from the keyboard, with a visible focus.</li><li>If your system asks for reduced motion, the site starts calm.</li><li>Every 3D shoe has a description and its data in text. Every photo and video has a description for screen readers, which also says how it was made.</li><li>The PRB typeface is hard to read, so it’s decorative only: the same text is always there in a readable one too.</li></ul>
-<h2>What we checked</h2><ul><li>Automatic test (axe-core, WCAG 2.2 levels A and AA) on 49 screens, at desktop and phone size: no errors found.</li><li>By hand: every section from the keyboard, reduced motion, the contrast of the text over the 3D scenes, 400% zoom, a browser without 3D.</li><li>Not tested yet: screen readers, real phones, Safari and Firefox.</li></ul>
+<h2>What we aim for</h2><ul><li>Target: WCAG 2.2, level AA.</li><li>Everything works from the keyboard, with a visible focus.</li><li>If your system asks for reduced motion, the site starts calm. “Pause videos”, above the reels, also stops the colours and the sizes that change by themselves in Process.</li><li>Every 3D shoe has a description and its data in text. Every photo and video has a description for screen readers, which also says how it was made.</li><li>The PRB typeface is hard to read, so it’s decorative only: the same text is always there in a readable one too.</li></ul>
+<h2>What we checked</h2><ul><li>Automatic test (axe-core, WCAG 2.2 levels A and AA) on 53 screens, at desktop and phone size: no errors found.</li><li>By hand: every section from the keyboard, reduced motion, the contrast of the text over the 3D scenes, 400% zoom, a browser without 3D.</li><li>Not tested yet: screen readers, real phones, Safari and Firefox.</li></ul>
 <h2>Known limits</h2><ul><li>3D scenes are not described movement by movement.</li><li>Videos have no sound and no audio description: there is a short description.</li></ul>
 <h2>Something wrong?</h2><p>Write to ${mail}: what you were doing, on which device. We’ll answer and fix it.</p><p class="date">Last check: ${OWNER.updated}.</p>`,
   },
