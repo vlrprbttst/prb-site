@@ -25,7 +25,7 @@ function shoeOf(dir) {
   p.kind = one('TIPO').toLowerCase().replace(/^3d[ -]printed\s+/, ''); if (/[^a-z0-9 -]/.test(p.kind)) bad(`TIPO "${one('TIPO')}": solo lettere, in inglese. Esempio: sneakers`); if (name && !p.kind && status !== 'hidden') notes.push(`${name}: TIPO è vuoto, su Google esce "3D Printed Shoes". Se scrivi sneakers, slides o sandals si trova meglio.`);
   p.color = COLOR[one('COLORE').toLowerCase()]; if (!p.color) bad(`COLORE "${one('COLORE')}": scrivi nero, oat, stone, giallo oppure lilla.`); p.tag = safe(one('FRASE')); if (!p.tag) bad('FRASE è vuota.');
   const par = (c.TESTO || []).join('\n').split(/\n\s*\n/).map((s) => safe(s.replace(/\s*\n\s*/g, ' ').trim())).filter(Boolean); if (!par.length) bad('TESTO è vuoto.'); p.text = par.length > 1 ? par : par[0]; p.facts = (c.DETTAGLI || []).map((s) => safe(s.replace(/^[-•\d.)\s]+(?=\D)/, (m) => (/^\d+\s+$/.test(m) ? m : '')).trim())).filter(Boolean); if (p.facts.length !== 3) bad(`DETTAGLI: servono 3 righe, ce ne sono ${p.facts.length}.`);
-  if (!p.id && name) { p.id = slug(name); p.newId = file; } if (/^(app|assets|media|models|r|v1|v3)$/.test(p.id)) bad(`CODICE "${p.id}" non si può usare: sul sito c'è già una cartella con quel nome. Aggiungi qualcosa, per esempio ${p.id}-1.`); return p; // ogni scarpa ha la sua cartella sul sito: /ja1pur/
+  if (!p.id && name) { p.id = slug(name); p.newId = file; } if (/^(app|assets|media|models|r|v1)$/.test(p.id)) bad(`CODICE "${p.id}" non si può usare: sul sito c'è già una cartella con quel nome. Aggiungi qualcosa, per esempio ${p.id}-1.`); return p; // ogni scarpa ha la sua cartella sul sito: /ja1pur/
 }
 
 // ---------- i materiali
@@ -107,8 +107,8 @@ say('\nSUL SITO'); for (const s of NOW.shoes) { const L = live.find((x) => x.id 
 if (ONLY) { say(''); process.exit(0); }
 const own = new RegExp(`(^|[^a-z])${os.userInfo().username}([^a-z]|$)`, 'i'); if (own.test(JSON.stringify(NOW))) stop(['Nei testi o nei nomi dei file c\'è il tuo nome. Il sito resta anonimo: toglilo.']);
 const line = (o) => Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n'); fs.writeFileSync(OUT, `{\n "shoes": [\n${NOW.shoes.map((s) => '  ' + JSON.stringify(s)).join(',\n')}\n ],\n "strips": [\n${S.map((L) => '  ' + JSON.stringify(L)).join(',\n')}\n ],\n "media": {\n${line(NOW.media)}\n }\n}\n`); save();
-// via i file che non servono piu'. Quelli di Gomma (src/core, src/v3) restano, e quelli che il catalogo non conosce non si toccano
-const gum = ['src/core', 'src/v3'].flatMap((d) => fs.readdirSync(at(d)).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(at(d, f), 'utf8'))).join('\n'); let gone = 0; for (const c of Object.values(cat)) if (!used.has(c.name) && !new RegExp(`['"\`/]${c.name}['"\`.]`).test(gum)) for (const f of c.type === 'photo' ? [path.join(FOTO, c.name + '.webp'), path.join(FOTO, c.name + '-s.webp')] : [path.join(REEL, c.name + '.mp4'), path.join(REEL, c.name + '.webp')]) if (fs.existsSync(f)) { fs.unlinkSync(f); gone++; }
+// via i file che non servono piu'. Quelli che il catalogo non conosce non si toccano
+let gone = 0; for (const c of Object.values(cat)) if (!used.has(c.name)) for (const f of c.type === 'photo' ? [path.join(FOTO, c.name + '.webp'), path.join(FOTO, c.name + '-s.webp')] : [path.join(REEL, c.name + '.mp4'), path.join(REEL, c.name + '.webp')]) if (fs.existsSync(f)) { fs.unlinkSync(f); gone++; }
 
 // ---------- compila, anteprima, online
 say('\nCompilo il sito...'); const b = spawnSync(process.execPath, [at('node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' }); if (b.status) stop(['Il sito non si compila. Scrivi a Claude e incolla questo:', (b.stderr || b.stdout).trim().slice(-900)]); say('Fatto.'); if (flag('--prepara')) process.exit(0);

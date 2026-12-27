@@ -7,9 +7,8 @@ Il logo Zellerfeld appartiene a Zellerfeld ed è usato solo per indicare chi sta
 | Cosa | Licenza |
 | --- | --- |
 | three.js | MIT |
-| cannon-es | MIT |
 | Lenis | MIT |
 | GSAP | Standard "no charge" license, https://gsap.com/standard-license |
-| Archivo, Unbounded, Bricolage Grotesque | SIL Open Font License 1.1 |
+| Archivo | SIL Open Font License 1.1 |
 
 Caratteri e librerie sono serviti dal sito stesso: nessuna richiesta a Google Fonts o ad altri servizi esterni.

@@ -1,4 +1,4 @@
-// Base di Strata: testi, rotte, pezzi di interfaccia. Solo inglese. Nessuna dipendenza, niente cookie, niente memoria del browser.
+// Base di Strata: testi, rotte, pezzi di interfaccia. Solo inglese. Nessuna dipendenza. I cookie delle statistiche stanno in consent.js.
 import { COPY } from './copy.js';
 import { LINKS } from './owner.js';
 import { PRODUCTS, byId, isLive, COLORS, COUNT, MEDIA, STRIPS } from './data.js';

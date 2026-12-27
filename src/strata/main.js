@@ -17,6 +17,8 @@ import { share, shareIcon, shoeLink } from './share.js';
 import { Grid } from './grid.js';
 import { COPY } from './copy.js';
 import { asApp } from './pwa.js';
+import { askCookies } from './consent.js';
+import { GA } from './owner.js';
 import { ROOT, path } from './root.js';
 import { madeAs } from './seo.js';
 
@@ -69,7 +71,7 @@ app.innerHTML = `
   </div>
 </div>
 </main>
-<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
+<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}${GA ? `<button type="button" data-cookies>${t('cookieSet')}</button>` : ''}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
 function gl() { return (gl.ok ??= hasWebGL()); }
 document.documentElement.classList.toggle('no-gl', !gl());
 
@@ -326,5 +328,6 @@ const q = { a: 1 }, cd = calm.on ? 0 : 1; gsap.to(q, { a: 0, duration: 0.42 * cd
 gsap.delayedCall(0.85 * cd, () => { intro = 1; const a = stage && stage.actors.get(stage.lead ?? first.id); if (!a) return; if (!calm.on && (mode === 'shoe' || (mode === 'home' && scrollY < M.T / 2))) stage.pass(a, gsap, 2.4); else { stage.u.uW.value = 1; a.pace = calm.on ? 99 : 0.62; } gsap.delayedCall(2.4 * cd, () => { intro = 2; if (!lite) stage.load(a, 'hi'); }); });
 if (!calm.on && route.now.name === 'home') { gsap.from(split($('#h1')), { yPercent: 115, duration: 1.1, stagger: 0.07, delay: 0.95, ease: 'expo.out' }); gsap.from('.hero-b > *', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.08, delay: 1.35, ease: 'expo.out', clearProps: 'all' }); }
 if (stage) (async () => { const n = ORDER.length, far = (x) => { const d = (x - ring.index + n) % n; return Math.min(d, n - d); }, o = ORDER.map((_, i) => i).sort((x, y) => far(x) - far(y)); for (const i of o) await stage.load(A[i], lite ? 'xs' : 'lo').catch(() => {}); near(); for (const p of ORDER) await stage.word(p.id).catch(() => {}); })();
+gsap.delayedCall(3.4 * cd, askCookies); // finita l'apertura: l'avviso, o le statistiche per chi ha gia' detto di si'
 setTimeout(asApp, stage ? 4000 : 0); // a scena avviata: installare non deve rallentare l'apertura
 window.__prb = { gsap, row: () => row, stage, ring, cad, cast, stepY, holdY, strips, route, get seat() { return seat0; }, get at() { return at; }, get below() { return below; }, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };

@@ -97,5 +97,15 @@ export const COPY = {
   notFoundX: 'This page was never printed.',
   goHome: 'Back to the start',
   extLink: '(opens in a new tab)',
+  // avviso delle statistiche (consent.js): la prima volta, poi da "Cookie settings" dopo un si' e dopo un no
+  cookies: 'Cookies',
+  ask: 'With your ok, Google Analytics uses cookies to count visits. Decline or close, and nothing starts.',
+  askYes: 'You said yes: Google Analytics uses cookies to count visits. Decline and it stops.',
+  askNo: 'You said no: Google Analytics is off. Accept, and it uses cookies to count visits.',
+  askMore: 'More about cookies',
+  askX: 'Close and decline',
+  accept: 'Accept',
+  decline: 'Decline',
+  cookieSet: 'Cookie settings',
   legal: 'Legal',
 };
