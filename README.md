@@ -49,6 +49,7 @@ Ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scr
 - `tools/pagine.mjs` scrive tutto a ogni compilazione: le pagine, `sitemap.xml` e `robots.txt`. Una scarpa nuova o un prezzo cambiato in `CERNITA` arrivano a Google da soli.
 - Titoli e descrizioni si compongono in `src/strata/seo.js` con le frasi di `src/strata/copy.js`. La riga `TIPO` di `SCHEDA.txt` (sneakers, slides, sandals) finisce nel titolo.
 - Il prezzo per Google c'è solo sulle scarpe in vendita. Niente voti o recensioni: non ce ne sono, e inventarli fa togliere il sito dai risultati.
+- `public/google8564573c7391fb00.html`: la prova che il sito è tuo, per Google Search Console. Non va cancellato, anche dopo la verifica.
 - `media/shop`: la scarpa su fondo chiaro, in tre formati. La usa Google accanto al risultato, sul sito non si vede. La disegna `tools/condividi.mjs`.
 - `src/strata/pages.json`: quando è cambiata davvero ogni pagina. Lo aggiorna la compilazione.
 
