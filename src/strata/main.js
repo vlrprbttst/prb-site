@@ -65,7 +65,7 @@ app.innerHTML = `
 <div id="rest">
   <section class="proc" id="s-process" aria-labelledby="pr-t"><div class="proc-in">${gl() ? cadHtml(byId(cast[0]).name) + sizesHtml() : ''}<h2 id="pr-t">${t('stepsTitle')}</h2><ol id="steps">${COPY.steps.map((s) => `<li class="ps"><h3>${s.t}</h3><p>${s.x}${s.more ? `<span class="ps-m"> ${t(s.more)}</span>` : ''}</p></li>`).join('')}</ol><svg class="dims" aria-hidden="true"><path/><text class="d1"></text><text class="d2"></text><text class="d3">${t('dims')}</text></svg><button type="button" class="go-d"><span>${t('down')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v18M4 13l8 8 8-8"/></svg></button></div></section>
   <div class="solid cut">
-    <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><h2 id="mo-t">${t('motionT')}</h2><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
+    <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><hgroup><h2 id="mo-t">${t('motionT')}</h2><p>${t('motionAi')}</p></hgroup><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
       ${STRIPS.map(stripHtml).join('')}</section>
     <section class="fq" id="s-faq" aria-labelledby="fq-t"><h2 id="fq-t">${t('faqT')}</h2><div class="fq-l">${COPY.faqItems.map((f, i) => `<div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-${i}"><span>${f.q}</span><i aria-hidden="true"></i></button></h3><div class="qa-x" id="qa-${i}" hidden><p>${f.a}</p></div></div>`).join('')}</div></section>
     <section class="co" id="s-contact" aria-labelledby="co-t"><div><h2 id="co-t">${t('contactTitle')}</h2><p>${t('contactText')}</p><p class="co-l">${ext(links.zfHelp, t('zfHelp'))}</p></div>${socials()}</section>

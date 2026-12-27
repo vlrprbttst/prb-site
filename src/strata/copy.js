@@ -58,6 +58,7 @@ export const COPY = {
   customX: 'Scan your feet with your phone after ordering, and your pair is tailored to you.',
   motionT: 'In motion',
   motionX: 'Drag to browse, then open any clip full screen.',
+  motionAi: 'Made with 3D software and AI.', // AI Act, art. 50: si dice accanto ai video, mai sopra
   strip: 'Media, strip {n} of {of}',
   reelsPrev: 'Previous clips',
   reelsNext: 'More clips',
