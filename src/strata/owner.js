@@ -4,7 +4,7 @@ export const OWNER = {
   email: 'dropitn6@gmail.com',
   // chi ospita il sito
   hosting: 'GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)',
-  updated: '26 December 2026', // data delle pagine legali
+  updated: '27 December 2026', // data delle pagine legali
 };
 export const LINKS = {
   instagram: 'https://www.instagram.com/prb.footwear/',

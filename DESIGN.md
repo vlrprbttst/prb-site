@@ -33,10 +33,14 @@ La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse
 - **Stampa**: le cose non appaiono, si stampano. Scarpe, colori nuovi, logo gigante, caricamento.
 - **Splash**: una scarpa diversa a ogni caricamento. Allo scroll si centra, rimpicciolisce e diventa la prima del carosello.
 - **Carosello**: piatto visto dall'alto, frecce, tastiera, trascinamento.
-- **Process**: cinque passi, cinque scarpe diverse, scelte a caso a ogni caricamento (mai quella della splash).
+- **Process**: cinque passi che si danno il cambio in orizzontale: lo scroll li fa entrare da destra e uscire a sinistra. Cinque scarpe diverse, scelte a caso a ogni caricamento (mai quella della splash, una TOKYO2 solo nell'ultimo).
+- **Ordine**: conta il numero della cartella in CERNITA. Le prime aprono il sito piu' spesso. Quelle di quest'estate mai, e stanno sempre in fondo.
+- **Frecce**: al passaggio del mouse lo sfondo diventa bianco, la freccia non si muove.
+- **Layers**: solo nella prima schermata della scheda. Appena si scorre la scarpa torna intera.
 - **Design**, il primo passo: finestra di un programma 3D. Un cubo si allunga, si taglia, diventa la maglia della scarpa, si liscia, poi prende il materiale vero. Solo bianco, nero e grigi. Scarpe usate: tutte tranne GETA e SETTA, la fascetta si fonde con la suola quando la maglia si semplifica.
 - **Scroll down**: in Process, se per 3 secondi non si scorre, compare una freccia con la scritta. Sparisce appena si scorre; toccarla porta al passo dopo.
-- **Reel**: tre strisce inclinate da trascinare (mouse, dito, frecce, tastiera). Scivolano un poco anche con lo scroll.
+- **Reel**: strisce inclinate da trascinare (mouse, dito, frecce, tastiera), circa 16 video l'una. Scivolano un poco anche con lo scroll. Stessa altezza per tutti, ogni video tiene le sue proporzioni e la stessa pendenza.
+- **Up close**: righe che riempiono la larghezza, foto e video alla stessa altezza, bordi sempre pari. Sul telefono due per riga.
 - **Reel e foto a tutto schermo**: si allargano dal punto toccato. Frecce avanti e indietro senza fine, anche col dito e con la tastiera.
 - **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Dopo "Next one" la pagina continua con Process, reel, FAQ e contatti.
 - Nessun bottone pausa nel menu. Sotto i titoli dei video c'è solo un link "Pause videos": lo chiede la regola di accessibilità sui contenuti che si muovono da soli (WCAG 2.2.2). Se il dispositivo chiede meno movimento, il sito parte fermo.
@@ -58,3 +62,7 @@ Solo inglese. Frasi corte, concrete, un po' asciutte. Si parla sempre di "noi": 
 - Cosa è fatto in 3D e con IA sta nel testo alternativo e, in una frase, nella pagina "Legal notice".
 - Nessun dato personale: solo "PRB" e l'email.
 - Il giorno in cui è stato letto il prezzo sta solo nella "Legal notice".
+
+## L'app
+
+Icona: il logo PRB bianco su nero, pieno e senza grana. A 32 pixel resta solo la P, perché le tre lettere non si leggono più. Barra di sistema nera, schermo intero, nessun pulsante "installa" dentro il sito: lo propone il browser.

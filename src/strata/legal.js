@@ -1,6 +1,8 @@
 // Pagine legali, scritte su come funziona davvero il sito. Chi risponde e la mail arrivano da owner.js.
 import { OWNER, LINKS } from './owner.js';
-import { PRICE_DATE } from './data.js';
+import { REAL } from './data.js';
+// foto e video veri: quanti e di quali scarpe
+const real = () => { const n = REAL.reduce((a, [k]) => a + k, 0), of = REAL.map(([, s]) => s).join(' and '); return n ? ` Only ${n === 1 ? 'one of them, a photo of' : `${n} of them, of`} ${of}, ${n === 1 ? 'is' : 'are'} real.` : ''; };
 const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const mail = `<a href="mailto:${OWNER.email}">${OWNER.email}</a>`;
 const who = `<address>${OWNER.name}<br>Email: ${mail}</address>`;
@@ -27,6 +29,7 @@ export const LEGAL = {
     title: 'Cookies',
     html: () => `<p class="lead">This site uses no cookies. That’s why there’s no banner asking you about them.</p>
 <h2>What stays in your browser</h2><p>While the tab is open, its history remembers which shoes you saw first, so that the next time you load the page they change. It’s not a cookie, nobody else reads it, and it’s gone when you close the tab.</p>
+<p>Your browser also keeps a small script of ours, the one that lets you install the site as an app. If you do install it, your device stores a copy of the site’s own files (pages, 3D models, the pictures you’ve seen), so the app opens even without a connection. There’s nothing about you in there and nobody else reads it. To remove it, clear the data of this site in your browser settings.</p>
 <h2>Other sites</h2><p>Zellerfeld, Instagram and TikTok are links, not pieces of this page: they can use their own cookies only once you open them, and their own rules apply there.</p>
 <h2>If this changes</h2><p>If one day we add something that needs your consent, we’ll ask first and nothing will start before your yes.</p>${date}`,
   },
@@ -34,8 +37,8 @@ export const LEGAL = {
     title: 'Legal notice',
     html: () => `<h2>Who runs this site</h2>${who}
 <h2>What this site does</h2><p>It shows the shoes designed by PRB. Printing, sale, shipping and support are with our partner: Zellerfeld Shoe Company Inc., 905 West Howard Lane, Building B, Suite 200, Austin, TX 78753, USA. You don’t pay anything here. Before buying, read the ${a(LINKS.zfTerms, 'terms of sale')} and the ${a(LINKS.zfShipping, 'shipping policy')}.</p>
-<h2>Prices</h2><p>The prices are the ones on Zellerfeld on ${PRICE_DATE}. If they change, the one that counts is the one you see when you order.</p>
-<h2>Images</h2><p>The 3D models come from the production files, lightened for the web. Colours and surfaces may look different on your screen. The videos and most of the photos are made with 3D and artificial intelligence, and the people in them don’t exist. The photos of the first MARRAK3CH sample are real.</p>
+<h2>Prices</h2><p>The prices are the ones on Zellerfeld. If they change, the one that counts is the one you see when you order.</p>
+<h2>Images</h2><p>The 3D models come from the production files, lightened for the web. Colours and surfaces may look different on your screen. The videos and photos are made with 3D and artificial intelligence, and the people in them don’t exist.${real()}</p>
 <h2>Intellectual property</h2><p>Shoe designs, names, logo, the PRB typeface, texts and images belong to PRB. Zellerfeld, zellerFOAM and the related logo belong to Zellerfeld. Instagram is a trademark of Meta, TikTok of ByteDance.</p>
 <h2>Links</h2><p>We don’t control the external sites we link to and we’re not responsible for their content.</p>
 <h2>Governing law</h2><p>Italian law. If you are a consumer, the rights and the court of the country where you live still apply.</p>${date}`,

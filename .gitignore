@@ -11,3 +11,6 @@ tools/*
 !tools/covers.mjs
 !tools/crawl.mjs
 !tools/contrast.mjs
+!tools/aggiorna.mjs
+!tools/catalogo.json
+CERNITA/

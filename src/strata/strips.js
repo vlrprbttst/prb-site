@@ -1,10 +1,11 @@
 // Le strisce di reel. Sono contenitori che scorrono davvero in orizzontale: dito, trackpad, maiusc + rotella e tastiera li muove il browser.
 // Qui si aggiungono: trascinamento col mouse con la spinta, frecce, e il passo lento che le muove mentre scorri la pagina.
 import gsap from 'gsap';
-import { $, $$, t, calm, reel } from './app.js';
+import { $, $$, t, calm, reel, STRIPS } from './app.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export const stripHtml = (list, i) => `<div class="mo-w"><div class="mo-r" data-dir="${i % 2 ? 1 : -1}" data-lenis-prevent-horizontal role="group" aria-label="${t('strip', { n: i + 1 })}"><div class="mo-t">${list.map(reel).join('')}</div></div>${[-1, 1].map((d) => `<button type="button" class="ar mo-a" data-go="${d}" aria-label="${t(d < 0 ? 'reelsPrev' : 'reelsNext')}, ${t('strip', { n: i + 1 })}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`).join('')}</div>`;
+const label = (i) => t('strip', { n: i + 1, of: STRIPS.length });
+export const stripHtml = (list, i) => `<div class="mo-w"><div class="mo-r" data-dir="${i % 2 ? 1 : -1}" data-lenis-prevent-horizontal role="group" aria-label="${label(i)}"><div class="mo-t">${(i % 2 ? [...list].reverse() : list).map(reel).join('')}</div></div>${[-1, 1].map((d) => `<button type="button" class="ar mo-a" data-go="${d}" aria-label="${t(d < 0 ? 'reelsPrev' : 'reelsNext')}, ${label(i)}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`).join('')}</div>`;
 
 export class Strip {
   constructor(box) {

@@ -31,6 +31,7 @@ void main(){
 
 const MARKS = import.meta.glob('../assets/marks/*.svg', { query: '?raw', import: 'default' }), CORE = import.meta.glob('../assets/marks/{prb,zellerfeld}.svg', { query: '?raw', import: 'default', eager: true });
 export const markSvg = async (n) => { const k = `../assets/marks/${n}.svg`; return CORE[k] ?? again(MARKS[k]); };
+export const RUN = 1.25, SPIN = 0.9; // la fila di Process: quanto corre la scarpa rispetto al testo (la finestra di disegno usa 125vw in style.css), quanto gira in uno schermo
 export const POSE = { x: 0, y: 0, d: 0, z: 0, s: 1, rx: 0.17, ry: -0.6, rz: 0, sh: 1, lift: 1 }, KEYS = Object.keys(POSE);
 
 export class Stage {
@@ -53,7 +54,7 @@ export class Stage {
   // ---------- scarpe
   actor(id, color) {
     let a = this.actors.get(id); if (a) return a; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BufferGeometry(), foamMaterial(id, color, { grain: this.grain })), s = shadowPlane(this.blank, { opacity: 0 }); g.visible = false; g.add(m, s); this.scene.add(g);
-    a = { id, g, turn: { q: new THREE.Quaternion(), e: new THREE.Quaternion(), mix: 0, to: 0, k: 1, dy: 0, rest: null, area: null }, mesh: m, shadow: s, u: m.material.userData.u, color, pose: { ...POSE }, v: { ...POSE }, target: { ...POSE }, print: -0.05, tPrint: -0.05, cut: -0.05, tCut: -0.05, pace: 2.4, dim: 1, tDim: 1, ready: false, lod: null, base: 0, soft: 0 }; KEYS.forEach((k) => (a.v[k] = 0)); this.actors.set(id, a); return a;
+    a = { id, g, slide: 0, turn: { q: new THREE.Quaternion(), e: new THREE.Quaternion(), mix: 0, to: 0, k: 1, dy: 0, rest: null, area: null }, mesh: m, shadow: s, u: m.material.userData.u, color, pose: { ...POSE }, v: { ...POSE }, target: { ...POSE }, print: -0.05, tPrint: -0.05, cut: -0.05, tCut: -0.05, pace: 2.4, dim: 1, tDim: 1, ready: false, lod: null, base: 0, soft: 0 }; KEYS.forEach((k) => (a.v[k] = 0)); this.actors.set(id, a); return a;
   }
   load(a, lod = 'lo') {
     const rank = { xs: 0, lo: 1, hi: 2 }; if (a.lod && rank[a.lod] >= rank[lod]) return a.job; a.lod = lod;
@@ -65,8 +66,8 @@ export class Stage {
     a.want = color; if (a.painting) return; if (a.color === color) return; const now = !gsap || !a.g.visible || a.print < 0.02; if (now) { setFoam(a.mesh.material, color); a.color = color; return; }
     a.painting = true; const p = altFoam(a.mesh.material, color); a.color = color; gsap.to(p, { x: 1.03, duration: dur, ease: 'power1.inOut', onComplete: () => { setFoam(a.mesh.material, color); a.painting = false; if (a.want !== color) this.paint(a, a.want, gsap, dur); } });
   }
-  // R = quanto l'ha girata la persona nella scheda (hand): si somma alla posa
-  place(g, P, R) { const k = (DIST + P.d) / DIST; g.position.set(P.x * this.vw / 2 * k, P.y * this.vh / 2 * k, P.z - P.d); g.scale.setScalar(P.s * this.fit * k); g.rotation.set(P.rx, P.ry, P.rz); if (R?.mix) { g.quaternion.premultiply(R.e); g.scale.multiplyScalar(R.k); g.position.y += R.dy; } g.updateMatrixWorld(true); }
+  // R = quanto l'ha girata la persona nella scheda (hand): si somma alla posa. s = posto nella fila di Process (0 al suo posto, 1 uno schermo piu' a destra): segue lo scroll senza molla, corre piu' del testo e intanto la scarpa gira
+  place(g, P, R, s = 0) { const k = (DIST + P.d) / DIST; g.position.set((P.x + s * 2 * RUN) * this.vw / 2 * k, P.y * this.vh / 2 * k, P.z - P.d); g.scale.setScalar(P.s * this.fit * k); g.rotation.set(P.rx, P.ry + s * SPIN, P.rz); if (R?.mix) { g.quaternion.premultiply(R.e); g.scale.multiplyScalar(R.k); g.position.y += R.dy; } g.updateMatrixWorld(true); }
   // scarpa girata a mano: gira attorno al suo centro; se in quella posizione non sta nel suo riquadro (px) si rimpicciolisce o si sposta quel poco che serve
   hand(a, h) {
     const R = a.turn; R.mix += (R.to - R.mix) * (1 - Math.exp(-h * 7)); if (Math.abs(R.to - R.mix) < 0.0005) R.mix = R.to; R.k = 1; R.dy = 0; if (!R.mix) return; R.e.identity().slerp(R.q, R.mix); const L = Math.abs(R.q.w) < 0.99999 && R.rest && this.points(a); if (!L) return;
@@ -120,7 +121,7 @@ export class Stage {
       const w = a.soft > 0 ? 4.9 + 3.5 * smoothstep(1 - a.soft, 0.42, 1) : 0, pull = w ? w * w : 70, drag = w ? 2 * w : 15; if (a.soft > 0) a.soft = Math.max(0, a.soft - h / 1.9); if (!seen) this.snap(a); else for (const k of KEYS) { V[k] += ((T[k] - P[k]) * pull - V[k] * drag) * h; P[k] += V[k] * h; }
       const dp = a.tPrint - a.print; a.print += clamp(dp, -a.pace * h, a.pace * h); a.cut += clamp(a.tCut - a.cut, -a.pace * h, a.pace * h); a.dim += (a.tDim - a.dim) * (1 - Math.exp(-h * 7)); if (Math.abs(a.tDim - a.dim) < 0.003) a.dim = a.tDim;
       const on = a.ready && a.print > -0.02 && a.dim < 0.985 && a.cut < 1.03; a.g.visible = on; if (!on) continue;
-      this.hand(a, h); this.place(a.g, P, a.turn); const up = a.g.matrixWorld.elements[5] / a.g.scale.y, tilt = a.turn.mix * (1 - smoothstep(up, 0.6, 0.93)), sole = tilt * smoothstep(-a.g.matrixWorld.elements[6] / a.g.scale.y, 0.3, 0.9); // tilt: girata a mano, non poggia piu' a terra. sole: guarda la suola, che resta fuori dalla luce
+      this.hand(a, h); this.place(a.g, P, a.turn, a.slide); const up = a.g.matrixWorld.elements[5] / a.g.scale.y, tilt = a.turn.mix * (1 - smoothstep(up, 0.6, 0.93)), sole = tilt * smoothstep(-a.g.matrixWorld.elements[6] / a.g.scale.y, 0.3, 0.9); // tilt: girata a mano, non poggia piu' a terra. sole: guarda la suola, che resta fuori dalla luce
       a.u.uPrint.value = a.print >= 1.02 ? 2 : a.print; a.u.uCut.value = a.cut > -0.03 ? a.cut : -1; a.u.uDim.value = a.dim; a.u.uLift.value = P.lift * (a.color === 'black' ? 1 + 0.3 * tilt + 0.55 * sole : 1); a.shadow.material.uniforms.o.value = P.sh * (1 - tilt) * 0.75 * (1 - a.dim) * smoothstep(a.print, 0.1, 0.9) * (1 - smoothstep(a.cut, 0.1, 0.9));
       // la riga di luce attraversa tutto lo schermo mentre la scarpa principale si stampa
       if (this.lead === a.id) { const paint = a.u.uAltP.value.x, q = paint > -0.02 && paint < 1.02 ? paint : a.print; if (q > -0.02 && q < 1.02 && (paint > -0.02 || Math.abs(a.print - (a.last ?? was)) > 0.0004)) { line = 1; this.aim(a, q); } a.last = a.print; }
@@ -132,7 +133,7 @@ export class Stage {
   }
   // se non e' cambiato niente non si ridisegna: scheda grafica ferma, batteria e PC ringraziano
   changed() {
-    const u = this.u, c = this.cad, L = [this.w, this.h, this.r.getPixelRatio(), u.uW.value, u.uInk.value, u.uLine.value, u.uRot.value, u.uRing.value, u.uVel.value, u.tW.value.id, u.tGrain.value.id]; for (const k of ['uS', 'uHalo', 'uEl', 'uPar', 'uWT', 'uWarp', 'uLP']) L.push(...u[k].value.toArray()); for (const a of this.actors.values()) { if (!a.g.visible) { L.push(-1); continue; } for (const k of KEYS) L.push(a.pose[k]); if (a.turn.mix) L.push(...a.g.quaternion.toArray(), a.g.scale.x, a.g.position.y); L.push(a.print, a.cut, a.dim, a.u.uAltP.value.x, a.mesh.material.color.getHex(), a.mesh.geometry.id); } if (c) L.push(c.g.visible ? 1 : 0, c.pop, c.t, ...(c.g.visible ? c.g.matrixWorld.elements : []));
+    const u = this.u, c = this.cad, L = [this.w, this.h, this.r.getPixelRatio(), u.uW.value, u.uInk.value, u.uLine.value, u.uRot.value, u.uRing.value, u.uVel.value, u.tW.value.id, u.tGrain.value.id]; for (const k of ['uS', 'uHalo', 'uEl', 'uPar', 'uWT', 'uWarp', 'uLP']) L.push(...u[k].value.toArray()); for (const a of this.actors.values()) { if (!a.g.visible) { L.push(-1); continue; } for (const k of KEYS) L.push(a.pose[k]); L.push(a.slide); if (a.turn.mix) L.push(...a.g.quaternion.toArray(), a.g.scale.x, a.g.position.y); L.push(a.print, a.cut, a.dim, a.u.uAltP.value.x, a.mesh.material.color.getHex(), a.mesh.geometry.id); } if (c) L.push(c.g.visible ? 1 : 0, c.pop, c.t, ...(c.g.visible ? c.g.matrixWorld.elements : []));
     const O = this.last, same = O && O.length === L.length && !this.dirty && L.every((v, i) => Math.abs(v - O[i]) <= 1e-4 * Math.max(1, Math.min(40, Math.abs(v)))); if (same) { this.rest = (this.rest || 0) + 1; return this.rest < 3; } this.last = L; this.dirty = false; this.rest = 0; return true;
   }
   aim(a, q) {

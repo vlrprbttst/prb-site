@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import TECH from './tech.json';
 
 export const asset = (p) => (import.meta.env.DEV ? `/${p}` : new URL(`./${p}`, location.origin + location.pathname).href);
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -11,14 +12,14 @@ const cache = new Map();
 
 // Scarpe con la grana (L4NGA, L4NGA SLIDE): la mesh e' liscia, il rilievo vero sta in due texture.
 // nor = scarto fra la normale vera e quella liscia (grigio = niente), aux = incavi, zona ZellerMesh, ombre.
-const DETAIL = new Set(['l4nga', 'l4nga-slide']), detail = new Map(), dot = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
+const DETAIL = new Set(Object.keys(TECH).filter((id) => TECH[id].detail)), detail = new Map(), dot = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
 const FLAT = dot(128, 128, 128), PLAIN = dot(128, 0, 0), texLoader = new THREE.TextureLoader();
 const small = matchMedia('(max-width: 700px)').matches, tex = (id, k) => texLoader.loadAsync(asset(`models/${id}.${k}`)); // telefono: texture a meta'; webp per chi non legge gli avif
 const loadDetail = (id) => { if (!detail.has(id)) detail.set(id, Promise.all(['nor', 'aux'].map((k) => tex(id, small ? `${k}-s.avif` : `${k}.avif`).catch(() => again(() => tex(id, `${k}-s.webp`))).then((t) => { t.flipY = false; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; }))).then(([nor, aux]) => ({ nor, aux })).catch((e) => { detail.delete(id); throw e; })); return detail.get(id); };
 
 // Angolo di stampa in gradi, dai file di produzione: 120 sneaker, 100 slide e infradito.
-export const ANGLE = { 'ja1pur': 120, 'ja1pur-slide': 100, 'marrak3ch': 120, 'l4nga': 120, 'l4nga-slide': 100, 'tokyo2-geta': 100, 'tokyo2-setta': 100 };
-export const printAxis = (id) => { const a = THREE.MathUtils.degToRad(ANGLE[id] ?? 120); return new THREE.Vector3(Math.sin(a), Math.cos(a), 0); };
+export const angle = (id) => TECH[id]?.angle ?? 120;
+export const printAxis = (id) => { const a = THREE.MathUtils.degToRad(angle(id)); return new THREE.Vector3(Math.sin(a), Math.cos(a), 0); };
 
 // hex = schiuma, cap = interno visto dal taglio, rough e env = quanto riflette
 export const FOAM = {

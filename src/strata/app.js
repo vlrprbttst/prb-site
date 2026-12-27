@@ -1,10 +1,9 @@
 // Base di Strata: testi, rotte, pezzi di interfaccia. Solo inglese. Nessuna dipendenza, niente cookie, niente memoria del browser.
 import { COPY } from './copy.js';
 import { LINKS } from './owner.js';
-import { PRODUCTS, byId, isLive, COLORS, PHOTO_ALT, REEL_ALT, isReal, isAiReel, STRIPS } from './data.js';
+import { PRODUCTS, byId, isLive, COLORS, COUNT, MEDIA, STRIPS } from './data.js';
 import { LEGAL } from './legal.js';
 import { asset } from './shoe.js';
-import SIZE from '../core/photo-size.json';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -45,8 +44,12 @@ export const colorName = (c) => COLORS[c];
 export const swatches = (p, on) => `<fieldset class="sw"><legend>${t('color')}: <span data-colname>${colorName(on)}</span></legend>${Object.keys(COLORS).map((c) => `<label style="--c:var(--foam-${c})"><input type="radio" name="col-${p.id}" value="${c}" ${c === on ? 'checked' : ''}><i aria-hidden="true"></i><span class="sr">${colorName(c)}</span></label>`).join('')}</fieldset>`;
 export const still = (id, c, { lazy = true, alt = '' } = {}) => `<img src="${asset(`media/shoe/${id}-${c}.webp`)}" width="1000" height="640" alt="${alt}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
 // foto e reel: sempre a colori e senza scritte. Che cosa si vede e come e' fatto lo dice solo il testo per chi usa uno screen reader. I reel sono muti, senza traccia audio. La copertina si carica solo quando la scheda sta per arrivare
-export const photo = (n, { sizes = '50vw' } = {}) => `<figure class="card ph-f"><img src="${asset(`media/foto/${n}.webp`)}" srcset="${asset(`media/foto/${n}-s.webp`)} 560w, ${asset(`media/foto/${n}.webp`)} 1200w" sizes="${sizes}" width="${SIZE[n]?.[0] || 3}" height="${SIZE[n]?.[1] || 4}" alt="${PHOTO_ALT[n]}. ${t(isReal(n) ? 'realPhoto' : 'aiPhoto')}" loading="lazy" decoding="async"><button type="button" class="card-b" data-zoom aria-label="${t('open')}: ${PHOTO_ALT[n]}"></button></figure>`;
-export const reel = (n) => `<figure class="card rl-f"><video data-reel muted loop playsinline preload="none" data-poster="${asset(`media/reel/${n}.webp`)}" aria-label="${REEL_ALT[n]}. ${t(isAiReel(n) ? 'aiVideo' : 'aiReel')}" width="540" height="960"><source src="${asset(`media/reel/${n}.mp4`)}" type="video/mp4"></video><button type="button" class="card-b" data-zoom aria-label="${t('open')}: ${REEL_ALT[n]}"></button></figure>`;
+// --r = larghezza diviso altezza: ognuno tiene le sue proporzioni
+const MADE = { 'photo-real': 'realPhoto', 'video-real': 'realVideo', 'video-ai': 'aiVideo', 'video-3d': 'aiReel' };
+const figure = (n, cls, inner) => { const m = MEDIA[n]; return `<figure class="card ${cls}" style="--r:${(m.w / m.h).toFixed(4)}">${inner(m, `width="${m.w}" height="${m.h}"`, `${m.alt}. ${t(MADE[`${m.type}-${m.made}`] ?? 'aiPhoto')}`)}<button type="button" class="card-b" data-zoom aria-label="${t('open')}: ${m.alt}"></button></figure>`; };
+export const photo = (n) => figure(n, 'ph-f', (m, size, alt) => `<img src="${asset(`media/foto/${n}.webp`)}" srcset="${asset(`media/foto/${n}-s.webp`)} ${Math.min(560, m.w)}w, ${asset(`media/foto/${n}.webp`)} ${m.w}w" sizes="33vw" ${size} alt="${alt}" loading="lazy" decoding="async">`);
+export const reel = (n) => figure(n, 'rl-f', (m, size, alt) => `<video data-reel muted loop playsinline preload="none" data-poster="${asset(`media/reel/${n}.webp`)}" aria-label="${alt}" ${size}><source src="${asset(`media/reel/${n}.mp4`)}" type="video/mp4"></video>`);
+export const shot = (n) => (MEDIA[n].type === 'photo' ? photo : reel)(n);
 // partono solo i reel che si vedono, e mai piu' di MANY insieme: i piu' vicini al centro. Troppi video accesi fanno faticare il computer.
 // Il tasto 'Pause videos' li ferma tutti (WCAG 2.2.2); con 'riduci movimento' partono fermi. held = c'e' un reel a tutto schermo: sotto non gira niente
 const MANY = matchMedia('(max-width: 700px)').matches ? 8 : 12, away = (v) => { const r = v.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
@@ -74,7 +77,7 @@ export const socials = () => `<ul class="so">${[['Instagram', LINKS.instagram], 
 // Testo spezzato per le animazioni: chi usa uno screen reader sente la frase intera.
 export function split(el) { const s = el.textContent.trim(); el.innerHTML = `<span class="sr">${s}</span><span aria-hidden="true" class="sp">${s.split(' ').map((w) => `<span class="w"><i>${w}</i></span>`).join(' ')}</span>`; return $$('i', el); }
 export const links = LINKS;
-export { PRODUCTS, STRIPS, byId, isLive, asset };
+export { PRODUCTS, STRIPS, COUNT, byId, isLive, asset };
 
 // ---------- avvio
 export function boot() {

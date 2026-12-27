@@ -12,23 +12,38 @@ Doppio clic su `APRI SITO.bat`. Tieni aperta la finestra nera mentre lo guardi. 
 
 1. **Chi gestisce il sito**: oggi compaiono solo "PRB" e l'email (`src/strata/owner.js`), perché il progetto non guadagna niente. Quando inizierà a guadagnare, la legge vuole nome, indirizzo e partita IVA.
 2. **Testi legali**: privacy, cookie e note legali (`src/strata/legal.js`) sono scritti sul funzionamento reale del sito. Falli rileggere a un professionista.
-3. **Accessibilità**: controllata il 26/12/2026, i risultati sono nella pagina "Accessibility" (`src/strata/legal.js`). Mancano lettori di schermo, telefoni veri, Safari e Firefox: quando li provi, aggiorna quella riga.
+3. **Accessibilità**: controllata il 27/12/2026, i risultati sono nella pagina "Accessibility" (`src/strata/legal.js`). Mancano lettori di schermo, telefoni veri, Safari e Firefox: quando li provi, aggiorna quella riga.
 4. **Google**: ora il sito chiede di non essere mostrato. Per farlo trovare togli la riga `noindex` da `index.html` e svuota `public/robots.txt`.
-5. **Hosting**: se non usi GitHub Pages, cambia la riga `hosting` in `src/strata/owner.js`.
+5. **Hosting**: se non usi GitHub Pages, cambia la riga `hosting` in `src/strata/owner.js`. Serve un indirizzo `https`, se no il sito non si installa come app. Un'app installata resta legata al suo indirizzo: se cambi dominio, chi l'ha già deve reinstallarla.
 6. **Anteprima del link**: la riga `og:image` in `index.html` contiene l'indirizzo di prova. Mettici il dominio vero.
 7. **Gomma**: dopo `npm run build` cancella `dist/v3` prima di caricare. È solo un riferimento per te.
 
-## Quando esce una scarpa
+## Cambiare contenuti, prezzi e scarpe
 
-Apri `src/strata/data.js`, trova la scarpa e cambia tre cose:
+Tutto parte dalla cartella `CERNITA`, che resta solo su questo computer. Dentro c'è `COME SI USA.txt`.
 
-```js
-status: 'live',   // 'soon' = COMING SOON, 'summer' = COMING THIS SUMMER
-price: 189,
-buy: 'https://www.zellerfeld.com/products/nome-della-scarpa',
-```
+1. Cambi quello che vuoi: aggiungi o cancelli foto e video, apri `SCHEDA.txt` di una scarpa e cambi prezzo, stato, link o testi.
+2. Doppio clic su `AGGIORNA SITO.bat`.
+3. Guardi l'anteprima e scrivi S per metterla online, N per lasciare tutto com'era.
 
-La scritta diventa prezzo e bottone "Buy on Zellerfeld". Il colore di partenza è `color` (`black`, `oat` o `stone`). Se cambi un prezzo, aggiorna `PRICE_DATE` in cima allo stesso file.
+Il programma è `tools/aggiorna.mjs`. Con `--controlla` dice che cosa cambierebbe senza toccare niente.
+
+- Riconosce ogni file dalla sua impronta (`tools/catalogo.json`), non dal nome. Lì ci sono anche nome pubblico, descrizione per chi non vede e tipo: `ai` girato con l'IA, `3d` nato dai modelli 3D, `real` vero.
+- Converte solo i file nuovi, uno alla volta: muti, leggeri, senza dati nascosti. Toglie quelli che non servono più, tranne quelli di Gomma.
+- Lo stesso video sta in una sezione sola: in "Up close" se lì serve per arrivare a 3, se no nei reel. Lo riconosce anche se il file è diverso.
+- Decide da solo quante strisce servono (circa 16 video l'una) e mescola le scarpe. Quelle di quest'estate vanno in coda.
+- Scrive `src/strata/content.json`: non si cambia a mano. I dati del modello 3D stanno in `src/strata/tech.json`.
+
+**Scarpa nuova**: copia `CERNITA/_NUOVA SCARPA` e segui le istruzioni lì dentro. `tools/nuova-scarpa.mjs` prepara modello, logo e foto. Restano a mano due rifiniture facoltative: le tre inquadrature dei dettagli (`views` in `tech.json`) e la maglia per il passo Design (`tools/build-design.mjs`, poi `"cage": true`). Senza la maglia la scarpa non esce nel passo Design, negli altri sì.
+
+## L'app
+
+Il sito si installa come app: su Android e su computer da Chrome o Edge ("Installa app"), su iPhone da Condividi, "Aggiungi a schermata Home". Si apre a schermo intero, con la sua icona, anche senza connessione. Un aggiornamento del sito arriva da solo.
+
+- `public/app.webmanifest`: nome, colori, icone e schermate della finestra d'installazione.
+- `public/app`: le immagini. Le icone nascono dal logo con `node tools/build-app.mjs`.
+- `src/strata/sw.js`: tiene la copia dei file per aprirla senza rete, circa 8 MB senza i video, e solo a chi l'ha installata. A ogni compilazione `vite.config.js` ci scrive dentro l'elenco dei file. `src/strata/pwa.js` lo accende.
+- Per spegnerlo: pubblica un `sw.js` che contiene solo `self.registration.unregister()`.
 
 ## Comandi
 
@@ -40,17 +55,10 @@ npm run build    crea la cartella dist, quella da mettere online
 
 `http://localhost:5173/?shoe=l4nga` apre la splash con quella scarpa. Senza, cambia a ogni caricamento. `?cast=l4nga,ja1pur,marrak3ch,tokyo2-geta,ja1pur-slide` fissa le cinque scarpe di Process, che di solito sono a caso.
 
-## Aggiungere un reel
-
-1. In `tools/build-media.mjs` aggiungi una riga: nome e file di partenza. Lo script lo rimpicciolisce e **toglie l'audio**.
-2. In `src/strata/data.js` aggiungi lo stesso nome in una delle tre strisce (`STRIPS`), con scarpa, descrizione e tipo (3D e IA, oppure IA).
-
-Descrizione e tipo non si vedono sul sito: li leggono solo i lettori di schermo. Ogni scheda deve avere almeno 3 video in "Up close".
-
 ## Com'è fatto
 
-- `src/strata/copy.js`: tutti i testi. `data.js`: scarpe, prezzi, stato, foto e reel. `owner.js` e `legal.js`: pagine legali.
-- `src/strata/main.js`: scene, scorrimento, transizioni. `stage.js`: palco 3D. `ring.js`: carosello. `loader.js`: caricamento. `shoe.js`: materiale della schiuma. `strips.js`: strisce di reel che scorrono. `box.js`: reel e foto a tutto schermo, con avanti e indietro. `cad.js` e `quads.js`: la finestra di disegno del passo Design.
+- `src/strata/copy.js`: i testi del sito. Quelli delle scarpe arrivano da `CERNITA`, passando per `content.json` e `data.js`. `owner.js` e `legal.js`: pagine legali.
+- `src/strata/main.js`: scene, scorrimento, transizioni. `stage.js`: palco 3D. `ring.js`: carosello. `loader.js`: caricamento. `shoe.js`: materiale della schiuma. `strips.js`: strisce di reel che scorrono. `grid.js`: le righe di "Up close". `box.js`: reel e foto a tutto schermo, con avanti e indietro. `cad.js` e `quads.js`: la finestra di disegno del passo Design.
 - `src/strata/style.css`: grafica.
 - `src/assets/grain.webp`: la grana, presa dalla carta dei poster (`tools/build-grain.mjs`).
 - `src/core`, `src/v3`, `v3`: Gomma. Non toccare.
@@ -59,6 +67,6 @@ Descrizione e tipo non si vedono sul sito: li leggono solo i lettori di schermo.
 
 - `tools/clean-marrak3ch.mjs`: ripulisce la suola di MARRAK3CH solo nel modello per il web. Il file di stampa non si tocca.
 
-Nessun carrello, nessun pagamento, nessuna statistica, nessun cookie: per questo non c'è un banner. Se un giorno aggiungi statistiche o contenuti di altri siti (per esempio un riquadro di Instagram), il banner torna obbligatorio.
+Nessun carrello, nessun pagamento, nessuna statistica, nessun cookie: per questo non c'è un banner. La copia dell'app contiene solo file del sito, niente su chi lo guarda, ed è spiegata nella pagina "Cookies". Se un giorno aggiungi statistiche o contenuti di altri siti (per esempio un riquadro di Instagram), il banner torna obbligatorio.
 
 Ricaricare la pagina riporta sempre all'inizio e pulisce l'indirizzo. Un link a una scheda (`#/shoe/l4nga`) aperto da fuori funziona normalmente.

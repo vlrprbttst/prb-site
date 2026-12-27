@@ -3,8 +3,8 @@ import './style.css';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { Quaternion, Vector3 } from 'three';
-import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, photo, reel, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset } from './app.js';
-import { hasWebGL, ANGLE } from './shoe.js';
+import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, shot, COUNT, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset } from './app.js';
+import { hasWebGL, angle } from './shoe.js';
 import { Stage, markSvg, lite, KEYS } from './stage.js';
 import { Ring, ringHtml } from './ring.js';
 import { makeLoader } from './loader.js';
@@ -12,22 +12,30 @@ import { Strip, stripHtml } from './strips.js';
 import { Row, rowHtml, shotOf } from './row.js';
 import { Cad, CadUi, cadHtml, CAGED, BEAT } from './cad.js';
 import { openBox, closeBox } from './box.js';
+import { Grid } from './grid.js';
 import { COPY } from './copy.js';
+import { asApp } from './pwa.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 const kf = (p, s) => { if (p <= s[0][0]) return s[0][1]; for (let i = 1; i < s.length; i++) if (p <= s[i][0]) return mix(s[i - 1][1], s[i][1], ss((p - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); return s.at(-1)[1]; };
-const loader = makeLoader($('.load'), { still: calm.on }), ORDER = PRODUCTS, app = $('#app');
-const [prb, zf, ...raw] = await Promise.all(['prb', 'zellerfeld', ...ORDER.map((p) => p.id)].map(markSvg)), marks = raw.map((svg) => { const v = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/); return { svg, ar: (v[2] / v[3]).toFixed(3) }; });
+const loader = makeLoader($('.load'), { still: calm.on }), app = $('#app');
 
 // ---------- pagina ricaricata: l'indirizzo torna pulito e si riparte dall'inizio. I link condivisi (#/shoe/...) aperti normalmente vanno dove devono.
 // again = l'ha ricaricata la guardia di vite.config.js perche' mancava un file; wasDiscarded = il browser l'aveva messa a dormire. In quei casi si resta dov'eri
 if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && !history.state?.again && !document.wasDiscarded && (location.hash || location.search)) history.replaceState(history.state, '', location.pathname);
 
-// ---------- a ogni caricamento una scarpa diversa: l'ultima vista resta nella voce di cronologia della scheda, niente memoria del browser
-const seen = history.state?.shoe, asked = new URLSearchParams(location.search).get('shoe'), pool = ORDER.filter((p) => p.id !== seen), first = byId(asked) || pool[Math.floor(Math.random() * pool.length)];
-// Process: cinque passi, cinque scarpe diverse, a sorte. A ogni caricamento cambiano tutte, passo per passo; quella della splash resta fuori
-const LEN = [2.7, 1, 1, 1, 1], FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOT = FROM.at(-1) + LEN.at(-1), wish = new URLSearchParams(location.search).get('cast')?.split(',').filter(byId), was = history.state?.cast || [];
-const cast = (() => { if (wish?.length === 5) return wish; let best = null; for (let n = 0; n < 300; n++) { const c = ORDER.map((p) => p.id).filter((i) => i !== first.id); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } c.length = 5; if (!CAGED.includes(c[0])) continue; best ??= c; if (c.every((x, k) => x !== was[k])) return c; } return best; })();
+// ---------- in che ordine si vedono le scarpe. Il catalogo va dalla piu' importante alla meno importante; quelle di quest'estate (le due TOKYO2) stanno sempre in fondo e non aprono mai il sito
+const LATE = PRODUCTS.filter((p) => p.status === 'summer'), TOP = PRODUCTS.filter((p) => !LATE.includes(p)), but = (L, p) => L.filter((x) => x !== p), shuffle = (L) => { const c = [...L]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+// a ogni caricamento una scarpa diversa. Chi ricarica le vede nell'ordine del catalogo (l'ultima vista resta nella voce di cronologia della scheda, niente memoria del browser); chi apre da nuovo ne trova una a sorte, piu' spesso le prime: 42, 26, 16, 11, 5 volte su cento
+const ODDS = TOP.map((_, i) => [8, 5, 3, 2][i] ?? 1), draw = () => { let r = Math.random() * ODDS.reduce((a, b) => a + b, 0); return TOP.find((_, i) => (r -= ODDS[i]) < 0) || TOP[0]; }, seen = TOP.findIndex((p) => p.id === history.state?.shoe), asked = new URLSearchParams(location.search).get('shoe'), first = byId(asked) || (seen < 0 ? draw() : TOP[(seen + 1) % TOP.length]);
+// carosello: davanti la prima, ai suoi lati le piu' importanti, sul retro le TOKYO2. Senza 3D e' un elenco: vale l'ordine del catalogo
+const ORDER = gl() ? (() => { const m = but(TOP, first); return [first, ...m.filter((_, i) => i % 2 === 0), ...but(LATE, first), ...m.filter((_, i) => i % 2).reverse()]; })() : PRODUCTS;
+// Process: cinque passi, cinque scarpe diverse, a sorte. A ogni caricamento cambiano tutte, passo per passo; quella della splash resta fuori, una TOKYO2 puo' stare solo nell'ultimo
+const wish = new URLSearchParams(location.search).get('cast')?.split(',').filter(byId), was = history.state?.cast || [];
+const cast = (() => { if (wish?.length === 5) return wish; const late = but(LATE, first), mid = but(TOP, first), need = late.length ? 4 : 5; while (mid.length < need) mid.push(...TOP); /* poche scarpe: qualcuna torna, mai due volte di fila */ let best = null; for (let n = 0; n < 300; n++) { const c = [...shuffle(mid).slice(0, need), ...shuffle(late).slice(0, 1)].map((p) => p.id); if (!CAGED.includes(c[0]) || c.some((x, k) => k && x === c[k - 1])) continue; best ??= c; if (c.every((x, k) => x !== was[k])) return c; } return best ?? Array(5).fill(first.id); })();
+// il suo tempo, in schermi di scroll: ogni passo resta fermo per HOLD, poi in GAP esce a sinistra mentre da destra arriva il prossimo. LEN = da meta' passaggio a meta' passaggio
+const HOLD = [2.45, 0.75, 0.55, 0.75, 0.65], GAP = 0.5, EDGE = (k) => (k ? GAP / 2 : 0), LEN = HOLD.map((h, k) => h + EDGE(k) + (k < 4 ? GAP / 2 : 0)), FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOT = FROM.at(-1) + LEN.at(-1);
+const [prb, zf, ...raw] = await Promise.all(['prb', 'zellerfeld', ...ORDER.map((p) => p.id)].map(markSvg)), marks = raw.map((svg) => { const v = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/); return { svg, ar: (v[2] / v[3]).toFixed(3) }; });
 const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast }, ''); note(); addEventListener('hashchange', note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
 
 const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="#/s/${s}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
@@ -39,7 +47,7 @@ app.innerHTML = `
 <main id="main" tabindex="-1">
 <div id="home">
   <section class="open" id="s-collection" aria-labelledby="h1"><div class="open-in">
-    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub')}</p><a class="btn" href="#/s/collection"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, first.color, { lazy: false })}</div>`}</div>
+    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub', { n: COUNT })}</p><a class="btn" href="#/s/collection"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, first.color, { lazy: false })}</div>`}</div>
     ${ringHtml(ORDER, marks, gl() ? null : still)}</div></section>
   <section class="story" aria-label="PRB"><div class="story-in">${COPY.manifesto.map((m) => `<article class="st"><h2>${m.t}</h2><p>${m.x}</p></article>`).join('')}</div></section>
 </div>
@@ -54,7 +62,7 @@ app.innerHTML = `
   </div>
 </div>
 </main>
-<footer class="foot"><div class="mar" aria-hidden="true"><div>${'<span>JA1PUR</span><span>TOKYO2</span><span>MARRAK3CH</span><span>L4NGA</span>'.repeat(4)}</div></div><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${ORDER.map((p) => `<a href="#/shoe/${p.id}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
+<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="#/shoe/${p.id}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
 function gl() { return (gl.ok ??= hasWebGL()); }
 document.documentElement.classList.toggle('no-gl', !gl());
 
@@ -69,7 +77,7 @@ const PHONE = matchMedia('(max-width: 560px), (max-width: 760px) and (min-height
 const topOf = (s) => $(s).getBoundingClientRect().top + scrollY, LEAD = 0.6, places = () => { if (rest.hidden || !M.proc) return; M.cover = topOf('.proc'); M.proc.a = M.cover + M.lead; };
 function measure() {
   const H = stage ? stage.h : innerHeight; M = { ...M, H, bar: bar.offsetHeight }; if (!home.hidden) Object.assign(M, { T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: topOf('.story'), h: $('.story').offsetHeight }, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }); ring?.layout(); row?.layout(); if (rest.hidden) return;
-  M.lead = home.hidden ? H * LEAD : 0; M.proc = { a: 0, h: $('.proc').offsetHeight - M.lead }; places(); strips.forEach((s) => s.measure()); cadUi?.measure(); const R = document.createRange(); M.text = pss.map((e) => Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect().right; }))); M.top = pss.map((e) => $('#steps').offsetTop + e.offsetTop);
+  M.lead = home.hidden ? H * LEAD : 0; M.proc = { a: 0, h: $('.proc').offsetHeight - M.lead }; places(); strips.forEach((s) => s.measure()); cadUi?.measure(); const R = document.createRange(); stepsEl.classList.add('mis'); /* tutti i passi al loro posto, solo per misurarli */ M.text = pss.map((e) => Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect().right; }))); M.top = pss.map((e) => stepsEl.offsetTop + e.offsetTop); stepsEl.classList.remove('mis');
 }
 new ResizeObserver(places).observe(page);
 // splash: ogni scarpa grande quanto puo' senza finire sotto al menu o sui testi
@@ -77,7 +85,7 @@ const heroPose = () => { const E = stage.extent(A[ring.index], 0.17, -0.66), H =
 // manifesto: su desktop la scarpa sta sempre dalla parte opposta al testo
 const storyPose = (q) => ({ x: kf(q, stage.tall ? [[0.24, 0], [0.4, -0.3], [0.5, 0.3], [0.56, 0]] : [[0, 0], [0.1, 0.22], [0.24, 0.22], [0.4, -0.16], [0.5, 0.14], [0.56, 0.24], [0.76, 0.24], [0.84, -0.2], [1, -0.2]]), y: kf(q, stage.tall ? [[0.2, 0.02], [0.36, 0.1], [0.56, 0.02]] : [[0, 0.02], [0.1, 0.13], [0.36, 0.1], [0.56, 0.12], [0.76, 0.12], [0.84, -0.08], [1, -0.08]]), d: 0, z: 0, s: kf(q, [[0, 1.02], [0.2, 1.06], [0.35, 2.35], [0.5, 2.35], [0.57, 1.12], [1, 1.12]]), rx: kf(q, [[0, 0.17], [0.3, 0.22], [0.42, 0.34], [0.55, 0.16]]), ry: kf(q, [[0, -0.5], [0.24, 0.12], [0.36, 0.5], [0.5, 0.95], [0.56, -0.6], [1, -0.3]]), rz: 0, sh: 1, lift: 1 });
 const storyPrint = (q) => (calm.on ? 2 : kf(q, [[0.47, 1.05], [0.53, -0.05], [0.55, -0.05], [0.72, 1.05], [0.79, 1.05], [0.93, -0.05]])), full = (q) => (q >= 1.045 ? 2 : q);
-const sts = $$('.st'), pss = $$('.ps'), dimsEl = $('.dims');
+const sts = $$('.st'), pss = $$('.ps'), dimsEl = $('.dims'), procEl = $('.proc'), stepsEl = $('#steps');
 
 function atHome(y) {
   const H = M.H, p = calm.on ? (y > M.T * 0.5 ? 1 : 0) : clamp(y / M.T), ex = clamp((y - M.xa) / (M.xb - M.xa)), st = (y - M.story.a) / (M.story.h - H), pr = (y - M.proc.a) / ((M.proc.h - H) / TOT), inStory = y >= M.xb - 1, inProc = pr > -0.001, c = ring.index, e = ss(p), u = stage.u, S = Math.sin(stage.time * 0.55) * sway(), kp = inProc ? stepAt(pr) : -1, li = inProc ? CI[kp] : c; stage.lead = ORDER[li].id; if (cad.open && kp !== 0) cadOff();
@@ -96,9 +104,16 @@ function atHome(y) {
   sts.forEach((el, k) => { const d = (st - (0.125 + k * 0.25)) / 0.105, o = st < -0.02 ? 0 : clamp(2.2 - 2 * Math.abs(d)); el.style.setProperty('--o', o.toFixed(3)); el.style.setProperty('--y', `${(clamp(-d, -1.5, 1.5) * 8).toFixed(2)}vh`); });
   words(pr, kp);
 }
-// titolo, testo e misure del passo k. at = il passo in cui ci si trova, -1 fuori dal processo
-let at = -1; function words(pr, k) { at = k >= 0 && pr < TOT ? k : -1; pss.forEach((el, j) => el.classList.toggle('on', k === j && pr < TOT + 0.2)); const dm = k === 2 && pr > FROM[2] + 0.22 && pr < FROM[2] + 0.94; dimsEl.classList.toggle('on', dm); if (dm) dims(A[CI[k]]); }
-const stepY = (k, f) => M.proc.a + (FROM[k] + f * LEN[k]) * (M.proc.h - M.H) / TOT;
+// Process e' una fila: i passi stanno uno accanto all'altro e lo scroll la fa scorrere verso sinistra. spot = il posto nella fila: intero quando un passo e' fermo, in mezzo mentre arriva il prossimo.
+// at = il passo in cui ci si trova, -1 fuori dal processo. slip = quanto la sta spostando il dito
+let at = -1, seat0 = 0, put = null; const slip = { v: 0 }, unit = () => (M.proc.h - M.H) / TOT, stepY = (k, f) => M.proc.a + (FROM[k] + f * LEN[k]) * unit(), holdY = (k, f) => M.proc.a + (FROM[k] + EDGE(k) + f * HOLD[k]) * unit(), inHold = (pr, k) => clamp((pr - FROM[k] - EDGE(k)) / HOLD[k]);
+const inRow = (pr, k) => { if (calm.on) return k; const a = pr - FROM[k], b = FROM[k] + LEN[k] - pr; return slip.v + (k && a < GAP / 2 ? k - 1 + ss(0.5 + a / GAP) : k < 4 && b < GAP / 2 ? k + ss(0.5 - b / GAP) : k); };
+// testi al loro posto nella fila. A meta' passaggio si piegano di 13,5 gradi, l'angolo del logo, e quando si fermano tornano dritti
+function words(pr, k) {
+  const on = k >= 0 && pr < TOT + 0.2; at = k >= 0 && pr < TOT ? k : -1; procEl.classList.toggle('run', on); pss.forEach((el, j) => el.classList.toggle('on', on && k === j));
+  if (k >= 0 && put !== seat0) { put = seat0; [...pss, ...(cadEl ? [cadEl] : [])].forEach((el, j) => { const s = clamp((j % 5) - seat0, -1.2, 1.2); el.style.setProperty('--s', s.toFixed(4)); el.style.setProperty('--k', Math.sin(Math.min(1, Math.abs(s)) * Math.PI).toFixed(3)); }); }
+  const h = inHold(pr, 2), dm = k === 2 && h > 0.06 && h < 0.98 && Math.abs(seat0 - 2) < 0.002; dimsEl.classList.toggle('on', dm); if (k === 2) dims(A[CI[2]]); // anche mentre sfumano: le misure seguono la scarpa
+}
 // in fondo alla scheda: "Next one" si alza come un sipario e sotto c'e' il processo, lo stesso della home
 function atRest(y) {
   const pr = Math.max(0, (y - M.proc.a) / ((M.proc.h - M.H) / TOT)), k = stepAt(pr), a = A[CI[k]], P = a.pose, u = stage.u; stage.lead = a.id; if (cad.open && k) cadOff(); process(pr, k); u.uInk.value = 0; u.uRing.value = 0; halo(P.x * stage.w / 2, P.y * stage.h / 2 + stage.h * 0.03, stage.fit * stage.unit * 2.1 * Math.min(1.2, P.s), k ? 0.5 : 0.22); words(pr, k);
@@ -106,41 +121,46 @@ function atRest(y) {
 const fine = lite ? 'lo' : 'hi', stepAt = (pr) => { let k = 0; while (k < 4 && pr >= FROM[k + 1]) k++; return k; };
 // ondeggia piano, ma solo per qualche secondo dopo l'ultimo gesto: poi si ferma tutto
 let touched = 0; for (const n of ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchmove']) addEventListener(n, () => (touched = performance.now()), { passive: true }); const sway = () => (calm.on ? 0 : 1 - ss(((performance.now() - touched) / 1000 - 3) / 1.6));
-const cadOff = () => { cad.open = false; cad.line = null; cadEl.classList.remove('on'); $('.proc').classList.remove('cad-on'); };
+const cadOff = () => { cad.open = false; cad.line = null; cadEl.classList.remove('on'); procEl.classList.remove('cad-on'); };
 const TURN = [[0, 0.4, -0.78], [0.13, 0.41, -0.7], [0.28, 0.42, -0.42], [0.45, 0.54, -1.15], [0.56, 0.42, -0.95], [0.66, 0.34, -0.4], [0.76, 0.27, 0.12], [0.84, 0.25, -0.5], [1, 0.2, -0.55]]; // il giro della vista nel passo Design: quando, su, attorno
 function process(pr, k) {
-  const tall = upright(), f = clamp((pr - FROM[k]) / LEN[k]), a = A[CI[k]], T = a.target, x = tall ? 0 : 0.37, y = tall ? 0.3 : 0.02, o = { x, y, d: 0, z: 0, s: tall ? 0.94 : 1.08, rx: 0.17, ry: -0.5 + 0.2 * Math.sin(f * 5), rz: 0, sh: 1, lift: 1 }; let print = 2, color = ORDER[CI[k]].color;
-  // chi non e' di turno se ne va: la stessa riga di luce che stampa la nuova taglia via la vecchia
-  CI.forEach((i, j) => { if (j === k) return; const b = A[i]; if (b.print < -0.03 || b.cut >= 1.03) { b.print = b.tPrint = b.cut = b.tCut = -0.05; return; } b.pace = 1.9; if (b.print < 1) b.tPrint = -0.05; else { b.tPrint = 2; b.tCut = 1.06; } });
-  for (const j of [k, k + 1]) if (CI[j] !== undefined && intro === 2) stage.load(A[CI[j]], fine); if (a.print < -0.03) a.dim = 0; a.tDim = 0; a.tCut = -0.05; a.pace = 1.9;
+  seat0 = clamp(inRow(pr, k), -0.4, 4.4); // in scena il passo di turno e, durante un passaggio, quello che arriva o quello che se ne va. Gli altri sono fuori dallo schermo
+  CI.forEach((i, j) => { const a = A[i], s = j - seat0; if (Math.abs(s) > 0.995) { a.print = a.tPrint = a.cut = a.tCut = -0.05; return; } a.slide = s; pose(a, j, j < k ? 1 : j > k ? 0 : inHold(pr, k), pr); });
+  for (const j of [k - 1, k, k + 1]) if (CI[j] !== undefined && intro === 2) stage.load(A[CI[j]], fine);
+}
+// la scarpa del passo k: posa, colore, quanto e' stampata. f = a che punto e' il passo: 0 appena arrivato, 1 quando se ne va
+function pose(a, k, f, pr) {
+  const tall = upright(), T = a.target, x = tall ? 0 : 0.37, y = tall ? 0.3 : 0.02, o = { x, y, d: 0, z: 0, s: tall ? 0.94 : 1.08, rx: 0.17, ry: -0.5 + 0.2 * Math.sin(f * 5), rz: 0, sh: 1, lift: 1 }, out = a.print < -0.03; let print = 2, color = ORDER[CI[k]].color;
+  if (out) a.dim = 0; a.tDim = 0; a.cut = a.tCut = -0.05; a.pace = 1.9;
   // desktop: a destra del testo, fra il menu e il fondo. Telefono: sopra al testo. La scarpa riempie quello spazio
   const H = stage.h, W = stage.w, y0 = M.bar + H * 0.05 + 40, y1 = Math.min(H * 0.6, M.top[k] - 16), area = tall ? (y1 - y0 < 70 ? [14, M.bar + 6, W - 14, H - 10] : [14, y0, W - 14, y1]) : [M.text[k] + 40, M.bar + 26, W - 44, H - 48], fitIn = (turns, dx = 0, dt = 0, db = 0, max) => Object.assign(o, stage.spot(a, turns, [area[0], area[1] + dt, area[2] - dx, area[3] - db], max));
   if (k < 2) fitIn([[0.17, -0.3, 0], [0.17, -0.7, 0]]);
   if (k === 0 && !cad.failed) { // Design: comanda lo scroll. Con 'riduci movimento' solo due quadri fermi: la maglia e la scarpa finita
-    const t = calm.on ? (f < 0.6 ? 0.745 : 1) : f, open = !!intro && t < BEAT.close, q = cad.set(t, open), R = cadUi.area; if (cadEl.classList.contains('on') !== open) { cadEl.classList.toggle('on', open); $('.proc').classList.toggle('cad-on', open); } if (open) cadUi.tick(t);
+    const t = calm.on ? (f < 0.6 ? 0.745 : 1) : f, open = !!intro && t < BEAT.close, q = cad.set(t, open), R = cadUi.area; if (cadEl.classList.contains('on') !== open) { cadEl.classList.toggle('on', open); procEl.classList.toggle('cad-on', open); } if (open) cadUi.tick(t);
     if (R && cad.data) { const low = H < 521, up = cadUi.small ? 50 : tall || low ? 100 : 22, area = tall ? [R[0] + 14, R[1] + up, R[2] - 14, R[3] - 52] : [Math.max(R[0] + (low ? 22 : 70), M.text[0] + 24), R[1] + up, R[2] - 26, R[3] - (low ? 56 : 74)], rx = kf(t, TURN.map(([q, x]) => [q, x])), ry = kf(t, TURN.map(([q, , y]) => [q, y])), out = ss((t - BEAT.close) / (1 - BEAT.close)), P = { ...cad.spot(t, rx, ry, area, TURN), rx, ry }; for (const n of ['x', 'y', 's', 'rx', 'ry']) o[n] = mix(P[n], o[n], out); o.sh = seg0(t, 0.9, 0.96); }
-    Object.assign(T, o); if (q >= 2) a.tPrint = 2; else a.print = a.tPrint = q; stage.paint(a, color); return;
+    Object.assign(T, o); a.print = a.tPrint = q; stage.paint(a, color); return;
   }
   if (k === 1) color = f < 0.34 ? 'black' : f < 0.67 ? 'oat' : 'stone';
   if (k === 2) { o.ry = 0; o.rx = 0.02; fitIn([[0.02, 0, 0]], tall ? 0 : 130, tall ? 0 : 40, 84); }
-  if (k === 3) { color = color === 'black' ? 'oat' : color; const rz = ANGLE[cast[3]] * Math.PI / 180; Object.assign(o, { rz, ry: 0.5, rx: 0.2, sh: 0 }); fitIn([[0.2, 0.5, rz]]); if (!calm.on) print = full(-0.05 + ss((f - 0.12) / 0.76) * 1.1); }
+  if (k === 3) { color = color === 'black' ? 'oat' : color; const rz = angle(cast[3]) * Math.PI / 180; Object.assign(o, { rz, ry: 0.5, rx: 0.2, sh: 0 }); fitIn([[0.2, 0.5, rz]]); if (!calm.on) print = full(-0.05 + ss((pr - FROM[3] + GAP * 0.2) / (GAP * 0.7 + HOLD[3] * 0.92)) * 1.1); } // comincia a stamparsi mentre arriva: il suo posto non resta vuoto
   if (k === 4) { const w = calm.on ? 0 : Math.abs(Math.sin(f * 9.4)); o.ry = -0.62; fitIn([[0.17, -0.62, 0], [0.17, -0.62, 0.16]], 0, tall ? 30 : 70); o.y += w * 0.15 * (1 - f); o.rz = 0.16 * w; }
-  Object.assign(T, o); a.tPrint = intro ? print : -0.05; if (k === 3) a.pace = 3.2; stage.paint(a, color, a.print > 1 ? gsap : null, 0.9);
+  Object.assign(T, o); a.tPrint = intro ? print : -0.05; if (out) a.print = a.tPrint; /* entra da fuori schermo gia' com'e' */ if (k === 3) a.pace = 3.2; stage.paint(a, color, !out && a.print > 1 ? gsap : null, 0.9);
 }
 const seg0 = (t, a, b) => ss((t - a) / (b - a));
 function halo(x, y, r, w) { const h = stage.u.uHalo.value, k = 0.1; h.x += (x - h.x) * k; h.y += (y - h.y) * k; h.z += (r - h.z) * k; h.w += (w - h.w) * k; }
 function dims(a) { const b = a.mesh.geometry.boundingBox; if (!b) return; const svg = dimsEl, [x0, y1] = stage.at(a, b.min.x, b.min.y), [x1, y0] = stage.at(a, b.max.x, b.max.y), m = 26; $('path', svg).setAttribute('d', `M${x0} ${y1 + m}H${x1}M${x0} ${y1 + m - 9}v18M${x1} ${y1 + m - 9}v18M${x1 + m} ${y0}V${y1}M${x1 + m - 9} ${y0}h18M${x1 + m - 9} ${y1}h18`); const s = (c, x, y, v) => { const e = $(c, svg); e.setAttribute('x', x); e.setAttribute('y', y); if (v) e.textContent = v; }; s('.d1', (x0 + x1) / 2, y1 + m + 30, `${Math.round((b.max.x - b.min.x) * 100)} mm`); s('.d2', x1 + m + 14, (y0 + y1) / 2 + 6, `${Math.round((b.max.y - b.min.y) * 100)} mm`); s('.d3', (x0 + x1) / 2, y1 + m + 52); }
 
 // ---------- scheda di una scarpa
-// reel e foto mescolati a distanza regolare: in ogni colonna c'e' almeno un reel
-const weave = (a, b) => { const n = a.length + b.length, L = []; for (let i = 0, k = 0; i < n; i++) L.push(k * n < (i + 1) * a.length && k < a.length ? a[k++] : b[i - k]); return L.join(''); };
-const others = (p) => { const i = ORDER.indexOf(p); return [...ORDER.slice(i + 1), ...ORDER.slice(0, i)]; }; // la prossima per prima, quella di prima per ultima
+
+
+// "Next one": al centro la prossima in ordine di importanza, a destra quella dopo ancora, a sinistra quella prima. Le TOKYO2 dalla parte opposta
+const others = (p) => { const i = TOP.indexOf(p), m = i < 0 ? TOP : [...TOP.slice(i + 1), ...TOP.slice(0, i)]; return [...m.slice(0, 3), ...but(LATE, p), ...m.slice(3)]; };
 function sheetHtml(p) {
   return `<article class="d"><section class="d-top"><button type="button" class="d-drag" data-drag aria-label="${t('drag')}"></button><button type="button" class="d-r" data-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500a8 8 0 1 0 2.600-5.900M3.600 2.600v5h5"/></svg><span>${t('reset')}<span class="sr"> ${t('resetX')}</span></span></button>${gl() ? '' : still(p.id, p.color, { lazy: false, alt: `${p.name}, ${colorName(p.color)}` })}
     <div class="d-c"><label><span>${t('layers')}</span><input type="range" min="0" max="100" value="100" data-layer></label></div>
-    <div class="d-i"><div class="d-a"><a class="d-bk" href="#/s/collection" data-x>${t('all')}</a><h1 data-focus>${p.name}</h1><p class="d-tag">${p.tag}</p><p class="d-x">${p.text}</p></div><div class="d-b">${swatches(p, p.color)}${buyBlock(p)}</div></div></section>
+    <div class="d-i"><div class="d-a"><a class="d-bk" href="#/s/collection" data-x>${t('all')}</a><h1 data-focus>${p.name}</h1><p class="d-tag">${p.tag}</p>${[p.text].flat().map((x) => `<p class="d-x">${x}</p>`).join('')}</div><div class="d-b">${swatches(p, p.color)}${buyBlock(p)}</div></div></section>
     ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
-    <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${weave(p.reels.map(reel), p.photos.map((n) => photo(n, { sizes: '(max-width: 760px) 46vw, 32vw' })))}</div></section>
+    <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
     ${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)])}</article>`;
 }
 const VIEW = { rear: [0.2, -2.5, 0, 1.3], top: [1.24, -0.34, 0, 1.24], sole: [-1.02, 0.42, 0.12, 1.08], side: [0.06, -0.12, 0, 1.62], toe: [0.3, 0.72, 0, 1.4], heel: [0.34, 2.36, 0, 1.5], low: [-0.34, -0.5, 0, 1.4], strap: [0.86, -0.5, 0, 1.75] };
@@ -155,6 +175,7 @@ function swap(on) {
 function atSheet(y) {
   if (mounted === cur && !parked && M.cover) { if (y > M.cover - 3 * M.H && intro === 2 && !cad.a) cad.use(A[CI[0]]).catch(() => (cad.failed = true)); if (y > M.cover - 2 !== below) swap(!below); if (below) return atRest(y); }
   const a = A[ORDER.indexOf(cur)], T = a.target, H = innerHeight, tall = upright(), p = y / H, here = mounted === cur, fs = here ? $$('.d-f', page) : [], k = fs.filter((e) => e.getBoundingClientRect().top < H * (tall ? 0.36 : 0.42)).length, f = VIEW[cur.views[k - 1]]; stage.lead = cur.id;
+  if (here && layer < 2 && (k || $('.d-c', page).getBoundingClientRect().bottom < M.bar)) { layer = a.print = 2; $('[data-layer]', page).value = 100; } // Layers vale solo nella prima schermata: appena esce dallo schermo la scarpa (gia' fuori anche lei) torna intera, e cosi' il cursore
   a.turn.to = k || parked === a || !here ? 0 : 1; if (parked !== a && here) { // finche' la pagina nuova non e' montata comanda il volo
     Object.assign(T, a.turn.rest = sheetPose()); a.turn.area = [12, bar.offsetHeight + 8, stage.w - 12, $('.d-r', page).offsetTop - 6]; const w = Math.min(1, Math.abs(a.turn.q.w)); document.body.classList.toggle('spun', !back && 2 * Math.acos(w) > 0.09); /* il tasto Reset c'e' solo se l'hai girata */ if (k) { const q = tall ? { s: f[3], y: 0.22 } : stage.within(a, [f[0], f[1], f[2], f[3] * 0.98], 88, H * 0.91 - fs[k - 1].firstElementChild.offsetHeight - 14); // desktop: fra il menu e il titolo, senza toccarli
     Object.assign(T, { ...q, rx: f[0], ry: f[1], rz: f[2], sh: Math.abs(f[0]) > 0.5 ? 0 : 1, lift: a.color === 'black' && Math.abs(f[0]) > 0.3 ? 1.3 : 1 }); } else { T.y += p * 2; T.ry += Math.sin(stage.time * 0.5) * 0.05 * sway(); } a.tDim = 0; a.tPrint = intro && !hold ? layer : -0.05; if (intro === 2) a.pace = pace; }
@@ -200,7 +221,7 @@ function flight(p, from, pick) {
 const sectionY = (s) => { if (s === 'collection') return M.T; const e = $('#s-' + s); return e ? e.getBoundingClientRect().top + scrollY + (s === 'process' ? 4 : innerWidth * ({ motion: -0.1 }[s] || 0)) : 0; };
 let auto = false; function jump(s) { aim(s); const y = s ? sectionY(s) : 0, end = () => { auto = false; if (s !== 'collection') focusOn($('#s-' + s) || $('#main')); }; if (calm.on || !lenis) { scrollTo(0, y); end(); } else { auto = true; lenis.scrollTo(y, { duration: s === 'collection' && scrollY < M.T ? 1.5 : clamp(Math.abs(y - scrollY) / 3800, 0.9, 2.4), easing: (x) => (s === 'collection' ? x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 : 1 - (1 - x) ** 4), onComplete: end }); } }
 
-let reels = null; function wireSheet(p) {
+let reels = null, grid = null; function wireSheet(p) { grid = new Grid($('.d-g', page));
   const list = others(p), warm = (k) => stage?.load(A[ORDER.indexOf(list[(k + list.length) % list.length])], 'lo'); row = new Row($('.rw', page), list, (k) => { warm(k); warm(k + 1); warm(k - 1); }); // modelli pronti prima del clic: quello al centro e i due vicini
   const a = stage && A[ORDER.indexOf(p)], L = $('[data-layer]', page), D = $('[data-drag]', page); D.addEventListener('touchmove', (e) => { if (e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false }); D.addEventListener('click', (e) => { if (!e.detail || drag.far <= drag.slip) nudge(0, Math.PI / 4); }); $('[data-reset]', page).addEventListener('click', straight);
   D.addEventListener('keydown', (e) => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (d) { e.preventDefault(); nudge(d[0] * 0.26, d[1] * 0.26); } }); L.addEventListener('input', () => { layer = +L.value >= 100 ? 2 : -0.02 + (+L.value / 100) * 1.04; if (a) { a.print = a.tPrint = Math.min(layer, 1.03); } });
@@ -241,31 +262,43 @@ const up = (e) => { if (drag.on !== e.pointerId) return; drag.on = null; documen
 
 // ---------- fra splash e carosello non ci si ferma a meta': quando lo scroll rallenta, il passaggio si completa da solo
 let dir = 0, touching = false; for (const [n, f] of [['wheel', () => (auto = false)], ['touchstart', () => { auto = false; touching = true; }], ['touchend', () => (touching = false)], ['touchcancel', () => (touching = false)], ['keydown', () => (auto = false)]]) addEventListener(n, f, { passive: true });
-function settle(y, vel) { if (Math.abs(vel) > 12) dir = Math.sign(vel); if (auto || touching || calm.on || !lenis || !intro || mode !== 'home' || document.body.classList.contains('moving') || y < 2 || y > M.T - 2 || !dir || Math.abs(vel) > 300) return; auto = true; const to = dir > 0 ? M.T : 0; lenis.scrollTo(to, { duration: 0.55 + 0.75 * Math.abs(to - y) / M.T, easing: (x) => 1 - (1 - x) ** 3, onComplete: () => (auto = false) }); }
+function settle(y, vel) {
+  if (Math.abs(vel) > 12) dir = Math.sign(vel); if (auto || touching || calm.on || !lenis || !intro || document.body.classList.contains('moving') || !dir || Math.abs(vel) > 300) return;
+  const go = (a, b, base, more) => { if (y < a + 2 || y > b - 2) return false; auto = true; const to = dir > 0 ? b : a; lenis.scrollTo(to, { duration: base + more * Math.abs(to - y) / (b - a), easing: (x) => 1 - (1 - x) ** 3, onComplete: () => (auto = false) }); return true; };
+  if (mode === 'home' && go(0, M.T, 0.55, 0.75)) return; if (at >= 0) for (let k = 1; k < 5; k++) if (go(holdY(k - 1, 1), holdY(k, 0), 0.45, 0.65)) return; // lo stesso fra un passo e l'altro del processo
+}
+
+// ---------- Process si sfoglia anche di lato: dito, trackpad, frecce della tastiera. La pagina salta subito al passo nuovo, la fila ci scivola
+const procIn = $('.proc-in'); let swipe = null; const slideTo = (k) => { const from = seat0, back = k < at; gsap.killTweensOf(slip); if (k !== at) { auto = false; toY(Math.round(holdY(k, back ? 1 : 0))); slip.v = from - k; } if (calm.on) slip.v = 0; else gsap.to(slip, { v: 0, duration: 0.8, ease: 'power3.out' }); };
+procIn.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' || !e.isPrimary || at < 0 || !stage || e.target.closest('button')) return; swipe = { id: e.pointerId, x: e.clientX, from: 0, to: 0, last: e.clientX, t: e.timeStamp, v: 0, on: false }; });
+addEventListener('pointermove', (e) => { const d = swipe; if (d?.id !== e.pointerId) return; if (!d.on) { if (Math.abs(e.clientX - d.x) < 8) return; gsap.killTweensOf(slip); d.on = true; d.x = d.last = e.clientX; d.t = e.timeStamp; d.from = slip.v; } d.v = 0.7 * d.v + 0.3 * (e.clientX - d.last) / Math.max(1, e.timeStamp - d.t); d.last = e.clientX; d.t = e.timeStamp; const v = d.from - (e.clientX - d.x) / innerWidth; d.to = slip.v = clamp((at === 0 && v < 0) || (at === 4 && v > 0) ? v * 0.25 : v, -1, 1); }, { passive: true });
+const drop = (e) => { const d = swipe; if (d?.id !== e.pointerId) return; swipe = null; if (!d.on || at < 0) return; const v = d.to - (e.type === 'pointerup' && e.timeStamp - d.t < 90 ? clamp(d.v * 200 / innerWidth, -0.6, 0.6) : 0); slideTo(clamp(at + (v > 0.2 ? 1 : v < -0.2 ? -1 : 0), 0, 4)); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+procIn.addEventListener('wheel', (e) => { const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0); if (at < 0 || e.ctrlKey || !dx || (!e.shiftKey && Math.abs(dx) <= Math.abs(e.deltaY))) return; e.preventDefault(); e.stopPropagation(); auto = false; const px = dx * (e.deltaMode ? 30 : 1); lenis ? lenis.scrollTo(lenis.targetScroll + px, { programmatic: false, lerp: 0.105 }) : scrollBy(0, px); }, { passive: false });
+addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], el = document.activeElement; if (!d || at < 0 || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || $('.lb') || document.body.classList.contains('menu') || el?.matches('input, video') || el?.closest('.rw, .mo-r, [data-drag]')) return; const k = at + d; if (k < 0 || k > 4) return; e.preventDefault(); slideTo(k); });
 
 // ---------- "Scroll down": se nel processo ci si ferma per un po' compare il cartello, appena si scorre sparisce. Cliccato, porta al passo dopo; il disegno lo fa scorrere piano, come un filmato
-const tip = $('.go-d'), PAUSE = 3000; let moved = 0, tipAt = -1, tipOn = false; tip.addEventListener('click', () => { const k = at, y = k < 0 ? scrollY : k < 4 ? stepY(k + 1, 0.42) : sectionY('motion'), far = Math.abs(y - scrollY) / M.H; if (calm.on || !lenis) scrollTo(0, y); else lenis.scrollTo(y, { duration: k ? clamp(far * 1.1, 0.9, 1.8) : clamp(far * 1.6, 1.4, 4.6), easing: (x) => (x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2) }); });
+const tip = $('.go-d'), PAUSE = 3000; let moved = 0, tipAt = -1, tipOn = false; tip.addEventListener('click', () => { const k = at, y = k < 0 ? scrollY : k < 4 ? holdY(k + 1, 0.04) : sectionY('motion'), far = Math.abs(y - scrollY) / M.H; if (calm.on || !lenis) scrollTo(0, y); else lenis.scrollTo(y, { duration: k ? clamp(far * 1.1, 0.9, 1.8) : clamp(far * 1.6, 1.4, 4.6), easing: (x) => (x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2) }); });
 function hint(now, dy) { if (dy || at !== tipAt) moved = now; tipAt = at; const on = at >= 0 && !!intro && now - moved > PAUSE && !document.body.classList.contains('moving'); if (on !== tipOn) { tipOn = on; tip.classList.toggle('on', on); } }
 
 // ---------- avvio
 // la pagina copre tutto lo schermo? Le sezioni piene attaccate una all'altra contano come una sola: allora la scena 3D sotto non si disegna
 const solidNow = () => { let edge = 0; for (const e of $$('.solid, .foot')) { if (e.closest('[hidden]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.top <= edge + 1 && r.bottom > edge) edge = r.bottom; } return edge >= innerHeight; };
-const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'), mar = $('.mar'), marIn = mar.firstElementChild; function tick(now) {
+const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'); function tick(now) {
   requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); point(spot(y)); if (drag.on === null && (drag.wx || drag.wy)) { turnBy(drag.wx * dt, drag.wy * dt); const f = Math.exp(-dt * 3.2); drag.wx *= f; drag.wy *= f; if (Math.hypot(drag.wx, drag.wy) < 0.01) drag.wx = drag.wy = 0; }
   row?.tick(dt); if (!rest.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
-  if (dy && !calm.on) { const b = mar.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) marIn.style.transform = `translate3d(${(-(innerHeight - b.top) * 0.55).toFixed(1)}px,0,0)`; } // la scritta in fondo si muove solo con la pagina
-  if (!stage) return; settle(y, vel); hint(now, dy); stage.r.userData.tick(now); stage.visible = !!parked || !solidNow(); ring.tick(dt); if (mode === 'home') atHome(y); else if (mode === 'shoe') atSheet(y); else { stage.u.uInk.value *= 0.8; stage.u.uRing.value *= 0.8; halo(0, 0, 400, 0); }
+  if (!stage) return; A.forEach((a) => (a.slide = 0)); settle(y, vel); hint(now, dy); stage.r.userData.tick(now); stage.visible = !!parked || !solidNow(); ring.tick(dt); if (mode === 'home') atHome(y); else if (mode === 'shoe') atSheet(y); else { stage.u.uInk.value *= 0.8; stage.u.uRing.value *= 0.8; halo(0, 0, 400, 0); }
   if (!isTouch && !calm.on) { const l = stage.actors.get(stage.lead); if (l && l !== parked) { l.target.rx += mouse.y * 0.05; l.target.ry += mouse.x * 0.08; } stage.u.uPar.value.set(mouse.x * 10, -mouse.y * 7); } stage.still = calm.on; stage.frame(dt, calm.on ? 0 : vel);
 }
-const mkLenis = () => { if (!calm.on && !lenis) lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1 }); if (calm.on && lenis) { lenis.destroy(); lenis = null; } }; let rz, wasW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (isTouch && innerWidth === wasW) return; wasW = innerWidth; stage?.resize(); measure(); }, 120); }); calm.watch(() => { mkLenis(); measure(); });
+const mkLenis = () => { if (!calm.on && !lenis) lenis = new Lenis({ lerp: 0.105, wheelMultiplier: 1 }); if (calm.on && lenis) { lenis.destroy(); lenis = null; } }; let rz, wasW = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (isTouch && innerWidth === wasW) return; wasW = innerWidth; stage?.resize(); if (grid?.el.isConnected) grid.layout(); measure(); }, 120); }); calm.watch(() => { mkLenis(); measure(); });
 const near = () => { if (lite) for (const d of [0, 1, -1]) stage.load(A[(ring.index + d + ORDER.length) % ORDER.length], 'lo'); }; // telefono: modello medio solo per la scarpa davanti e le due vicine
 if (ring) { ring.onturn = near; ring.onfocus = () => { if (scrollY < M.T * 0.9 || scrollY > M.xa) jump('collection'); }; }
 boot(); mkLenis(); document.addEventListener('visibilitychange', () => stage && (stage.dirty = true)); route.on(show); document.body.dataset.page = 'home'; measure();
-const need = [document.fonts.load('830 80px "Archivo Variable"', 'PRB'), document.fonts.load('80px PRB', '1'), ...(stage ? [stage.paper(), stage.load(A[ring.index], 'lo'), stage.word('prb')] : [])]; let n = 0; need.forEach((j, k) => j.catch(() => {}).then(() => { if (!k) document.documentElement.classList.add('fonts'); loader.set(++n / need.length); })); await loader.full;
+const need = [document.fonts.load('830 80px "Archivo Variable"', 'PRB'), ...(stage ? [stage.paper(), stage.load(A[ring.index], 'lo'), stage.word('prb')] : [])]; let n = 0; need.forEach((j, k) => j.catch(() => {}).then(() => { if (!k) document.documentElement.classList.add('fonts'); loader.set(++n / need.length); })); await loader.full;
 if (stage && route.now?.name !== 'shoe') { Object.assign(A[ring.index].target, heroPose()); stage.snap(A[ring.index]); await stage.setWord('prb', 'hero'); } route.start(); requestAnimationFrame(tick);
 // il filo si tende, il nero si apre in diagonale, la scarpa si stampa
 const q = { a: 1 }, cd = calm.on ? 0 : 1; gsap.to(q, { a: 0, duration: 0.42 * cd, ease: 'power3.in', onUpdate: () => loader.tense(q.a) }); gsap.to('.load', { clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 86% 100%)', duration: 0.85 * cd, delay: 0.5 * cd, ease: 'expo.inOut', onComplete: () => { loader.stop(); $('.load').remove(); } });
 gsap.delayedCall(0.85 * cd, () => { intro = 1; const a = stage && stage.actors.get(stage.lead ?? first.id); if (a) { a.pace = calm.on ? 99 : 0.62; gsap.delayedCall(2.2 * cd, () => { intro = 2; if (!lite) stage.load(a, 'hi'); }); } if (stage && route.now.name === 'home') gsap.fromTo(stage.u.uW, { value: 0 }, { value: 1, duration: 1.5 * cd, ease: 'power2.inOut' }); });
 if (!calm.on && route.now.name === 'home') { gsap.from(split($('#h1')), { yPercent: 115, duration: 1.1, stagger: 0.07, delay: 0.95, ease: 'expo.out' }); gsap.from('.hero-b > *', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.08, delay: 1.35, ease: 'expo.out', clearProps: 'all' }); }
-if (stage) (async () => { const o = ORDER.map((_, i) => i).sort((x, y) => Math.abs(((x - ring.index + 10) % 7) - 3) - Math.abs(((y - ring.index + 10) % 7) - 3)); for (const i of o) await stage.load(A[i], lite ? 'xs' : 'lo').catch(() => {}); near(); for (const p of ORDER) await stage.word(p.id).catch(() => {}); })();
-window.__prb = { gsap, row: () => row, stage, ring, cad, cast, stepY, strips, route, get at() { return at; }, get below() { return below; }, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };
+if (stage) (async () => { const n = ORDER.length, far = (x) => { const d = (x - ring.index + n) % n; return Math.min(d, n - d); }, o = ORDER.map((_, i) => i).sort((x, y) => far(x) - far(y)); for (const i of o) await stage.load(A[i], lite ? 'xs' : 'lo').catch(() => {}); near(); for (const p of ORDER) await stage.word(p.id).catch(() => {}); })();
+setTimeout(asApp, stage ? 4000 : 0); // a scena avviata: installare non deve rallentare l'apertura
+window.__prb = { gsap, row: () => row, stage, ring, cad, cast, stepY, holdY, strips, route, get seat() { return seat0; }, get at() { return at; }, get below() { return below; }, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };

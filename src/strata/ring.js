@@ -10,6 +10,10 @@ export const ringHtml = (order, marks, pic) => `<div class="cx" role="group" ari
   <button type="button" class="ar cx-a" data-dir="1" aria-label="${t('next')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 14l18 18-18 18"/></svg></button>
   <p class="sr" aria-live="polite" data-say></p></div>`;
 
+// dove si fermano le scarpe (radianti). Le misure sono prese con 7 scarpe: con un altro numero si leggono sulla stessa curva. waves = le onde che portano dal giro regolare a quelle fermate
+const stops = (rest, n) => { const P = [[0, 0], ...rest.map((g, j) => [(j + 1) * 360 / 7, g]), [180, 180]]; return Array.from({ length: Math.floor((n - 1) / 2) }, (_, j) => { const a = (j + 1) * 360 / n, i = P.findIndex(([x]) => x >= a - 1e-6), [x0, y0] = P[i - 1], [x1, y1] = P[i]; return (y0 + (y1 - y0) * (a - x0) / (x1 - x0)) * Math.PI / 180; }); };
+const waves = (rest, n) => { const step = TAU / n; return rest.map((_, k) => 4 / n * rest.reduce((s, g, j) => s + (g - (j + 1) * step) * Math.sin((k + 1) * (j + 1) * step), 0)); };
+
 export class Ring {
   constructor(root, stage, order) {
     this.root = root; this.stage = stage; this.order = order; this.n = order.length; this.step = TAU / this.n; this.sel = 0; this.rot = 0; this.v = 0; this.on = false; this.hover = -1; this.items = $$('.cx-i', root); this.drag = null; this.moved = false; this.calm = 1; // 1 = fermo: i nomi si leggono; mentre gira si spengono
@@ -31,11 +35,11 @@ export class Ring {
   // rest = dove si fermano sull'ellisse le tre scarpe di ogni lato (gradi): come in prospettiva, quelle lontane si stringono verso il centro
   layout() {
     const { w, h, tall, fit, unit } = this.stage, squat = clamp((2.1 - w / h) / 0.6), thin = clamp((w / h - 0.47) / 0.09), low = clamp((720 - h) / 140), tiny = clamp((520 - h) / 130), pad = clamp((w / h - 0.58) / 0.17); this.root.classList.toggle('tall', tall); this.L = tall ? { x: 0.55 + 0.02 * thin + 0.04 * pad, y: -0.4 - 0.02 * thin, dy: 1.07 + 0.05 * thin, s: 0.96 - 0.12 * thin - 0.1 * pad, w: [0.56, 0.288], rest: [84.6, 130.6, 161.7], k: 0.27, c: 1.32, out: -0.12 * (1 - pad), rx: 0.24 } : { x: 0, y: -0.42 + 0.07 * low + 0.13 * tiny, dy: 0.86 - 0.17 * tiny, s: 0.78 - 0.18 * squat - 0.05 * tiny, w: [-0.102, -0.06], rest: [57.5, 136, 167], k: 0.31, c: 0.98, out: 0.055, rx: 0.23 };
-    const L = this.L, bw = 2.75 * L.s * fit * unit, D = L.rest.map((g, j) => g * Math.PI / 180 - (j + 1) * this.step); L.c3 = [1, 2, 3].map((k) => 4 / 7 * D.reduce((s, d, j) => s + d * Math.sin(k * (j + 1) * this.step), 0)); if (!tall) L.x = Math.min(0.79, 0.96 * bw / (w / 2) / Math.sin(L.rest[0] * Math.PI / 180)); // largo quanto serve alle scarpe, non alla finestra
+    const L = this.L, bw = 2.75 * L.s * fit * unit, rest = stops(L.rest, this.n); L.c3 = waves(rest, this.n); if (!tall) L.x = Math.min(0.79, 0.96 * bw / (w / 2) / Math.sin(rest[0] ?? 1)); // largo quanto serve alle scarpe, non alla finestra
     this.pull = (tall ? 0.427 : 0.553) * w / 2; this.bw = bw; this.bh = bw * 0.52; this.root.style.setProperty('--bw', `${bw.toFixed(1)}px`); this.root.style.setProperty('--bh', `${this.bh.toFixed(1)}px`); this.root.style.setProperty('--ay', `${(h / 2 - this.L.y * h / 2 + (tall ? Math.max(68, w * 0.165) : clamp(h * 0.14, 54, 160))).toFixed(0)}px`);
   }
   // th = posto sull'ellisse, r = quanto e' girata la scarpa; la misura cala in fretta appena si esce dal centro
-  slot(a) { const L = this.L, th = a + L.c3[0] * Math.sin(a) + L.c3[1] * Math.sin(2 * a) + L.c3[2] * Math.sin(3 * a), r = a + Math.sin(a) * (L.w[0] + L.w[1] * Math.cos(a)), d = (1 - Math.cos(th)) / 2; return { r, x: L.x * Math.sin(th) + L.out * Math.max(0, Math.sin(th)) * (1 - d), y: L.y + L.dy * d, s: L.s * (L.k + (1 - L.k) * Math.exp(-L.c * (Math.sqrt(a * a + 0.05) - 0.2236))), d, th, a }; }
+  slot(a) { const L = this.L, th = a + L.c3.reduce((s, c, k) => s + c * Math.sin((k + 1) * a), 0), r = a + Math.sin(a) * (L.w[0] + L.w[1] * Math.cos(a)), d = (1 - Math.cos(th)) / 2; return { r, x: L.x * Math.sin(th) + L.out * Math.max(0, Math.sin(th)) * (1 - d), y: L.y + L.dy * d, s: L.s * (L.k + (1 - L.k) * Math.exp(-L.c * (Math.sqrt(a * a + 0.05) - 0.2236))), d, th, a }; }
   at(i, swirl = 0) { return this.slot(wrap((i - this.rot) * this.step) + swirl); }
   tick(dt) { const s = Math.abs(this.rot - (this.was ?? this.rot)) / Math.max(dt, 0.001); this.was = this.rot; this.calm += (1 - clamp((s - 0.25) / 0.9) - this.calm) * (1 - Math.exp(-dt * 14)); if (this.drag && this.moved) return; const h = Math.min(dt, 0.033); this.v += ((this.sel - this.rot) * 62 - this.v * 14.5) * h; this.rot += this.v * h; if (Math.abs(this.sel - this.rot) < 0.0004 && Math.abs(this.v) < 0.002) { this.rot = this.sel; this.v = 0; } }
   // posa di una scarpa sul piatto: appoggiata a terra, girata un po' con il piatto

@@ -3,10 +3,12 @@
 // La maglia sta nel palco 3D (Cad), i menu e il cursore sono HTML (cadHtml, CadUi). Per chi usa uno screen reader c'e' solo il testo del passo.
 import * as THREE from 'three';
 import { again, asset, printAxis } from './shoe.js';
+import TECH from './tech.json';
 import { block, subdivide, spread, quadNormals, GRID } from './quads.js';
 import { $, $$, html } from './app.js';
+import { RUN } from './stage.js';
 
-export const CAGED = ['ja1pur', 'ja1pur-slide', 'marrak3ch', 'l4nga', 'l4nga-slide']; // le due TOKYO2 hanno la fascetta troppo sottile per una gabbia larga
+export const CAGED = Object.keys(TECH).filter((id) => TECH[id].cage); // le due TOKYO2 no: hanno la fascetta troppo sottile per una gabbia larga
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, seg = (t, a, b) => clamp((t - a) / (b - a)), full = (q) => (q >= 1.045 ? 2 : q);
 // quando succede cosa (0 = inizio del passo, 1 = fine)
 export const BEAT = { stretch: [0.045, 0.125], edit: 0.14, cut: [0.165, 0.275], pull: [0.29, 0.455], remesh: [0.465, 0.555], sub1: [0.57, 0.635], sub2: [0.67, 0.735], smooth: [0.765, 0.81], paint: [0.835, 0.945], close: 0.955 };
@@ -66,9 +68,9 @@ export class Cad {
   }
   // rect = area di lavoro della finestra sullo schermo, in px dall'alto a sinistra
   frame(dt, still) {
-    const st = this.stage, go = this.open ? 1 : 0; this.pop = still ? go : this.pop + (go - this.pop) * (1 - Math.exp(-dt * (go ? 5 : 11))); if (Math.abs(go - this.pop) < 0.002) this.pop = go; this.g.visible = !!this.data && this.pop > 0.01; if (!this.g.visible) return; st.place(this.g, this.a.pose); const dpr = st.r.getPixelRatio(); this.u.uPx.value = dpr;
+    const st = this.stage, go = this.open ? 1 : 0; this.pop = still ? go : this.pop + (go - this.pop) * (1 - Math.exp(-dt * (go ? 5 : 11))); if (Math.abs(go - this.pop) < 0.002) this.pop = go; this.g.visible = !!this.data && this.pop > 0.01; if (!this.g.visible) return; const s = this.a.slide, dx = s * RUN * st.w; st.place(this.g, this.a.pose, null, s); const dpr = st.r.getPixelRatio(); this.u.uPx.value = dpr;
     const k = this.t < BEAT.edit ? ss(this.pop) : 1; for (const m of [this.block]) { m.scale.setScalar(Math.max(0.001, k)); m.position.y = (1 - k) * this.box.min.y; } for (const m of [this.block, this.one, this.two, this.three]) if (!this.open) m.visible = false; // chiusa la finestra resta solo la scarpa vera
-    const f = this.floor.material.uniforms, R = this.rect; f.uA.value = this.pop; if (R) f.uRect.value.set(R[0] * dpr, (st.h - R[3]) * dpr, R[2] * dpr, (st.h - R[1]) * dpr); this.g.updateMatrixWorld(true);
+    const f = this.floor.material.uniforms, R = this.rect; f.uA.value = this.pop; if (R) f.uRect.value.set((R[0] + dx) * dpr, (st.h - R[3]) * dpr, (R[2] + dx) * dpr, (st.h - R[1]) * dpr); this.g.updateMatrixWorld(true);
   }
   // numeri veri di quello che si vede
   stats() { const t = this.t, B = BEAT, c = this.data?.count; if (!c) return [8, 12, 6]; if (t < B.remesh[0] + 0.045) { const q = seg(t, ...B.cut) * 1.22, n = [[0, 0.5], [0.5, 0.2], [0.7, 0.3]].map(([a, w], i) => 1 + clamp(Math.floor((q - a) / w * (GRID[i] - 1) + 1e-6) + (q > a ? 1 : 0), 0, GRID[i] - 1)), f = 2 * (n[0] * n[1] + n[1] * n[2] + n[0] * n[2]); return [f + 2, 2 * f, f]; } return t < B.sub1[0] ? c[0] : t < B.sub2[0] ? c[1] : c[2]; }
