@@ -1,7 +1,7 @@
 // Base di Strata: testi, rotte, pezzi di interfaccia. Solo inglese. Nessuna dipendenza. I cookie delle statistiche stanno in consent.js.
 import { COPY } from './copy.js';
 import { LINKS } from './owner.js';
-import { PRODUCTS, byId, isLive, COLORS, COUNT, MEDIA, STRIPS } from './data.js';
+import { PRODUCTS, byId, isLive, COLORS, colorsOf, COUNT, MEDIA, STRIPS } from './data.js';
 import { LEGAL } from './legal.js';
 import { asset, noCard } from './shoe.js';
 import { BASE, path } from './root.js';
@@ -57,7 +57,7 @@ export const buyBlock = (p) => (isLive(p)
   ? `<div class="buy"><p class="buy-p">${price(p)}</p>${ext(p.buy, `<span>${t('buy')}</span>`, 'btn')}</div>`
   : `<div class="buy"><p class="buy-p buy-s">${t(p.status)}</p>${ext(LINKS.instagram, `<span>${t('follow')}</span>`, 'btn')}<p class="buy-n">${t(p.status + 'Note')}</p></div>`);
 export const colorName = (c) => COLORS[c];
-export const swatches = (p, on) => `<fieldset class="sw"><legend><span>${t('color')}: </span><span data-colname>${colorName(on)}</span></legend>${Object.keys(COLORS).map((c) => `<label style="--c:var(--foam-${c})"><input type="radio" name="col-${p.id}" value="${c}" ${c === on ? 'checked' : ''}><i aria-hidden="true"></i><span class="sr">${colorName(c)}</span></label>`).join('')}</fieldset>`;
+export const swatches = (p, on) => `<fieldset class="sw"><legend><span>${t('color')}: </span><span data-colname>${colorName(on)}</span></legend>${colorsOf(p).map((c) => `<label style="--c:var(--foam-${c})"><input type="radio" name="col-${p.id}" value="${c}" ${c === on ? 'checked' : ''}><i aria-hidden="true"></i><span class="sr">${colorName(c)}</span></label>`).join('')}</fieldset>`;
 export const still = (id, c, { lazy = true, alt = '' } = {}) => `<img data-still="${id}" src="${asset(`media/row/${id}-${c}.webp`)}" width="1080" height="680" alt="${alt}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
 // foto e reel: sempre a colori e senza scritte. Che cosa si vede e come e' fatto lo dice solo il testo per chi usa uno screen reader. I reel sono muti, senza traccia audio. La copertina si carica solo quando la scheda sta per arrivare
 // --r = larghezza diviso altezza: ognuno tiene le sue proporzioni

@@ -12,7 +12,7 @@ Nero e bianco. Il colore arriva solo dalle scarpe.
 
 **Grana**: `src/assets/grain.webp`, presa dalla carta dei poster. Nel CSS è `background-blend-mode: overlay`, nel 3D è lo stesso calcolo: combaciano al pixel. Mai sopra le scarpe.
 
-**Scarpe**, colore di partenza: L4NGA, L4NGA SLIDE, JA1PUR e MARRAK3CH nere, JA1PUR SLIDE oat, TOKYO2 SETTA gialla, TOKYO2 GETA lilla. Il colore scelto nella scheda vale ovunque compaia la scarpa, finché non lo si cambia; una visita nuova riparte da questi.
+**Scarpe**, colore di partenza: L4NGA, L4NGA SLIDE, JA1PUR e MARRAK3CH nere, JA1PUR SLIDE oat, TOKYO2 SETTA gialla, TOKYO2 GETA lilla. Il colore scelto nella scheda vale ovunque compaia la scarpa, finché non lo si cambia; una visita nuova riparte da questi. L4NGA e L4NGA SLIDE si vendono solo in nero, oat e stone, le altre in tutti e cinque i colori: lo decide la riga `COLORI` di `SCHEDA.txt`.
 
 **Foto e reel**: sempre a colori. Video sempre muti e senza traccia audio. Mai didascalie a schermo: la descrizione sta solo nel testo alternativo.
 
@@ -27,7 +27,7 @@ Una sola inclinazione, 13,5 gradi: quella del logo PRB. Taglia bottoni, frecce, 
 ## Materiale 3D
 La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse, 100° per ciabatte e infradito), fessure della mesh, ombre negli incavi. La stampa va sempre dal tallone alla punta.
 - MARRAK3CH: suola con spigoli netti, facce piatte che restano piatte.
-- L4NGA e L4NGA SLIDE: forma liscia più due texture per i puntini della suola. Da lontano si sfumano da sole, niente rumore.
+- L4NGA e L4NGA SLIDE: la suola è la forma vera, spigoli netti e niente righe di stampa dentro le fessure (su due pixel diventano puntini). Il resto è forma liscia più due texture per i puntini del bordo: da lontano si sfumano da sole, niente rumore.
 
 ## Movimento
 - **Stampa**: le cose non appaiono, si stampano. Scarpe, colori nuovi, logo gigante, caricamento. Una riga di luce sola alla volta: passa insieme su scarpa e logo. Dietro alla riga il colore è già quello finale, senza stacchi.

@@ -16,6 +16,7 @@ import { openBox, closeBox } from './box.js';
 import { share, shareIcon, shoeLink } from './share.js';
 import { Grid } from './grid.js';
 import { COPY } from './copy.js';
+import { colorsOf } from './data.js';
 import { asApp } from './pwa.js';
 import { askCookies } from './consent.js';
 import { GA } from './owner.js';
@@ -43,7 +44,7 @@ const cast = (() => { if (wish?.length === 5) return wish; const late = but(LATE
 const HOLD = [2.45, 0.75, 0.55, 0.75, 0.65], GAP = 0.5, EDGE = (k) => (k ? GAP / 2 : 0), LEN = HOLD.map((h, k) => h + EDGE(k) + (k < 4 ? GAP / 2 : 0)), FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOT = FROM.at(-1) + LEN.at(-1);
 const [prb, zf, ...raw] = await Promise.all(['prb', 'zellerfeld', ...ORDER.map((p) => p.id)].map(markSvg)), marks = raw.map((svg) => { const v = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/); return { svg, ar: (v[2] / v[3]).toFixed(3) }; });
 // il colore di ogni scarpa: quello di partenza (CERNITA, riga COLORE) finche' non se ne sceglie un altro dalla scheda. La scelta vale ovunque compaia, finche' non la si cambia, e regge anche se si ricarica la pagina
-const tone = { ...history.state?.tone }, hue = (p) => (colorName(tone[p.id]) ? tone[p.id] : p.color), inWords = (p, c) => `${p.name}, ${madeAs(p)}, ${colorName(c)}`; // inWords = la foto, a parole
+const tone = { ...history.state?.tone }, hue = (p) => (colorsOf(p).includes(tone[p.id]) ? tone[p.id] : p.color), inWords = (p, c) => `${p.name}, ${madeAs(p)}, ${colorName(c)}`; // inWords = la foto, a parole
 const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast, tone }, ''); note(); route.on(note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
 
 const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="${path.part(s)}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
@@ -143,7 +144,7 @@ function process(pr, k) {
   for (const j of [k - 1, k, k + 1]) if (CI[j] !== undefined && intro === 2) stage.load(A[CI[j]], fine);
   lap.forEach((_, j) => { const d = Math.abs(j - seat0); if (d > 0.6) lap[j] = 0; else if (d < 0.02 && !still0()) lap[j] += beat; }); if (Math.abs(2 - seat0) < 1) sizes.tick(lap[2]); if (lap[1]) stage.glow = upright() ? 0.2 : 0.55; // una riga al secondo: si vede piena sulla scarpa, piu' piano dietro alle scritte
 }
-const TRIO = { black: ['oat', 'lilac'], oat: ['black', 'yellow'], stone: ['black', 'lilac'], yellow: ['black', 'oat'], lilac: ['black', 'yellow'] }, TURNS = 1.05; // Choose: il suo colore e altri due che si staccano bene, uno ogni TURNS secondi
+const TRIO = { black: ['oat', 'lilac'], oat: ['black', 'yellow'], stone: ['black', 'lilac'], yellow: ['black', 'oat'], lilac: ['black', 'yellow'] }, TURNS = 1.05, trio = (p, c) => { const S = colorsOf(p); return [...new Set([c, ...(TRIO[c] ?? TRIO.black), ...S])].filter((x) => S.includes(x)).slice(0, 3); }; // Choose: il suo colore e altri due che si vendono e si staccano bene, uno ogni TURNS secondi
 // la scarpa del passo k: posa, colore, quanto e' stampata. f = a che punto e' il passo: 0 appena arrivato, 1 quando se ne va
 function pose(a, k, f, pr) {
   const tall = upright(), T = a.target, x = tall ? 0 : 0.37, y = tall ? 0.3 : 0.02, o = { x, y, d: 0, z: 0, s: tall ? 0.94 : 1.08, rx: 0.17, ry: -0.5 + 0.2 * Math.sin(f * 5), rz: 0, sh: 1, lift: 1 }, out = a.print < -0.03; let print = 2, color = hue(ORDER[CI[k]]);
@@ -156,7 +157,7 @@ function pose(a, k, f, pr) {
     if (R && cad.data) { const low = H < 521, up = cadUi.small ? 50 : tall || low ? 100 : 22, area = tall ? [R[0] + 14, R[1] + up, R[2] - 14, R[3] - 52] : [Math.max(R[0] + (low ? 22 : 70), M.text[0] + 24), R[1] + up, R[2] - 26, R[3] - (low ? 56 : 74)], rx = kf(t, TURN.map(([q, x]) => [q, x])), ry = kf(t, TURN.map(([q, , y]) => [q, y])), out = ss((t - BEAT.close) / (1 - BEAT.close)), P = { ...cad.spot(t, rx, ry, area, TURN), rx, ry }; for (const n of ['x', 'y', 's', 'rx', 'ry']) o[n] = mix(P[n], o[n], out); o.sh = seg0(t, 0.9, 0.96); }
     Object.assign(T, o); a.print = a.tPrint = q; stage.paint(a, color); return;
   }
-  if (k === 1) color = [color, ...(TRIO[color] ?? TRIO.black)][Math.floor(lap[1] / TURNS) % 3];
+  if (k === 1) { const L = trio(ORDER[CI[k]], color); color = L[Math.floor(lap[1] / TURNS) % L.length]; }
   if (k === 2) { const [x0, y0, x1, y1] = sizes.room; o.ry = 0; o.rx = 0.02; Object.assign(o, stage.spot(a, [[0.02, 0, 0]], tall ? [14, y0, W - 14, y1] : [x0, y0, x1 - 118, y1])); }
   if (k === 3) { const rz = angle(cast[3]) * Math.PI / 180; Object.assign(o, { rz, ry: 0.5, rx: 0.2, sh: 0, lift: color === 'black' ? 1.55 : 1 }); /* in piedi una scarpa nera prende poca luce */ fitIn([[0.2, 0.5, rz]]); if (!calm.on) print = full(-0.05 + ss((pr - FROM[3] + GAP * 0.2) / (GAP * 0.7 + HOLD[3] * 0.92)) * 1.1); } // comincia a stamparsi mentre arriva: il suo posto non resta vuoto
   if (k === 4) { const w = calm.on ? 0 : Math.abs(Math.sin(f * 9.4)); o.ry = -0.62; fitIn([[0.17, -0.62, 0], [0.17, -0.62, 0.16]], 0, tall ? 30 : 70); o.y += w * 0.15 * (1 - f); o.rz = 0.16 * w; }

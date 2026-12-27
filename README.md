@@ -25,7 +25,7 @@ Doppio clic su `APRI SITO.bat`. Tieni aperta la finestra nera mentre lo guardi.
 
 Tutto parte dalla cartella `CERNITA`, che resta solo su questo computer. Dentro c'è `COME SI USA.txt`.
 
-1. Cambi quello che vuoi: aggiungi o cancelli foto e video, apri `SCHEDA.txt` di una scarpa e cambi prezzo, stato, link o testi.
+1. Cambi quello che vuoi: aggiungi o cancelli foto e video, apri `SCHEDA.txt` di una scarpa e cambi prezzo, stato, link, colori o testi.
 2. Doppio clic su `AGGIORNA SITO.bat`.
 3. Guardi l'anteprima e scrivi S per metterla online, N per lasciare tutto com'era.
 
@@ -90,6 +90,7 @@ npm run build    crea la cartella dist, quella da mettere online
 - `DESIGN.md`: colori, caratteri, movimento, tono di voce. `LICENZE.md`: librerie e caratteri usati.
 
 - `tools/clean-marrak3ch.mjs`: ripulisce la suola di MARRAK3CH solo nel modello per il web. Il file di stampa non si tocca.
+- `tools/real-sole.mjs`: mette la suola vera, con gli spigoli puliti, nei modelli web di L4NGA e L4NGA SLIDE. Lo usa `tools/build-detail.mjs`. Anche qui il file di stampa non si tocca.
 
 Nessun carrello, nessun pagamento. La copia dell'app contiene solo file del sito, niente su chi lo guarda, ed è spiegata nella pagina "Cookies".
 

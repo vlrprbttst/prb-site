@@ -100,12 +100,12 @@ export function foamMaterial(id, color = 'black', { layers = 1, pitch = 0.0085, 
         float neu = step(prbQ, uAltP.x); diffuseColor.rgb = mix(diffuseColor.rgb, uAlt, neu);`)
 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec3 aux = vec3(0.502, vData.y, 1.0); roughnessFactor = mix(roughnessFactor, uAltP.y, neu);
+        vec3 aux = vec3(0.502, vData.y, 1.0); float quiet = 0.0; roughnessFactor = mix(roughnessFactor, uAltP.y, neu);
         if (uTex > 0.0) {
-          vec2 at = vAtlas / 0.9985; float on = step(vAtlas.x, 0.9995); aux = mix(vec3(0.502, vData.y, vData.x), texture2D(uAux, at).rgb, on); vec3 no = normalize(vNob) + on * (texture2D(uNor, at).rgb * 255.0 - 128.0) / 127.0; float nl = clamp(length(no), 0.05, 1.0);
+          vec2 at = vAtlas / 0.9985; float on = step(vAtlas.x, 0.9995); aux = mix(vec3(0.502, vData.y, vData.x), texture2D(uAux, at).rgb, on); vec3 no = normalize(vNob) + on * (texture2D(uNor, at).rgb * 255.0 - 128.0) / 127.0; quiet = (1.0 - on) * smoothstep(0.05, 0.25, vData.y) * step(vData.y, 0.4); float nl = clamp(length(no), 0.05, 1.0);
           normal = normalize(normalMatrix * no) * (gl_FrontFacing ? 1.0 : -1.0); roughnessFactor = sqrt(roughnessFactor * roughnessFactor + 0.55 * (1.0 - nl)); }
         float zm = uTex > 0.0 ? aux.g : vData.y;
-        float hh = dot(vObj, uAxis) / uPitch, fwh = fwidth(hh), fade = (1.0 - smoothstep(0.24, 0.7, fwh)) * uLayers;
+        float hh = dot(vObj, uAxis) / uPitch, fwh = fwidth(hh), fade = (1.0 - smoothstep(0.24, 0.7, fwh)) * uLayers * (1.0 - quiet); // quiet: dentro alle fessure della suola vera (tools/real-sole.mjs) niente righe, su due pixel sarebbero puntini
         vec3 ax = normalize(vAxisV), tg = ax - normal * dot(ax, normal); float tl = length(tg), ph = hh * 6.2831853;
         normal = normalize(normal - tg * cos(ph) * 0.42 * fade * (1.0 - 0.5 * zm));
         float cov = 0.0, slit = zm > 0.02 ? prbSlits(vData.zw, cov) * smoothstep(0.4, 0.7, zm) : 0.0;
