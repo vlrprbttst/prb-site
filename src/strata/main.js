@@ -3,7 +3,7 @@ import './style.css';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { Quaternion, Vector3 } from 'three';
-import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, shot, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset, still0 } from './app.js';
+import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, shot, madeNote, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset, still0 } from './app.js';
 import { hasWebGL, angle } from './shoe.js';
 import { Stage, markSvg, lite, KEYS } from './stage.js';
 import { Ring, ringHtml } from './ring.js';
@@ -65,7 +65,7 @@ app.innerHTML = `
 <div id="rest">
   <section class="proc" id="s-process" aria-labelledby="pr-t"><div class="proc-in">${gl() ? cadHtml(byId(cast[0]).name) + sizesHtml() : ''}<h2 id="pr-t">${t('stepsTitle')}</h2><ol id="steps">${COPY.steps.map((s) => `<li class="ps"><h3>${s.t}</h3><p>${s.x}${s.more ? `<span class="ps-m"> ${t(s.more)}</span>` : ''}</p></li>`).join('')}</ol><svg class="dims" aria-hidden="true"><path/><text class="d1"></text><text class="d2"></text><text class="d3">${t('dims')}</text></svg><button type="button" class="go-d"><span>${t('down')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v18M4 13l8 8 8-8"/></svg></button></div></section>
   <div class="solid cut">
-    <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><hgroup><h2 id="mo-t">${t('motionT')}</h2><p>${t('motionAi')}</p></hgroup><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
+    <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><hgroup><h2 id="mo-t">${t('motionT')}</h2>${madeNote(STRIPS.flat())}</hgroup><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
       ${STRIPS.map(stripHtml).join('')}</section>
     <section class="fq" id="s-faq" aria-labelledby="fq-t"><h2 id="fq-t">${t('faqT')}</h2><div class="fq-l">${COPY.faqItems.map((f, i) => `<div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa-${i}"><span>${f.q}</span><i aria-hidden="true"></i></button></h3><div class="qa-x" id="qa-${i}" hidden><p>${f.a}</p></div></div>`).join('')}</div></section>
     <section class="co" id="s-contact" aria-labelledby="co-t"><div><h2 id="co-t">${t('contactTitle')}</h2><p>${t('contactText')}</p><p class="co-l">${ext(links.zfHelp, t('zfHelp'))}</p></div>${socials()}</section>
@@ -177,7 +177,7 @@ function sheetHtml(p) {
     <div class="d-c"><label><span>${t('layers')}</span><input type="range" min="0" max="100" value="100" data-layer></label></div>
     <div class="d-i"><div class="d-a"><a class="d-bk" href="${path.part('collection')}" data-x>${t('all')}</a><h1 data-focus>${p.name}<span class="sr">, ${madeAs(p)}</span></h1><p class="d-tag">${p.tag.split(/(?<=[.?!]) /).map((x) => `<span>${x}</span>`).join(' ')}</p>${[p.text].flat().map((x) => `<p class="d-x">${linked(x, path.shoe)}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
     ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
-    <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
+    <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><hgroup><h2>${t('upClose')}</h2>${madeNote(p.close)}</hgroup><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
     ${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)], hue)}</article>`;
 }
 const VIEW = { rear: [0.2, -2.5, 0, 1.3], top: [1.24, -0.34, 0, 1.24], sole: [-1.02, 0.42, 0.12, 1.08], side: [0.06, -0.12, 0, 1.62], toe: [0.3, 0.72, 0, 1.4], heel: [0.34, 2.36, 0, 1.5], low: [-0.34, -0.5, 0, 1.4], strap: [0.86, -0.5, 0, 1.75] };

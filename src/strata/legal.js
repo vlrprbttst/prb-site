@@ -1,9 +1,6 @@
 // Pagine legali, scritte su come funziona davvero il sito. Chi risponde e la mail arrivano da owner.js.
 import { OWNER, LINKS, GA } from './owner.js';
-import { REAL } from './data.js';
 import { path } from './root.js';
-// foto e video veri: quanti e di quali scarpe
-const real = () => { const n = REAL.reduce((a, [k]) => a + k, 0), of = REAL.map(([, s]) => s).join(' and '); return n ? (n === 1 ? ` The one exception is a real photo of ${of}.` : ` The exceptions are ${n} real photos and videos of ${of}.`) : ''; };
 const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const mail = `<a href="mailto:${OWNER.email}">${OWNER.email}</a>`;
 const who = `<address>${OWNER.name}<br>Email: ${mail}</address>`;
@@ -54,7 +51,7 @@ export const LEGAL = {
     html: () => `<h2>Who runs this site</h2>${who}
 <h2>What this site does</h2><p>It shows the shoes designed by PRB. Our partner Zellerfeld Shoe Company Inc. (905 West Howard Lane, Building B, Suite 200, Austin, TX 78753, USA) prints, sells and ships them, and handles customer support. You don’t pay for anything on this site. Before you buy, read Zellerfeld’s ${a(LINKS.zfTerms, 'terms of use')} and ${a(LINKS.zfShipping, 'shipping policy')}.</p>
 <h2>Prices</h2><p>The prices here are the ones shown on Zellerfeld. If they change, the price you see there when you order is the one that applies.</p>
-<h2>Images</h2><p>The 3D models come from the production files, simplified for the web. Colours and surfaces may look different on your screen. The videos and photos are made with 3D software and artificial intelligence, and the people in them don’t exist.${real()}</p>
+<h2>Images</h2><p>The 3D models come from the production files, simplified for the web. Colours and surfaces may look different on your screen. Some of the photos and videos are made with 3D software and artificial intelligence, and the people in those don’t exist.</p>
 <h2>Intellectual property</h2><p>The shoe designs, names, logo, PRB typeface, texts and images belong to PRB. Zellerfeld, zellerFOAM, ZellerMesh and the Zellerfeld logo belong to Zellerfeld. Instagram is a trademark of Meta, and TikTok is a trademark of ByteDance.</p>
 <h2>Links</h2><p>We don’t control the external sites we link to, and we aren’t responsible for their content.</p>
 <h2>Governing law</h2><p>This site is governed by Italian law. If you’re a consumer, the protections and the courts of the country where you live still apply.</p>${date}`,

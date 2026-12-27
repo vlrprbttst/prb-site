@@ -11,5 +11,3 @@ export const { strips: STRIPS, media: MEDIA } = CONTENT;
 export const byId = (id) => PRODUCTS.find((p) => p.id === id);
 export const isLive = (p) => p.status === 'live';
 export const COLORS = COPY.colors, colorsOf = (p) => p.colors ?? Object.keys(COLORS);
-// foto e video veri, contati per la Legal notice: [quanti, di quali scarpe]
-export const REAL = PRODUCTS.map((p) => [p.close.filter((n) => MEDIA[n].made === 'real').length, p.name]).filter(([n]) => n);

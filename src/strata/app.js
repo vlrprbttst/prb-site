@@ -66,6 +66,8 @@ const figure = (n, cls, inner) => { const m = MEDIA[n]; return `<figure class="c
 export const photo = (n) => figure(n, 'ph-f', (m, size, alt) => `<img src="${asset(`media/foto/${n}.webp`)}" srcset="${asset(`media/foto/${n}-s.webp`)} ${Math.min(560, m.w)}w, ${asset(`media/foto/${n}.webp`)} ${m.w}w" sizes="33vw" ${size} alt="${alt}" loading="lazy" decoding="async">`);
 export const reel = (n) => figure(n, 'rl-f', (m, size, alt) => `<video data-reel muted loop playsinline preload="none" data-poster="${asset(`media/reel/${n}.webp`)}" aria-label="${alt}" ${size}><source src="${asset(`media/reel/${n}.mp4`)}" type="video/mp4"></video>`);
 export const shot = (n) => (MEDIA[n].type === 'photo' ? photo : reel)(n);
+// la riga sull'AI sotto al titolo di una sezione. Se li' e' tutto vero (file VERO o VERA in CERNITA) non compare
+export const madeNote = (list) => { const m = list.map((n) => MEDIA[n]); return m.every((x) => x.made === 'real') ? '' : `<p>${t(m.some((x) => x.type === 'photo') ? 'closeAi' : 'motionAi')}</p>`; };
 // partono solo i reel che si vedono, e mai piu' di MANY insieme: i piu' vicini al centro. Troppi video accesi fanno faticare il computer.
 // Il tasto 'Pause videos' li ferma tutti (WCAG 2.2.2); con 'riduci movimento' partono fermi. held = c'e' un reel a tutto schermo: sotto non gira niente
 const MANY = matchMedia('(max-width: 700px)').matches ? 8 : 12, away = (v) => { const r = v.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };

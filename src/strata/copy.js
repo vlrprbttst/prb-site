@@ -58,7 +58,9 @@ export const COPY = {
   customX: 'Scan your feet with your phone after ordering, and your pair is tailored to you.',
   motionT: 'In motion',
   motionX: 'Drag to browse, then open any clip full screen.',
-  motionAi: 'Made with 3D software and AI.', // AI Act, art. 50: si dice accanto ai video, mai sopra
+  // AI Act, art. 50: si dice accanto a foto e video, mai sopra. "Some", perche' ce ne sono e ce ne saranno di veri. La sceglie madeNote in app.js
+  motionAi: 'Some videos are made with 3D software and AI.',
+  closeAi: 'Some photos and videos are made with 3D software and AI.',
   strip: 'Media, strip {n} of {of}',
   reelsPrev: 'Previous clips',
   reelsNext: 'More clips',
