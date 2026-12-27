@@ -1,7 +1,7 @@
 // Base di Strata: testi, rotte, pezzi di interfaccia. Solo inglese. Nessuna dipendenza. I cookie delle statistiche stanno in consent.js.
 import { COPY } from './copy.js';
 import { LINKS } from './owner.js';
-import { PRODUCTS, byId, isLive, COLORS, colorsOf, COUNT, MEDIA, STRIPS } from './data.js';
+import { PRODUCTS, byId, isLive, COLORS, colorsOf, MEDIA, STRIPS } from './data.js';
 import { LEGAL } from './legal.js';
 import { asset, noCard } from './shoe.js';
 import { BASE, path } from './root.js';
@@ -93,7 +93,7 @@ export const socials = () => `<ul class="so">${[['Instagram', LINKS.instagram], 
 // Testo spezzato per le animazioni: chi usa uno screen reader sente la frase intera.
 export function split(el) { const s = el.textContent.trim(); el.setAttribute('aria-label', s); el.innerHTML = `<span aria-hidden="true" class="sp">${s.split(' ').map((w) => `<span class="w"><i>${w}</i></span>`).join(' ')}</span>`; return $$('i', el); }
 export const links = LINKS;
-export { PRODUCTS, STRIPS, MEDIA, COUNT, byId, isLive, asset, path };
+export { PRODUCTS, STRIPS, MEDIA, byId, isLive, asset, path };
 
 // ---------- avvio
 export function boot() {

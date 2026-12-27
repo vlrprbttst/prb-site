@@ -1,7 +1,7 @@
 // I link del tasto Share. Una scarpa ha la sua pagina vera (tools/pagine.mjs). Ogni reel e ogni foto ha una paginetta (/r/nome/): le chat ci leggono il titolo e l'immagine giusta, chi la apre finisce subito sul sito nel punto giusto.
 // Fa anche le immagini: l'anteprima per le chat (media/link) e le foto da negozio che Google mette accanto al risultato (media/shop, scarpa su fondo chiaro, tre formati).
 // La chiama vite.config.js a ogni compilazione, non va lanciata a mano. Le immagini (1200x630) gia' fatte si riprendono da node_modules/.cache/prb-link
-import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import sharp from 'sharp'; import { SITE } from '../src/strata/owner.js'; import { SHOP } from './pagine.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import sharp from 'sharp'; import { SITE } from '../src/strata/owner.js'; import { SHOP } from './pagine.mjs'; import { COPY } from '../src/strata/copy.js'; import { madeAs } from '../src/strata/seo.js';
 const W = 1200, H = 630, LOOK = 1, LEAN = Math.round(H * Math.tan(13.5 * Math.PI / 180)), safe = (s) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 export async function condividi(root, out) {
@@ -33,7 +33,7 @@ export async function condividi(root, out) {
     const s = C.shoes.find((x) => x.id === m.of), pic = m.type === 'photo' ? `public/media/foto/${n}.webp` : `public/media/reel/${n}.webp`, who = s?.id ?? 'prb', wide = m.w / m.h > 1.2, w = wide ? W : 560;
     // il reel a destra con il bordo inclinato del sito, a sinistra il nome della scarpa. Quelli larghi riempiono tutto
     await card(n, [pic, `src/assets/marks/${who}.svg`], async () => { const cut = `<svg width="${w}" height="${H}"><path d="M${wide ? 0 : LEAN} 0H${w}V${H}H0z"/></svg>`, p = await sharp(await sharp(at(pic)).resize(w, H, { fit: 'cover' }).toBuffer()).composite([{ input: Buffer.from(cut), blend: 'dest-in' }]).png().toBuffer(), k = await mark(who, 520, 190, '#f2f1ee'); return [{ input: p, left: W - w, top: 0 }, ...(wide ? [] : [{ input: k.input, left: 44, top: Math.round(H / 2 - k.h / 2) }])]; });
-    page(`r/${n}`, close.has(n) ? `${close.get(n)}/#/${n}` : `#/s/motion/${n}`, s ? `${safe(s.name)} by PRB` : 'PRB, 3D printed footwear', '3D printed in one piece.', n, m.alt);
+    page(`r/${n}`, close.has(n) ? `${close.get(n)}/#/${n}` : `#/s/motion/${n}`, s ? `${safe(s.name)} by PRB` : 'PRB, 3D printed footwear', s ? `${madeAs(s)}.` : COPY.bio, n, m.alt);
   }
   for (const f of fs.readdirSync(CACHE)) if (!used.has(f)) fs.unlinkSync(path.join(CACHE, f)); // immagini di contenuti tolti
   return C.shoes.length + Object.keys(C.media).length;

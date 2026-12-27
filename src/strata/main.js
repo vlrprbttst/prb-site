@@ -3,7 +3,7 @@ import './style.css';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { Quaternion, Vector3 } from 'three';
-import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, shot, COUNT, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset, still0 } from './app.js';
+import { $, $$, t, calm, route, boot, focusOn, isTouch, PRODUCTS, STRIPS, byId, status, buyBlock, swatches, still, shot, reelsButton, watchReels, legalPage, legalLinks, socials, split, links, ext, colorName, asset, still0 } from './app.js';
 import { hasWebGL, angle } from './shoe.js';
 import { Stage, markSvg, lite, KEYS } from './stage.js';
 import { Ring, ringHtml } from './ring.js';
@@ -21,7 +21,7 @@ import { asApp } from './pwa.js';
 import { askCookies } from './consent.js';
 import { GA } from './owner.js';
 import { ROOT, path } from './root.js';
-import { madeAs } from './seo.js';
+import { madeAs, linked } from './seo.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 const kf = (p, s) => { if (p <= s[0][0]) return s[0][1]; for (let i = 1; i < s.length; i++) if (p <= s[i][0]) return mix(s[i - 1][1], s[i][1], ss((p - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); return s.at(-1)[1]; };
@@ -57,7 +57,7 @@ app.innerHTML = `
 <main id="main" tabindex="-1">
 <div id="home">
   <section class="open" id="s-collection" aria-labelledby="h1"><div class="open-in">
-    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub', { n: COUNT })}</p><a class="btn" href="${path.part('collection')}"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, hue(first), { lazy: false })}</div>`}</div>
+    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub')}</p><a class="btn" href="${path.part('collection')}"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, hue(first), { lazy: false })}</div>`}</div>
     ${ringHtml(ORDER, marks, gl() ? null : (p) => still(p.id, hue(p)))}</div></section>
   <section class="story" aria-label="PRB"><div class="story-in">${COPY.manifesto.map((m) => `<article class="st"><h2>${m.t}</h2><p>${m.x}</p></article>`).join('')}</div></section>
 </div>
@@ -86,9 +86,9 @@ const PHONE = matchMedia('(max-width: 560px), (max-width: 760px) and (min-height
 // Process, reel, FAQ e contatti (#rest) stanno in fondo alla home e in fondo a ogni scheda. Nella scheda il processo aspetta che "Next one" si sia alzato (lead): cosi' il disegno non parte di nascosto
 const topOf = (s) => $(s).getBoundingClientRect().top + scrollY, LEAD = 0.6, places = () => { if (rest.hidden || !M.proc) return; M.cover = topOf('.proc'); M.proc.a = M.cover + M.lead; };
 function measure() {
-  const H = stage ? stage.h : innerHeight; M = { ...M, H, bar: bar.offsetHeight }; if (!home.hidden) Object.assign(M, { T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: topOf('.story'), h: $('.story').offsetHeight }, seams: Math.min(...[...sts[1].children].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; })) - 44, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }); ring?.layout(); row?.layout(); if (rest.hidden) return;
+  const H = stage ? stage.h : innerHeight; M = { ...M, H, bar: bar.offsetHeight }; if (!home.hidden) Object.assign(M, { T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: topOf('.story'), h: $('.story').offsetHeight }, second: Math.min(...[...sts[1].children].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; })) - 44, low: sts[1].offsetTop + sts[1].offsetHeight + 14, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }); ring?.layout(); row?.layout(); if (rest.hidden) return;
   M.lead = home.hidden ? H * LEAD : 0; M.proc = { a: 0, h: $('.proc').offsetHeight - M.lead }; places(); strips.forEach((s) => s.measure()); if (!stage) return; /* senza 3D i passi sono un elenco normale */ cadUi.measure(); const R = document.createRange(), tall = upright(), text = () => { stepsEl.classList.add('mis'); /* tutti i passi al loro posto, solo per misurarli */ M.text = pss.map((e) => Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect().right; }))); M.top = pss.map((e) => stepsEl.offsetTop + e.offsetTop); stepsEl.classList.remove('mis'); };
-  // Measure: sotto alla scarpa i quadratini. Se ci sta anche il riquadro "Custom size" quella frase esce dal testo a sinistra (resta per chi usa uno screen reader), se no resta li'
+  // Measure: sotto alla scarpa i quadratini. Se ci sta anche il riquadro "Custom fit" quella frase esce dal testo a sinistra (resta per chi usa uno screen reader), se no resta li'
   const pad = parseFloat(getComputedStyle($('.proc-in')).paddingLeft), fit = (box) => { procEl.classList.toggle('boxed', box); text(); if (sizes) sizes.measure(tall ? { x0: pad, x1: innerWidth - pad, top: M.bar + H * 0.05 + 40, bottom: M.top[2] - 20, min: innerWidth * 0.24, tall, box } : { x0: M.text[2] + 56, x1: innerWidth - pad, top: M.bar + 26, bottom: H * 0.89, min: Math.max(130, H * 0.22), tall, box }); };
   fit(!tall && !!sizes); if (!tall && !sizes?.box) fit(false); dimsEl.classList.toggle('nn', !!sizes && !sizes.note); dimsEl.classList.toggle('up', tall);
 }
@@ -97,8 +97,8 @@ new ResizeObserver(places).observe(page);
 const heroPose = () => { const E = stage.extent(A[ring.index], 0.17, -0.66), H = stage.h, W = stage.w; return stage.tall ? { x: 0, y: 0.14, d: 0, z: 0, s: Math.min(1.02, H * 0.34 / E.h), rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 } : (() => { const a = (M.bar ?? 72) - 14, b = H - (M.hb ?? 176) - 14, s = Math.min(1.16, (b - a) * 0.98 / E.h, W * 0.6 / E.w); return { x: 0.26, y: 1 - (a + b) / H - E.cy * s * 2 / H, d: 0, z: 0, s, rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 }; })(); };
 // manifesto: su desktop la scarpa sta sempre dalla parte opposta al testo
 const storyPose = (q) => ({ x: kf(q, stage.tall ? [[0.24, 0], [0.4, -0.3], [0.5, 0.3], [0.56, 0]] : [[0, 0], [0.1, 0.22], [0.24, 0.22], [0.4, -0.16], [0.5, 0.14], [0.56, 0.24], [0.76, 0.24], [0.84, -0.2], [1, -0.2]]), y: kf(q, stage.tall ? [[0.2, 0.02], [0.36, 0.1], [0.56, 0.02]] : [[0, 0.02], [0.1, 0.13], [0.36, 0.1], [0.56, 0.12], [0.76, 0.12], [0.84, -0.08], [1, -0.08]]), d: 0, z: 0, s: kf(q, [[0, 1.02], [0.2, 1.06], [0.35, 2.35], [0.5, 2.35], [0.57, 1.12], [1, 1.12]]), rx: kf(q, [[0, 0.17], [0.3, 0.22], [0.42, 0.34], [0.55, 0.16]]), ry: kf(q, [[0, -0.5], [0.24, 0.12], [0.36, 0.5], [0.5, 0.95], [0.56, -0.6], [1, -0.3]]), rz: 0, sh: 1, lift: 1 });
-// "Zero seams." sta in alto a destra mentre la scarpa si ingrandisce, e le arriva sopra. Bianco su nero si legge; se la scarpa e' chiara si sposta a sinistra quanto basta a lasciarle il posto
-const aside = (a, P, q) => { const w = stage.tall ? 0 : kf(q, [[0.23, 0], [0.3, 1], [0.45, 1], [0.54, 0]]); if (w) for (let n = 0; n < 2; n++) P.x -= Math.max(0, stage.right(a, P) - M.seams) * 2 / stage.w * w; return P; };
+// La seconda frase sta in alto a destra mentre la scarpa si ingrandisce, e le arriva sopra: la scarpa si sposta quanto basta a lasciarle il posto. Computer: a sinistra, solo se e' chiara (bianco su nero si legge). Telefono: in basso, seguendo la frase che sale
+const aside = (a, P, q, dark) => { const tall = stage.tall, w = dark && !tall ? 0 : kf(q, [[0.23, 0], [0.3, 1], [0.45, 1], [0.54, 0]]), low = M.low - (calm.on ? 0 : clamp((q - 0.375) / 0.105, -1.5, 1.5) * M.story.h * 8 / 440); if (w) for (let n = 0; n < 2; n++) { const e = stage.edges(a, P, M.second); if (tall) P.y -= Math.max(0, low - e.top) * 2 / stage.h * w; else P.x -= Math.max(0, e.right - M.second) * 2 / stage.w * w; } return P; };
 const storyPrint = (q) => (calm.on ? 2 : kf(q, [[0.47, 1.05], [0.53, -0.05], [0.55, -0.05], [0.72, 1.05], [0.79, 1.05], [0.93, -0.05]])), full = (q) => (q >= 1.045 ? 2 : q);
 const sts = $$('.st'), pss = $$('.ps'), dimsEl = $('.dims'), procEl = $('.proc'), stepsEl = $('#steps');
 
@@ -106,7 +106,7 @@ function atHome(y) {
   const H = M.H, p = calm.on ? (y > M.T * 0.5 ? 1 : 0) : clamp(y / M.T), ex = clamp((y - M.xa) / (M.xb - M.xa)), st = (y - M.story.a) / (M.story.h - H), pr = (y - M.proc.a) / ((M.proc.h - H) / TOT), inStory = y >= M.xb - 1, inProc = pr > -0.001, c = ring.index, e = ss(p), u = stage.u, S = Math.sin(stage.time * 0.55) * sway(), kp = inProc ? stepAt(pr) : -1, li = inProc ? CI[kp] : c; stage.lead = ORDER[li].id; if (cad.open && kp !== 0) cadOff();
   ORDER.forEach((o, i) => {
     const a = A[i], T = a.target; if (inProc) { if (CI.includes(i)) return; if (pr > 0.04) a.dim = 1; } if (a.free) return;
-    if (i === c && !inProc) { const R = ring.pose(a, i), hp = heroPose(), k1 = ss(ex); R.ry += S * 0.07; hp.ry += S * 0.04; if (inStory) Object.assign(T, hue(o) === 'black' ? storyPose(clamp(st)) : aside(a, storyPose(clamp(st)), clamp(st))); else { const s0 = ex > 0 ? storyPose(0) : null; for (const k of KEYS) { const v = mix(hp[k], R[k], e); T[k] = s0 ? mix(v, s0[k], k1) : v; } } a.tDim = 0; a.cut = a.tCut = -0.05; a.tPrint = !intro ? -0.05 : inStory ? full(storyPrint(clamp(st))) : 2; if (intro === 2) a.pace = inStory ? 4 : 2.4; stage.paint(a, hue(o), gsap); return; }
+    if (i === c && !inProc) { const R = ring.pose(a, i), hp = heroPose(), k1 = ss(ex); R.ry += S * 0.07; hp.ry += S * 0.04; if (inStory) Object.assign(T, aside(a, storyPose(clamp(st)), clamp(st), hue(o) === 'black')); else { const s0 = ex > 0 ? storyPose(0) : null; for (const k of KEYS) { const v = mix(hp[k], R[k], e); T[k] = s0 ? mix(v, s0[k], k1) : v; } } a.tDim = 0; a.cut = a.tCut = -0.05; a.tPrint = !intro ? -0.05 : inStory ? full(storyPrint(clamp(st))) : 2; if (intro === 2) a.pace = inStory ? 4 : 2.4; stage.paint(a, hue(o), gsap); return; }
     // le altre: si stampano al loro posto mentre il piatto arriva
     const sw = 1 - ss((p - 0.4) / 0.6), R = ring.pose(a, i, sw * 0.75), r = Math.min(3, Math.round(3.4 * R.S.d + 0.45)), ap = clamp((p - 0.5 - 0.06 * r) / 0.2), away = ex > 0.55 || p < 0.42; Object.assign(T, R); delete T.S; const hot = ring.hover === i && ring.on; T.s *= hot ? 1.07 : 1; T.lift = hot ? 1.22 : 1;
     const dark = hue(o) === 'black' ? 0.45 : 1; a.tDim = inStory ? 1 : clamp(kf(R.S.d, [[0, 0], [0.2, 0.08], [0.62, 0.34], [1, 0.52]]) * dark * (hot ? 0 : 1) + ss(ex / 0.5) * 1.02); if (away) { if (a.dim > 0.97 || p < 0.42) { a.tPrint = -0.05; a.cut = a.tCut = -0.05; } } else a.tPrint = ap >= 1 ? 2 : ap > 0 ? Math.max(a.tPrint, ap * 1.1 - 0.05) : -0.05; a.pace = p < 0.42 ? 9 : 2.6 - r * 0.35; if (a.dim > 0.97 || a.print < 0) stage.paint(a, hue(o));
@@ -175,7 +175,7 @@ const others = (p) => { const i = TOP.indexOf(p), m = i < 0 ? TOP : [...TOP.slic
 function sheetHtml(p) {
   return `<article class="d"><section class="d-top"><button type="button" class="d-drag" data-drag aria-label="${t('drag')}"></button><button type="button" class="d-r" data-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500a8 8 0 1 0 2.600-5.900M3.600 2.600v5h5"/></svg><span>${t('reset')}<span class="sr"> ${t('resetX')}</span></span></button>${gl() ? '' : still(p.id, hue(p), { lazy: false, alt: inWords(p, hue(p)) })}
     <div class="d-c"><label><span>${t('layers')}</span><input type="range" min="0" max="100" value="100" data-layer></label></div>
-    <div class="d-i"><div class="d-a"><a class="d-bk" href="${path.part('collection')}" data-x>${t('all')}</a><h1 data-focus>${p.name}<span class="sr">, ${madeAs(p)}</span></h1><p class="d-tag">${p.tag}</p>${[p.text].flat().map((x) => `<p class="d-x">${x}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
+    <div class="d-i"><div class="d-a"><a class="d-bk" href="${path.part('collection')}" data-x>${t('all')}</a><h1 data-focus>${p.name}<span class="sr">, ${madeAs(p)}</span></h1><p class="d-tag">${p.tag.split(/(?<=[.?!]) /).map((x) => `<span>${x}</span>`).join(' ')}</p>${[p.text].flat().map((x) => `<p class="d-x">${linked(x, path.shoe)}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
     ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
     <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
     ${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)], hue)}</article>`;

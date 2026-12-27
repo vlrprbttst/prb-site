@@ -55,12 +55,15 @@ Trasparente solo a scroll zero. Appena si scorre prende carta nera e filo sotto.
 - Telefono: si vede a menu aperto. Parte dal bordo dello schermo e si stampa quando il menu si apre.
 
 ## Voce
-Solo inglese. Frasi corte, concrete, un po' asciutte. Si parla sempre di "noi": la scarpa è di PRB, Zellerfeld è il partner che la stampa e la spedisce. Il numero nascosto nel nome si lascia scoprire. Niente promesse ecologiche, niente superlativi.
+Solo inglese, da madrelingua: mai tradotto dall'italiano. Frasi corte, concrete, un po' asciutte.
+- "Noi" siamo PRB e disegniamo. Stampa, taglie su misura, spedizione, ristampa e assistenza sono di Zellerfeld, e si dice.
+- Niente frasi da negozio qualunque (cuciture, colla, pezzo unico, "made to move with you") e niente ovvietà. Niente promesse ecologiche, niente superlativi.
+- "3D printed" senza trattino, una volta in ogni descrizione. Nei testi una parola può aprire un'altra scarpa: `[slide](JA1PUR SLIDE)`.
 
 ## Regole fisse
 - L4NGA e L4NGA SLIDE: COMING SOON. TOKYO2 GETA e SETTA: COMING THIS SUMMER.
 - Cosa è fatto in 3D e con IA sta nel testo alternativo e, in una frase, nella pagina "Legal notice".
-- Nessun dato personale: solo "PRB" e l'email.
+- Dati personali: il nome sta solo nella pagina Privacy. Altrove "PRB" e l'email.
 - Il giorno in cui è stato letto il prezzo sta solo nella "Legal notice".
 
 ## L'app

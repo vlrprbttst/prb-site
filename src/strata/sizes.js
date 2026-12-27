@@ -3,7 +3,7 @@
 import { $, $$, t } from './app.js';
 const SIZES = Array.from({ length: 35 }, (_, i) => 4 + i / 2), WALK = [9, 11.5, 6.5, 13, 8, 10.5, 5, 12, 7]; // da 4 a 21, mezza taglia alla volta. WALK = in che ordine il cursore le prova
 const STEP = 1.75, GO = 0.62, HIT = 0.15; // secondi: una scelta, il viaggio del cursore, il clic
-// se lo spazio non basta si toglie qualcosa, dal meno importante: [file di quadratini, unita' di misura, riquadro "Custom size", scritta sotto ai millimetri]. 9 = tutte le file
+// se lo spazio non basta si toglie qualcosa, dal meno importante: [file di quadratini, unita' di misura, riquadro "Custom fit", scritta sotto ai millimetri]. 9 = tutte le file
 const WIDE = [[9, 1, 1, 1], [9, 1, 1, 0], [9, 1, 0, 0], [9, 0, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0]], TALL = [[9, 1, 0, 1], [9, 1, 0, 0], [4, 1, 0, 0], [3, 1, 0, 0], [2, 1, 0, 0], [2, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]];
 const ss = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 export const sizesHtml = () => `<div class="sz" aria-hidden="true"><p class="sz-t"><b class="on">US-M</b><b>US-W</b><b>UK</b><b>EU</b></p><div class="sz-g">${SIZES.map((s) => `<b><span>${s}</span></b>`).join('')}</div><p class="sz-c"><b><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.200"/><path d="M10 9v5.200M10 5.600v1.800"/></svg>${t('custom')}</b><span>${t('customX')}</span></p><svg class="cad-c" viewBox="0 0 24 24"><path d="M5 2l14 11-6.500 1L9 20z"/></svg></div>`;

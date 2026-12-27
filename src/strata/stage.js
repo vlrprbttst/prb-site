@@ -86,8 +86,8 @@ export class Stage {
   }
   // un punto ogni tanto della scarpa vera: basta a misurarla
   points(a) { const g = a.mesh.geometry, P = g.attributes.position; if (!P || P.count < 500) return null; if (a.pts?.id === g.id) return a.pts.p; const step = Math.max(1, Math.floor(P.count / 1500)), p = []; for (let i = 0; i < P.count; i += step) p.push(P.getX(i), P.getY(i), P.getZ(i)); a.pts = { id: g.id, p: Float32Array.from(p) }; return a.pts.p; }
-  // il punto piu' a destra della scarpa (px dello schermo) in quella posa
-  right(a, P) { const L = this.points(a); if (!L) return 0; const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(P.rx, P.ry, P.rz)).elements, f = P.s * this.fit, X = P.x * this.vw / 2; let r = 0; for (let i = 0; i < L.length; i += 3) r = Math.max(r, (X + (m[0] * L[i] + m[4] * L[i + 1] + m[8] * L[i + 2]) * f) * DIST / (DIST - (m[2] * L[i] + m[6] * L[i + 1] + m[10] * L[i + 2]) * f)); return this.w / 2 + r * this.unit; }
+  // i bordi della scarpa in quella posa, in px dello schermo: il destro, e quello alto guardando solo i punti a destra di x0
+  edges(a, P, x0 = 0) { const L = this.points(a); if (!L) return { right: 0, top: 1e9 }; const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(P.rx, P.ry, P.rz)).elements, f = P.s * this.fit, X = P.x * this.vw / 2, Y = P.y * this.vh / 2; let right = this.w / 2, top = 1e9; for (let i = 0; i < L.length; i += 3) { const x = L[i], y = L[i + 1], z = L[i + 2], k = DIST / (DIST - (m[2] * x + m[6] * y + m[10] * z) * f) * this.unit, u = this.w / 2 + (X + (m[0] * x + m[4] * y + m[8] * z) * f) * k; right = Math.max(right, u); if (u > x0) top = Math.min(top, this.h / 2 - (Y + (m[1] * x + m[5] * y + m[9] * z) * f) * k); } return { right, top }; }
   // misura e posto con cui i punti P, girati cosi', riempiono un riquadro dello schermo (px), prospettiva compresa. Con s data cerca solo il centro
   see(P, [rx, ry, rz], [x0, y0, x1, y1], fixed) {
     const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).elements; let s = fixed ?? 1, x = 0, y = 0;
