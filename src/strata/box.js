@@ -2,7 +2,7 @@
 // Il riquadro cliccato si allarga fino ai bordi; quando si chiude torna su quello che stavi guardando, non su quello da cui eri partito.
 import gsap from 'gsap';
 import { $, $$, html, t, calm, holdReels, route } from './app.js';
-import { share, mediaLink } from './share.js';
+import { share, shareIcon, mediaLink } from './share.js';
 const mod = (a, n) => ((a % n) + n) % n, px = (v) => `${Math.round(v * 10) / 10}px`, poly = (L) => `polygon(${L.map(([x, y]) => `${px(x)} ${px(y)}`).join(', ')})`; // mai "0.0px": GSAP sbaglia l'unita' e la sagoma resta ferma
 const LEAN = Math.tan(13.5 * Math.PI / 180) / 2; // meta' della pendenza del logo
 const arrow = (d) => `<button type="button" class="ar lb-a" data-go="${d}" aria-label="${t(d < 0 ? 'before' : 'after')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`;
@@ -12,7 +12,7 @@ export const closeBox = () => live?.(true); // la pagina sotto e' cambiata: via 
 // stop e start fermano e riprendono la pagina, reveal(card) porta un riquadro dove si vede
 export function openBox(card, { stop, start, reveal }) {
   if (live) return; const list = $$('.card', card.closest('.mo, .d-g')); let i = list.indexOf(card), now = null, tl = null, shut = false, from = null;
-  const el = html(`<div class="lb" role="dialog" aria-modal="true" aria-label="${t('viewer')}"><div class="lb-s"></div><div class="lb-b"><button type="button" class="lb-w">${t('share')}</button><button type="button" class="lb-x">${t('close')}</button></div>${list.length > 1 ? arrow(-1) + arrow(1) : ''}<p class="sr" aria-live="polite"></p></div>`), stage = $('.lb-s', el), said = $('[aria-live]', el), X = $('.lb-x', el), S = $('.lb-w', el), arrows = $$('.lb-a', el);
+  const el = html(`<div class="lb" role="dialog" aria-modal="true" aria-label="${t('viewer')}"><div class="lb-s"></div><div class="lb-b"><button type="button" class="lb-w" aria-label="${t('share')}">${shareIcon}</button><button type="button" class="lb-x">${t('close')}</button></div>${list.length > 1 ? arrow(-1) + arrow(1) : ''}<p class="sr" aria-live="polite"></p></div>`), stage = $('.lb-s', el), said = $('[aria-live]', el), X = $('.lb-x', el), S = $('.lb-w', el), arrows = $$('.lb-a', el);
   // la foto o il video in grande: copia di quello piccolo
   const make = (c) => { const v = $('video, img', c), film = v.tagName === 'VIDEO', big = v.cloneNode(true), m = html('<div class="lb-m"></div>'); delete big.dataset.reel; delete big.dataset.in; big.style.setProperty('--r', v.getAttribute('width') / v.getAttribute('height')); if (film) { big.muted = big.defaultMuted = true; big.preload = 'auto'; big.controls = true; big.poster = v.dataset.poster; } else { big.loading = 'eager'; big.sizes = '100vw'; big.style.background = `url("${v.currentSrc}") center / cover`; } m.append(big); return { m, big, film, name: film ? v.getAttribute('aria-label') : v.alt }; };
   const warm = (k) => { const v = $('video, img', list[mod(k, list.length)]), p = new Image(); if (v.dataset.poster) p.src = v.dataset.poster; else { p.sizes = '100vw'; p.srcset = v.srcset; } }; // copertina o foto pronta prima del clic

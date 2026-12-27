@@ -13,7 +13,7 @@ import { Row, rowHtml, shotOf } from './row.js';
 import { Cad, CadUi, cadHtml, CAGED, BEAT } from './cad.js';
 import { Sizes, sizesHtml } from './sizes.js';
 import { openBox, closeBox } from './box.js';
-import { share, shoeLink } from './share.js';
+import { share, shareIcon, shoeLink } from './share.js';
 import { Grid } from './grid.js';
 import { COPY } from './copy.js';
 import { asApp } from './pwa.js';
@@ -47,7 +47,7 @@ app.innerHTML = `
 <header class="top"><a class="logo" href="#/" aria-label="PRB, ${t('home')}">${prb}</a>
   <button type="button" class="mb" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
   <nav class="nav" id="nav" aria-label="${t('menu')}">${NAV}</nav>
-  <button type="button" class="sh" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 7.500l5-5 5 5M7 11H4v10h16V11h-3"/></svg><span>${t('share')}<span class="sr"> ${t('shareThis')}</span></span></button>
+  <button type="button" class="sh" data-share aria-label="${t('share')} ${t('shareThis')}">${shareIcon}</button>
   <a class="x" href="#/s/collection" data-x aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></header>
 <main id="main" tabindex="-1">
 <div id="home">

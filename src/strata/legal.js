@@ -22,7 +22,7 @@ export const LEGAL = {
 <ul><li><strong>Hosting:</strong> ${OWNER.hosting}. Data may go to the United States, under the safeguards of Articles 45 and 46 GDPR.</li>
 <li><strong>Zellerfeld:</strong> the “Buy” button opens our partner’s site. Order, payment, measurements and shipping are handled there by Zellerfeld Shoe Company Inc., as an independent controller. We never see your payment data. ${a(LINKS.zfPrivacy, 'Zellerfeld privacy policy')}.</li>
 <li><strong>Instagram and TikTok:</strong> here you only find links. They receive nothing until you open one, then their own rules apply: ${a('https://privacycenter.instagram.com/policy', 'Instagram')}, ${a('https://www.tiktok.com/legal/page/eea/privacy-policy/en', 'TikTok')}.</li></ul>
-<p>The “Share” buttons load nothing from other companies: on a phone they open its own sharing menu, on a computer they copy a link. What happens next depends on the app you choose.</p>
+<p>The share buttons load nothing from other companies: on a phone they open its own sharing menu, on a computer they copy a link. What happens next depends on the app you choose.</p>
 <h2>Your rights</h2><p>You can ask for access, correction, deletion, restriction, portability, and you can object (Articles 15 to 22 GDPR). Write to ${mail}. If you think something is wrong you can contact the ${a('https://www.garanteprivacy.it', 'Italian data protection authority')} or the one in your country.</p>
 <h2>Automated decisions</h2><p>None.</p>${date}`,
   },

@@ -14,7 +14,9 @@ Doppio clic su `APRI SITO.bat`. Tieni aperta la finestra nera mentre lo guardi. 
 2. **Testi legali**: privacy, cookie e note legali (`src/strata/legal.js`) sono scritti sul funzionamento reale del sito. Falli rileggere a un professionista.
 3. **Accessibilità**: controllata il 27/12/2026, i risultati sono nella pagina "Accessibility" (`src/strata/legal.js`). Mancano lettori di schermo, telefoni veri, Safari e Firefox: quando li provi, aggiorna quella riga.
 4. **Google**: ora il sito chiede di non essere mostrato. Per farlo trovare togli la riga `noindex` da `index.html` e svuota `public/robots.txt`.
-5. **Hosting**: se non usi GitHub Pages, cambia la riga `hosting` in `src/strata/owner.js`. Serve un indirizzo `https`, se no il sito non si installa come app. Un'app installata resta legata al suo indirizzo: se cambi dominio, chi l'ha già deve reinstallarla.
+5. **Hosting**: se non usi GitHub Pages, cambia la riga `hosting` in `src/strata/owner.js`. Serve un indirizzo `https`, se no il sito non si installa come app. Le regole di GitHub Pages non ammettono negozi online: il sito è una vetrina e la vendita avviene su Zellerfeld, ma se GitHub protesta va spostato altrove. Il dominio resta tuo e l'indirizzo non cambia.
+   - **Dominio su GitHub**: si mette solo nelle impostazioni di questo progetto (Settings, Pages, Custom domain). Mai su un progetto che si chiama come l'account: varrebbe per tutti i siti dell'account, che tornerebbero sotto lo stesso indirizzo. GitHub scrive il dominio in un file `CNAME`, che `tools/aggiorna.mjs` conserva a ogni pubblicazione.
+   - **App già installate**: aprono da sole il sito nuovo, ma per averlo come app va reinstallata dal dominio.
 6. **Anteprima del link**: la riga `og:image` in `index.html` contiene l'indirizzo di prova. Mettici il dominio vero: da lì lo prendono anche le anteprime dei link condivisi.
 7. **Gomma**: dopo `npm run build` cancella `dist/v3` prima di caricare. È solo un riferimento per te.
 
@@ -43,13 +45,15 @@ Il sito si installa come app: su Android e su computer da Chrome o Edge ("Instal
 - `public/app.webmanifest`: nome, colori, icone e schermate della finestra d'installazione.
 - `public/app`: le immagini. Le icone nascono dal logo con `node tools/build-app.mjs`.
 - `src/strata/sw.js`: tiene la copia dei file per aprirla senza rete, circa 8 MB senza i video, e solo a chi l'ha installata. A ogni compilazione `vite.config.js` ci scrive dentro l'elenco dei file. `src/strata/pwa.js` lo accende.
+- Modelli 3D e foto di "Next one" tengono lo stesso nome anche quando cambiano. Sul sito `vite.config.js` gli aggiunge l'impronta del contenuto (`ja1pur.hi.glb` diventa `ja1pur.hi.a6fc54.glb`): file nuovo, nome nuovo, e nessun telefono può mostrare quello di prima. Reel e foto di `CERNITA` l'impronta ce l'hanno già nel nome.
 - Per spegnerlo: pubblica un `sw.js` che contiene solo `self.registration.unregister()`.
 
 ## Il tasto Share
 
-Sta accanto alla X in ogni scheda e accanto a Close quando un reel o una foto è a tutto schermo. Sul telefono apre il menu di condivisione del telefono, sul computer copia il link. Non carica niente di altri siti.
+È un'icona, accanto alla X in ogni scheda e accanto a Close quando un reel o una foto è a tutto schermo. Sul telefono apre il menu di condivisione del telefono, sul computer copia il link. Non carica niente di altri siti.
 
 - Ogni scarpa, reel e foto ha il suo indirizzo: `/ja1pur/`, `/r/nome/`. Chi lo riceve vede titolo e immagine giusti in chat, poi finisce sul sito nel punto giusto, con il reel già aperto.
+- Su Android il menu mostra l'icona che Chrome ha già in memoria per quell'indirizzo. Finché il sito sta sotto l'indirizzo GitHub dell'account, chi ha aperto anche un altro sito dello stesso account può vedere l'icona di quello. Con un dominio solo per questo sito non succede.
 - Le paginette e le immagini le crea `tools/condividi.mjs` a ogni compilazione, da sole. Un reel tolto dal sito perde anche il suo link.
 
 ## Comandi

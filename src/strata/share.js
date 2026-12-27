@@ -1,6 +1,7 @@
 // Tasto Share, sulle schede e sui reel e le foto a tutto schermo. Sul telefono apre il menu di condivisione del telefono, sul computer copia il link.
 // Nessuno script di altri siti: finche' una persona non sceglie dove mandarlo, non parte niente.
 import { $, html, t, isTouch, byId, MEDIA } from './app.js';
+export const shareIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.600l8-4.700M8 13.400l8 4.700"/><circle cx="5.500" cy="12" r="2.700"/><circle cx="18.500" cy="4.700" r="2.700"/><circle cx="18.500" cy="19.300" r="2.700"/></svg>';
 // il link vero e' quello della paginetta con l'anteprima (tools/condividi.mjs); mentre si lavora in locale quelle pagine non ci sono e vale l'indirizzo interno
 const link = (path, hash) => new URL(import.meta.env.DEV ? `#/${hash}` : `${path}/`, location.href.split(/[?#]/)[0]).href, by = (p) => (p ? `${p.name.replace('\u00a0', ' ')} by PRB` : 'PRB, 3D printed footwear');
 export const shoeLink = (p) => ({ title: by(p), text: by(p), url: link(p.id, 'shoe/' + p.id) });

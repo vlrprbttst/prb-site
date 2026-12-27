@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import TECH from './tech.json';
+import MARKS from 'virtual:impronte';
 
-export const asset = (p) => (import.meta.env.DEV ? `/${p}` : new URL(`./${p}`, location.origin + location.pathname).href);
+// Nel codice i file si chiamano col nome semplice; sul sito modelli e foto di "Next one" hanno in piu' l'impronta del contenuto (vite.config.js)
+export const asset = (p) => (import.meta.env.DEV ? `/${p}` : new URL(`./${MARKS[p] ? p.replace(/(\.\w+)$/, `.${MARKS[p]}$1`) : p}`, location.origin + location.pathname).href);
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 

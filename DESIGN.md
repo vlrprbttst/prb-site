@@ -42,7 +42,7 @@ La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse
 - **Reel**: strisce inclinate da trascinare (mouse, dito, frecce, tastiera), circa 16 video l'una. Scivolano un poco anche con lo scroll. Stessa altezza per tutti, ogni video tiene le sue proporzioni e la stessa pendenza.
 - **Up close**: righe che riempiono la larghezza, foto e video alla stessa altezza, bordi sempre pari. Sul telefono due per riga.
 - **Reel e foto a tutto schermo**: si allargano dal punto toccato. Frecce avanti e indietro senza fine, anche col dito e con la tastiera.
-- **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Sul telefono i colori stanno in alto a destra, sopra alla scarpa. Accanto alla X c'è Share. Dopo "Next one" la pagina continua con Process, reel, FAQ e contatti.
+- **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Sul telefono i colori stanno in alto a destra, sopra alla scarpa. Accanto alla X c'è Share, solo icona (tre punti collegati), senza riquadro. Dopo "Next one" la pagina continua con Process, reel, FAQ e contatti.
 - Nessun bottone pausa nel menu. Sotto i titoli dei video c'è solo un link "Pause videos": lo chiede la regola di accessibilità sui contenuti che si muovono da soli (WCAG 2.2.2). Se il dispositivo chiede meno movimento, il sito parte fermo.
 
 ## Menu

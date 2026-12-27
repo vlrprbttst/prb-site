@@ -7,13 +7,14 @@ const FAR = 0.5, SOFT = 0.55, TICKS = 20; // misura delle scarpe lontane, quanto
 
 // Come sono fatte le foto (tools/build-row.mjs): la scena vera, vista della scheda. px = pixel per unita' di scarpa, cx e floor = dove poggia (in parti della foto), eye = distanza della camera nelle due serie, computer e telefono.
 export const SHOT = { w: 1080, h: 680, px: 280.32, cx: 0.495, floor: 0.7, rx: 0.18, ry: -0.62, eye: [3688.7, 7377.3] };
-export const shotOf = (img) => ({ ...SHOT, eye: SHOT.eye[/-m\.webp$/.test(img.currentSrc) ? 1 : 0] });
+export const shotOf = (img) => ({ ...SHOT, eye: SHOT.eye[/-m\.[\w.]*webp$/.test(img.currentSrc) ? 1 : 0] });
+const pic = (id, c, kind = '') => asset(`media/row/${id}-${c}${kind}.webp`); // kind = '-m' quella del telefono
 
 // foto diverse per telefono e computer. LOW (row.json) = dove finisce la suola in ognuna, in parti dell'altezza della foto
 const SMALL = '(max-width: 760px), (max-aspect-ratio: 9/10)', small = matchMedia(SMALL);
 const arrow = (d) => `<button type="button" class="ar rw-a" data-dir="${d}" aria-label="${t(d < 0 ? 'prev' : 'next')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${d < 0 ? 'M38 14L20 32l18 18' : 'M26 14l18 18-18 18'}"/></svg></button>`;
 export const rowHtml = (list, mark, hue) => `<section class="d-n solid" aria-labelledby="nx-t"><h2 class="d-nt" id="nx-t">${t('otherShoe')}</h2><div class="rw" role="group" aria-roledescription="carousel" aria-labelledby="nx-t" data-lenis-prevent-horizontal><canvas class="rw-f" aria-hidden="true"></canvas>
-  ${arrow(-1)}<ul>${list.map((p, i) => `<li class="rw-i" data-i="${i}"><a href="#/shoe/${p.id}" draggable="false"><picture><source media="${SMALL}" srcset="${asset(`media/row/${p.id}-${hue(p)}-m.webp`)}"><img src="${asset(`media/row/${p.id}-${hue(p)}.webp`)}" width="${SHOT.w}" height="${SHOT.h}" alt="" loading="lazy" decoding="async" draggable="false"></picture><span class="rw-c"><span class="cx-m" aria-hidden="true" style="--rt:${Math.sqrt(mark(p).ar).toFixed(3)}">${mark(p).svg}</span><span class="sr">${p.name}, </span><span class="rw-s">${status(p)}</span></span></a></li>`).join('')}</ul>${arrow(1)}
+  ${arrow(-1)}<ul>${list.map((p, i) => `<li class="rw-i" data-i="${i}"><a href="#/shoe/${p.id}" draggable="false"><picture><source media="${SMALL}" srcset="${pic(p.id, hue(p), '-m')}"><img src="${pic(p.id, hue(p))}" width="${SHOT.w}" height="${SHOT.h}" alt="" loading="lazy" decoding="async" draggable="false"></picture><span class="rw-c"><span class="cx-m" aria-hidden="true" style="--rt:${Math.sqrt(mark(p).ar).toFixed(3)}">${mark(p).svg}</span><span class="sr">${p.name}, </span><span class="rw-s">${status(p)}</span></span></a></li>`).join('')}</ul>${arrow(1)}
   <p class="sr" aria-live="polite" data-say></p></div></section>`;
 
 export class Row {
@@ -29,7 +30,7 @@ export class Row {
     const up = (e) => { const d = this.drag; if (d?.id !== e.pointerId) return; this.drag = null; if (!this.moved) return; document.body.classList.remove('grab'); this.v = 0; this.land(this.x - (e.timeStamp - d.t > 90 ? 0 : clamp(d.v * 190 / this.pull, -1.7, 1.7))); setTimeout(() => (this.moved = false), 40); }; addEventListener('pointerup', up, { signal }); addEventListener('pointercancel', up, { signal });
     root.addEventListener('wheel', (e) => { const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0); if (!dx || (!e.shiftKey && Math.abs(dx) < Math.abs(e.deltaY))) return; e.preventDefault(); this.v = 0; this.until = performance.now() + 130; this.x += dx * (e.deltaMode ? 30 : 1) / this.pull; }, { passive: false });
     root.addEventListener('click', (e) => { if (this.moved) { e.preventDefault(); e.stopPropagation(); } }, true); root.addEventListener('dragstart', (e) => e.preventDefault());
-    $$('.rw-i img', root).forEach((m, i) => m.addEventListener('error', () => { const f = (s) => s.replace(/-[a-z]+(-m)?\.webp$/, (_, k = '') => `-${list[i].color}${k}.webp`), s = m.previousElementSibling; s.srcset = f(s.srcset); m.src = f(m.src); }, { once: true })); // da app, senza connessione: se la foto nel colore scelto non c'e', va bene quella di partenza
+    $$('.rw-i img', root).forEach((m, i) => m.addEventListener('error', () => { const { id, color } = list[i]; m.previousElementSibling.srcset = pic(id, color, '-m'); m.src = pic(id, color); }, { once: true })); // da app, senza connessione: se la foto nel colore scelto non c'e', va bene quella di partenza
     this.eye = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.onturn?.(this.index); }, { rootMargin: '70% 0px' }); this.eye.observe(root); this.layout();
   }
   end() { this.off.abort(); this.eye.disconnect(); if (this.drag) document.body.classList.remove('grab'); }

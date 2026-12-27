@@ -17,8 +17,8 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => { if (await fi
 self.addEventListener('message', (e) => { if (e.data === 'keep') e.waitUntil(keep().then(look, () => {})); });
 
 let kept = null; const look = () => find(LIST).then((r) => { kept = !!r; }), looked = look(); // false = non c'e' nessuna copia: i file passano senza essere toccati
-// la pagina: sempre quella nuova, quindi un aggiornamento si vede subito. Senza rete, o se la rete non risponde in 4 secondi, si apre la copia
-const page = async () => { const copy = await find(HOME); return Promise.race([fetch(HOME, { cache: 'no-cache' }).then((r) => (r.ok ? r : copy), () => copy), new Promise((ok) => setTimeout(ok, 4000, copy))]); };
+// la pagina: sempre quella nuova, quindi un aggiornamento si vede subito. Senza rete, o se la rete non risponde in 4 secondi, si apre la copia. Se il sito cambia indirizzo (un dominio suo), si va a quello nuovo
+const page = async () => { const copy = await find(HOME); return Promise.race([fetch(HOME, { cache: 'no-cache' }).then((r) => (r.redirected ? Response.redirect(r.url) : r.ok ? r : copy), () => copy), new Promise((ok) => setTimeout(ok, 4000, copy))]); };
 // foto e copertine: si tengono man mano che si guardano. I video no, pesano troppo
 const picture = async (e, u) => { const r = await find(u); if (r) return r; const n = await fetch(e.request); if (n.status === 200) { const c = n.clone(); e.waitUntil(caches.open(NAME).then((k) => k.put(u, c)).catch(() => {})); } return n; };
 self.addEventListener('fetch', (e) => {
