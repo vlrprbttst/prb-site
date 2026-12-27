@@ -17,14 +17,16 @@ import { share, shareIcon, shoeLink } from './share.js';
 import { Grid } from './grid.js';
 import { COPY } from './copy.js';
 import { asApp } from './pwa.js';
+import { ROOT, path } from './root.js';
+import { madeAs } from './seo.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 const kf = (p, s) => { if (p <= s[0][0]) return s[0][1]; for (let i = 1; i < s.length; i++) if (p <= s[i][0]) return mix(s[i - 1][1], s[i][1], ss((p - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); return s.at(-1)[1]; };
 const loader = makeLoader($('.load'), { still: calm.on }), app = $('#app');
 
-// ---------- pagina ricaricata: l'indirizzo torna pulito e si riparte dall'inizio. I link condivisi (#/shoe/...) aperti normalmente vanno dove devono.
+// ---------- pagina ricaricata: l'indirizzo torna pulito e si riparte dall'inizio. I link (/ja1pur/...) aperti normalmente vanno dove devono.
 // again = l'ha ricaricata la guardia di vite.config.js perche' mancava un file; wasDiscarded = il browser l'aveva messa a dormire. In quei casi si resta dov'eri
-if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && !history.state?.again && !document.wasDiscarded && (location.hash || location.search)) history.replaceState(history.state, '', location.pathname);
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && !history.state?.again && !document.wasDiscarded && location.href !== ROOT) history.replaceState(history.state, '', ROOT);
 
 // ---------- in che ordine si vedono le scarpe. Il catalogo va dalla piu' importante alla meno importante; quelle di quest'estate (le due TOKYO2) stanno sempre in fondo e non aprono mai il sito
 const LATE = PRODUCTS.filter((p) => p.status === 'summer'), TOP = PRODUCTS.filter((p) => !LATE.includes(p)), but = (L, p) => L.filter((x) => x !== p), shuffle = (L) => { const c = [...L]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
@@ -39,20 +41,20 @@ const cast = (() => { if (wish?.length === 5) return wish; const late = but(LATE
 const HOLD = [2.45, 0.75, 0.55, 0.75, 0.65], GAP = 0.5, EDGE = (k) => (k ? GAP / 2 : 0), LEN = HOLD.map((h, k) => h + EDGE(k) + (k < 4 ? GAP / 2 : 0)), FROM = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOT = FROM.at(-1) + LEN.at(-1);
 const [prb, zf, ...raw] = await Promise.all(['prb', 'zellerfeld', ...ORDER.map((p) => p.id)].map(markSvg)), marks = raw.map((svg) => { const v = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/); return { svg, ar: (v[2] / v[3]).toFixed(3) }; });
 // il colore di ogni scarpa: quello di partenza (CERNITA, riga COLORE) finche' non se ne sceglie un altro dalla scheda. La scelta vale ovunque compaia, finche' non la si cambia, e regge anche se si ricarica la pagina
-const tone = { ...history.state?.tone }, hue = (p) => (colorName(tone[p.id]) ? tone[p.id] : p.color);
-const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast, tone }, ''); note(); addEventListener('hashchange', note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
+const tone = { ...history.state?.tone }, hue = (p) => (colorName(tone[p.id]) ? tone[p.id] : p.color), inWords = (p, c) => `${p.name}, ${madeAs(p)}, ${colorName(c)}`; // inWords = la foto, a parole
+const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast, tone }, ''); note(); route.on(note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
 
-const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="#/s/${s}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
+const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="${path.part(s)}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
 app.innerHTML = `
-<header class="top"><a class="logo" href="#/" aria-label="PRB, ${t('home')}">${prb}</a>
+<header class="top"><a class="logo" href="${path.home}" aria-label="PRB, ${t('home')}">${prb}</a>
   <button type="button" class="mb" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
   <nav class="nav" id="nav" aria-label="${t('menu')}">${NAV}</nav>
   <button type="button" class="sh" data-share aria-label="${t('share')} ${t('shareThis')}">${shareIcon}</button>
-  <a class="x" href="#/s/collection" data-x aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></header>
+  <a class="x" href="${path.part('collection')}" data-x aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></header>
 <main id="main" tabindex="-1">
 <div id="home">
   <section class="open" id="s-collection" aria-labelledby="h1"><div class="open-in">
-    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub', { n: COUNT })}</p><a class="btn" href="#/s/collection"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, hue(first), { lazy: false })}</div>`}</div>
+    <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub', { n: COUNT })}</p><a class="btn" href="${path.part('collection')}"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, hue(first), { lazy: false })}</div>`}</div>
     ${ringHtml(ORDER, marks, gl() ? null : (p) => still(p.id, hue(p)))}</div></section>
   <section class="story" aria-label="PRB"><div class="story-in">${COPY.manifesto.map((m) => `<article class="st"><h2>${m.t}</h2><p>${m.x}</p></article>`).join('')}</div></section>
 </div>
@@ -67,7 +69,7 @@ app.innerHTML = `
   </div>
 </div>
 </main>
-<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="#/shoe/${p.id}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
+<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
 function gl() { return (gl.ok ??= hasWebGL()); }
 document.documentElement.classList.toggle('no-gl', !gl());
 
@@ -168,9 +170,9 @@ function dims(a) { const b = a.mesh.geometry.boundingBox; if (!b) return; const 
 // "Next one": al centro la prossima in ordine di importanza, a destra quella dopo ancora, a sinistra quella prima. Le TOKYO2 dalla parte opposta
 const others = (p) => { const i = TOP.indexOf(p), m = i < 0 ? TOP : [...TOP.slice(i + 1), ...TOP.slice(0, i)]; return [...m.slice(0, 3), ...but(LATE, p), ...m.slice(3)]; };
 function sheetHtml(p) {
-  return `<article class="d"><section class="d-top"><button type="button" class="d-drag" data-drag aria-label="${t('drag')}"></button><button type="button" class="d-r" data-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500a8 8 0 1 0 2.600-5.900M3.600 2.600v5h5"/></svg><span>${t('reset')}<span class="sr"> ${t('resetX')}</span></span></button>${gl() ? '' : still(p.id, hue(p), { lazy: false, alt: `${p.name}, ${colorName(hue(p))}` })}
+  return `<article class="d"><section class="d-top"><button type="button" class="d-drag" data-drag aria-label="${t('drag')}"></button><button type="button" class="d-r" data-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500a8 8 0 1 0 2.600-5.900M3.600 2.600v5h5"/></svg><span>${t('reset')}<span class="sr"> ${t('resetX')}</span></span></button>${gl() ? '' : still(p.id, hue(p), { lazy: false, alt: inWords(p, hue(p)) })}
     <div class="d-c"><label><span>${t('layers')}</span><input type="range" min="0" max="100" value="100" data-layer></label></div>
-    <div class="d-i"><div class="d-a"><a class="d-bk" href="#/s/collection" data-x>${t('all')}</a><h1 data-focus>${p.name}</h1><p class="d-tag">${p.tag}</p>${[p.text].flat().map((x) => `<p class="d-x">${x}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
+    <div class="d-i"><div class="d-a"><a class="d-bk" href="${path.part('collection')}" data-x>${t('all')}</a><h1 data-focus>${p.name}<span class="sr">, ${madeAs(p)}</span></h1><p class="d-tag">${p.tag}</p>${[p.text].flat().map((x) => `<p class="d-x">${x}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
     ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
     <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><h2>${t('upClose')}</h2><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
     ${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)], hue)}</article>`;
@@ -197,16 +199,19 @@ function atSheet(y) {
 let inkOn = 0, hold = false, mounted = null; const wordOf = (id) => stage.setWord(id, 'sheet').then(() => { stage.zoom = 1; stage.sizeWord(); gsap.killTweensOf(stage.u.uW); stage.u.uW.value = 0; inkOn = 1; }), printWord = (id, dur) => wordOf(id).then(() => gsap.to(stage.u.uW, { value: 1, duration: dur, ease: 'power2.inOut' }));
 
 // ---------- cambi di pagina. Scheda: la scarpa viene avanti, il resto sparisce, poi arrivano le informazioni
-let turn = 0, clicked = null, picked = null, row = null; document.addEventListener('click', (e) => { const x = e.target.closest?.('[data-x]'); if (x && inApp) { e.preventDefault(); history.back(); return; } clicked = e.target.closest?.('a[href^="#"]')?.getAttribute('href') ?? null; picked = e.target.closest?.('.rw-i a') ?? null; }); let inApp = false;
+let turn = 0, clicked = null, picked = null, row = null; document.addEventListener('click', (e) => {
+  const x = e.target.closest?.('[data-x]'), a = e.target.closest?.('a[href]'); if (x && inApp) { e.preventDefault(); history.back(); return; } if (a?.matches('.skip')) { e.preventDefault(); focusOn($('#main')); return; }
+  clicked = picked = null; if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !route.ours(a)) return; e.preventDefault(); clicked = a.href; picked = a.matches('.rw-i a') ? a : null; route.visit(a.href); // con Ctrl o il tasto centrale si apre una scheda nuova, come ovunque
+}); let inApp = false;
 const wait = (s) => new Promise((r) => (calm.on ? r() : gsap.delayedCall(s, r))), hide = (el) => (el && !calm.on ? gsap.to(el, { autoAlpha: 0, duration: 0.26, ease: 'power2.in' }).then() : Promise.resolve()), toY = (y) => { scrollTo(0, y); lenis?.resize(); lenis?.scrollTo(y, { immediate: true, force: true }); lastY = y; };
 async function show(to, from) {
-  menu(false); closeBox(); const toHome = to.name === 'home', link = clicked === location.hash; clicked = null; if (to.open && from?.key === to.key) return opened(to.open); if (toHome && from?.name === 'home') return jump(to.section); if (from?.name === 'home') homeY = scrollY; if (toHome && to.section && (link || !from)) aim(to.section); else goal = null;
+  menu(false); closeBox(); const toHome = to.name === 'home', link = clicked === location.href; clicked = null; if (to.open && from?.key === to.key) return opened(to.open); if (toHome && from?.name === 'home') return jump(to.section); if (from?.name === 'home') homeY = scrollY; if (toHome && to.section && (link || !from)) aim(to.section); else goal = null;
   if (from) stage?.passed(); const my = ++turn, p = to.name === 'shoe' ? byId(to.id) : null, out = !from ? null : from.name === 'home' ? home : page, i = ORDER.indexOf(p), stop = () => my !== turn; inApp = !!p && (from?.name === 'home' || (from?.name === 'shoe' && inApp && !link)); if (from?.name === 'shoe' && p) inApp = false;
   document.body.classList.add('moving'); if (cad && !toHome) { cadOff(); cad.pop = 0; } if (ring) { ring.on = false; cx.classList.remove('on'); } 
   // scelta da "Next one": la foto resta dov'e' finche' la scarpa vera non e' pronta a prenderne il posto
-  let pick = stage && p && !calm.on && picked?.isConnected && picked.hash === '#/shoe/' + p.id ? picked : null; picked = null; if (pick) { pick.classList.add('me'); pick.closest('.rw').classList.add('go'); await Promise.race([stage.load(A[i], 'lo'), wait(1.5)]).catch(() => {}); if (stop()) return; if (A[i].ready) row.still = true; else pick = null; }
+  let pick = stage && p && !calm.on && picked?.isConnected && picked.pathname === path.shoe(p.id) ? picked : null; picked = null; if (pick) { pick.classList.add('me'); pick.closest('.rw').classList.add('go'); await Promise.race([stage.load(A[i], 'lo'), wait(1.5)]).catch(() => {}); if (stop()) return; if (A[i].ready) row.still = true; else pick = null; }
   back?.kill(); back = null; const fly = p && stage ? flight(p, from, pick) : null; if (out) { hide(rest); hide($('.foot')); } await hide(out); if (stop()) return;
-  row?.end(); row = null; below = false; words(0, -1); gsap.killTweensOf([rest, '.foot']); gsap.set([home, page, rest, '.foot'], { clearProps: 'all' }); home.hidden = !toHome; page.hidden = toHome; rest.hidden = !toHome && !p; document.body.dataset.page = to.name; document.body.classList.remove('under'); mounted = p; if (!p) parked = null; page.innerHTML = p ? sheetHtml(p) : toHome ? '' : `<div class="paper">${to.name === 'legal' ? legalPage(to.id) : `<article class="legal"><h1 data-focus>${t('notFoundT')}</h1><p class="lead">${t('notFoundX')}</p><p><a class="btn" href="#/"><span>${t('goHome')}</span></a></p></article>`}</div>`;
+  row?.end(); row = null; below = false; words(0, -1); gsap.killTweensOf([rest, '.foot']); gsap.set([home, page, rest, '.foot'], { clearProps: 'all' }); home.hidden = !toHome; page.hidden = toHome; rest.hidden = !toHome && !p; document.body.dataset.page = to.name; document.body.classList.remove('under'); mounted = p; if (!p) parked = null; page.innerHTML = p ? sheetHtml(p) : toHome ? '' : `<div class="paper">${to.name === 'legal' ? legalPage(to.id) : `<article class="legal"><h1 data-focus>${t('notFoundT')}</h1><p class="lead">${t('notFoundX')}</p><p><a class="btn" href="${path.home}"><span>${t('goHome')}</span></a></p></article>`}</div>`;
   if (!rest.hidden) measure(); lenis?.resize(); toY(!toHome ? 0 : to.section && (link || !from) ? sectionY(to.section) : from ? homeY : scrollY); drag.wx = drag.wy = 0; if (stage) A.forEach((o) => (o.turn.to = 0)); layer = 2;
   if (stage) { if (toHome) { inkOn = 0; A.forEach((a, k) => { if (k !== ring.index && scrollY < M.xa) a.print = -0.05; a.cut = a.tCut = -0.05; a.soft = 0; }); parked = null; if (scrollY >= M.T) stage.u.uInk.value = 0; stage.setWord('prb', 'hero').then(() => (stage.u.uW.value = intro ? 1 : 0)); mode = 'home'; } else if (!p) { mode = 'paper'; A.forEach((a) => (a.tDim = 1)); inkOn = 0; } }
   const inn = toHome ? home : page; reels?.disconnect(); reels = watchReels(); if (p) wireSheet(p); const info = p ? $$('.d-c, .d-bk, .d-a h1, .d-tag, .d-x, .sw, .buy > *', page) : []; if (!calm.on) p ? gsap.set(info, { opacity: 0 }) /* non nascosti: il titolo deve poter prendere il fuoco */ : from && gsap.from([inn, rest], { opacity: 0, duration: 0.4, clearProps: 'all' });
@@ -215,7 +220,7 @@ async function show(to, from) {
 }
 // link condiviso di un reel o di una foto: la pagina e' quella giusta, qui ci si sposta su quel riquadro e lo si apre a tutto schermo. Se intanto e' stato tolto dal sito resta la pagina
 async function opened(name) {
-  history.replaceState(history.state, '', location.hash.split('/').slice(0, 3).join('/')); const my = turn; await curtain; if (my !== turn) return; const card = $$('.card').find((c) => c.dataset.m === name && !c.closest('[hidden]')); if (card) { reveal(card); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (my === turn) zoom(card); }
+  const { name: at, id, section } = route.now; history.replaceState(history.state, '', at === 'shoe' ? path.shoe(id) : path.part(section)); const my = turn; await curtain; if (my !== turn) return; const card = $$('.card').find((c) => c.dataset.m === name && !c.closest('[hidden]')); if (card) { reveal(card); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (my === turn) zoom(card); }
 }
 let raised; const curtain = new Promise((r) => (raised = r)); // il sipario del caricamento si e' aperto
 // Il volo: un movimento solo. La scarpa resta dove l'hai toccata (carosello o foto di "Next one") mentre il resto sfuma, poi scivola al suo posto.
@@ -245,7 +250,7 @@ let reels = null, grid = null; function wireSheet(p) { seatSw(); grid = new Grid
   const list = others(p), warm = (k) => stage?.load(A[ORDER.indexOf(list[(k + list.length) % list.length])], 'lo'); row = new Row($('.rw', page), list, (k) => { warm(k); warm(k + 1); warm(k - 1); }); // modelli pronti prima del clic: quello al centro e i due vicini
   const a = stage && A[ORDER.indexOf(p)], L = $('[data-layer]', page), D = $('[data-drag]', page); D.addEventListener('touchmove', (e) => { if (e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false }); D.addEventListener('click', (e) => { if (!e.detail || drag.far <= drag.slip) nudge(0, Math.PI / 4); }); $('[data-reset]', page).addEventListener('click', straight);
   D.addEventListener('keydown', (e) => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (d) { e.preventDefault(); nudge(d[0] * 0.26, d[1] * 0.26); } }); L.addEventListener('input', () => { layer = +L.value >= 100 ? 2 : -0.02 + (+L.value / 100) * 1.04; if (a) { a.print = a.tPrint = Math.min(layer, 1.03); } });
-  $$('.sw input', page).forEach((i) => i.addEventListener('change', () => { const c = tone[p.id] = i.value; note(); $('[data-colname]', page).textContent = colorName(c); if (a) stage.paint(a, c, calm.on ? null : gsap, 1.25); $$(`[data-still="${p.id}"]`).forEach((m) => { m.src = asset(`media/row/${p.id}-${c}.webp`); if (m.alt) m.alt = `${p.name}, ${colorName(c)}`; }); /* senza 3D le scarpe sono foto */ }));
+  $$('.sw input', page).forEach((i) => i.addEventListener('change', () => { const c = tone[p.id] = i.value; note(); $('[data-colname]', page).textContent = colorName(c); if (a) stage.paint(a, c, calm.on ? null : gsap, 1.25); $$(`[data-still="${p.id}"]`).forEach((m) => { m.src = asset(`media/row/${p.id}-${c}.webp`); if (m.alt) m.alt = inWords(p, c); }); /* senza 3D le scarpe sono foto */ }));
 }
 // tasto Reset: la scarpa torna com'era quando si e' aperta la scheda, dalla parte piu' corta
 let back = null; function straight() {

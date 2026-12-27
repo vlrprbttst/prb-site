@@ -4,6 +4,9 @@ import { LINKS } from './owner.js';
 import { PRODUCTS, byId, isLive, COLORS, COUNT, MEDIA, STRIPS } from './data.js';
 import { LEGAL } from './legal.js';
 import { asset } from './shoe.js';
+import { BASE, path } from './root.js';
+import { SITE } from './owner.js';
+import { titleOf } from './seo.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,21 +19,32 @@ export const calm = { get on() { return mq.matches; }, watch(f) { calmSubs.add(f
 const setCalm = () => { document.documentElement.classList.toggle('calm', mq.matches); playReels(); calmSubs.forEach((f) => f(mq.matches)); };
 export const isTouch = matchMedia('(hover: none)').matches;
 
-// ---------- rotte: #/  #/shoe/ja1pur  #/legal/privacy  #/s/faq. Con un reel o una foto da aprire subito (link condiviso): #/shoe/ja1pur/nome  #/s/motion/nome
-export function parse(h = location.hash) {
-  const [, a = '', b = '', open = ''] = h.replace(/^#/, '').split('/');
-  if (!a) return { name: 'home', key: 'home' };
+// l'indirizzo cambia senza ricaricare: icona e manifest dell'app non devono seguirlo, se no il browser li cerca nella cartella della scarpa
+$$('link[rel~="icon"], link[rel="manifest"], link[rel="apple-touch-icon"]').forEach((l) => { l.href = l.href; });
+
+// ---------- in che pagina siamo. Gli indirizzi stanno in root.js; quelli di prima (#/shoe/ja1pur) si aprono lo stesso e diventano quelli nuovi
+export function parse() {
+  const id = location.pathname.slice(BASE.length).split('/')[0], [, a = '', b = '', open = ''] = location.hash.split('/');
   if (a === 'shoe' && byId(b)) return { name: 'shoe', id: b, key: 'shoe/' + b, open };
   if (a === 'legal' && LEGAL[b]) return { name: 'legal', id: b, key: 'legal/' + b };
   if (a === 's' && b) return { name: 'home', section: b, key: 'home', open };
-  return { name: '404', key: '404' };
+  if (byId(id)) return { name: 'shoe', id, key: 'shoe/' + id, open: a };
+  return !a && (!id || id === 'index.html') ? { name: 'home', key: 'home' } : { name: '404', key: '404' };
 }
-const routeSubs = new Set(); let current = null;
-export const route = { get now() { return current; }, on(f) { routeSubs.add(f); }, start() { fire(); } };
-function fire() { const to = parse(), from = current; if (from && to.key === from.key && to.section === from.section && !to.open) return; current = to; const p = to.id && byId(to.id); document.title = p ? `${p.name} · PRB` : to.name === 'legal' ? `${LEGAL[to.id].title} · PRB` : to.name === '404' ? `${t('notFoundM')} · PRB` : t('metaTitle'); routeSubs.forEach((f) => f(to, from)); }
-addEventListener('hashchange', () => fire());
-// stesso indirizzo cliccato due volte: la pagina si muove lo stesso
-document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#/s/"], a[href="#/"]'); if (a && a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); const to = parse(); routeSubs.forEach((f) => f(to, current)); } });
+const routeSubs = new Set(), tell = (to, from) => routeSubs.forEach((f) => f(to, from)); let current = null;
+export const route = {
+  get now() { return current; }, on(f) { routeSubs.add(f); }, start() { fire(); },
+  // un link del sito, da aprire senza ricaricare la pagina
+  ours: (a) => !a.target && a.origin === location.origin && (!a.hash || a.hash.startsWith('#/')) && (a.pathname === BASE || !!byId(a.pathname.slice(BASE.length, -1))),
+  visit(href) { if (href !== location.href) { history.pushState(null, '', href); fire(); } else if (current.name === 'home') tell(parse(), current); }, // stesso indirizzo cliccato due volte: la pagina si muove lo stesso
+};
+function fire() {
+  const to = parse(), from = current; if (to.name === 'shoe' && location.pathname !== path.shoe(to.id)) history.replaceState(history.state, '', path.shoe(to.id) + (to.open ? '#/' + to.open : ''));
+  if (from && to.key === from.key && to.section === from.section && !to.open) return; current = to;
+  document.title = titleOf(to, to.name === 'shoe' ? byId(to.id) : LEGAL[to.id]); $('link[rel=canonical]')?.setAttribute('href', SITE + (to.name === 'shoe' ? to.id + '/' : '')); // il menu "Condividi" dei telefoni legge questo
+  tell(to, from);
+}
+addEventListener('popstate', () => fire());
 export const focusOn = (el) => { if (!el) return; if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); };
 // Nessuno ha ancora toccato la pagina (aperta da un link condiviso). In questo caso il fuoco va su un contenitore: su un tasto il browser disegnerebbe il bordo della tastiera anche a chi usa il dito
 export const untouched = () => navigator.userActivation?.hasBeenActive === false;
@@ -68,8 +82,8 @@ export function watchReels(root = document) {
   const io = new IntersectionObserver((es) => { es.forEach(({ target: v, isIntersecting }) => { if (isIntersecting) v.dataset.in = 1; else delete v.dataset.in; }); playReels(); }, { threshold: 0.35 });
   $$('video[data-reel]', root).forEach((v) => { io.observe(v); if (!v.poster) near.observe(v); }); return { disconnect() { io.disconnect(); near.disconnect(); } };
 }
-export const legalPage = (id) => `<article class="legal"><nav class="legal-n" aria-label="${t('legal')}, pages">${Object.keys(LEGAL).map((k) => `<a href="#/legal/${k}" ${k === id ? 'aria-current="page"' : ''}>${LEGAL[k].title}</a>`).join('')}</nav><h1 data-focus>${LEGAL[id].title}</h1>${LEGAL[id].html()}</article>`;
-export const legalLinks = () => Object.keys(LEGAL).map((k) => `<a href="#/legal/${k}">${LEGAL[k].title}</a>`).join('');
+export const legalPage = (id) => `<article class="legal"><nav class="legal-n" aria-label="${t('legal')}, pages">${Object.keys(LEGAL).map((k) => `<a href="${path.legal(k)}" ${k === id ? 'aria-current="page"' : ''}>${LEGAL[k].title}</a>`).join('')}</nav><h1 data-focus>${LEGAL[id].title}</h1>${LEGAL[id].html()}</article>`;
+export const legalLinks = () => Object.keys(LEGAL).map((k) => `<a href="${path.legal(k)}">${LEGAL[k].title}</a>`).join('');
 // i due social: logo grande e nome del profilo
 const HANDLE = '@prb.footwear', ICON = {
   Instagram: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.600"/><circle cx="12" cy="12" r="4.800"/><circle cx="17.600" cy="6.400" r="1.300" fill="currentColor" stroke="none"/></svg>',
@@ -77,9 +91,9 @@ const HANDLE = '@prb.footwear', ICON = {
 };
 export const socials = () => `<ul class="so">${[['Instagram', LINKS.instagram], ['TikTok', LINKS.tiktok]].map(([n, h]) => `<li><a href="${h}" target="_blank" rel="noopener noreferrer">${ICON[n]}<span><span class="sr">${n} </span>${HANDLE}<span class="sr"> ${t('extLink')}</span></span></a></li>`).join('')}</ul>`;
 // Testo spezzato per le animazioni: chi usa uno screen reader sente la frase intera.
-export function split(el) { const s = el.textContent.trim(); el.innerHTML = `<span class="sr">${s}</span><span aria-hidden="true" class="sp">${s.split(' ').map((w) => `<span class="w"><i>${w}</i></span>`).join(' ')}</span>`; return $$('i', el); }
+export function split(el) { const s = el.textContent.trim(); el.setAttribute('aria-label', s); el.innerHTML = `<span aria-hidden="true" class="sp">${s.split(' ').map((w) => `<span class="w"><i>${w}</i></span>`).join(' ')}</span>`; return $$('i', el); }
 export const links = LINKS;
-export { PRODUCTS, STRIPS, MEDIA, COUNT, byId, isLive, asset };
+export { PRODUCTS, STRIPS, MEDIA, COUNT, byId, isLive, asset, path };
 
 // ---------- avvio
 export function boot() {

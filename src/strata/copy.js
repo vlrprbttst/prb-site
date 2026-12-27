@@ -1,7 +1,12 @@
 // Tutti i testi del sito, solo in inglese.
 export const COPY = {
   bio: 'Footwear for your future self.',
-  metaTitle: 'PRB, 3D printed footwear',
+  // titoli e descrizioni per Google e per la scheda del browser: li compone seo.js
+  metaTitle: 'PRB Footwear | 3D Printed Shoes, Sneakers and Slides',
+  metaText: '{n} 3D printed shoes designed in Italy{kinds}. One piece, no seams, printed when you order and shipped by Zellerfeld.',
+  metaShoe: '{name} | 3D Printed {kind} by PRB Footwear',
+  metaShoeText: '{name} by PRB Footwear: 3D printed {kind}, made in one piece. {tag} {end}',
+  kind: '3D printed {kind}',
 
   skip: 'Skip to content',
   menu: 'Menu',
@@ -22,6 +27,8 @@ export const COPY = {
   summerNote: 'Out this summer. The exact day lands on Instagram first.',
   follow: 'Get notified on Instagram',
   color: 'Colour',
+  colors: { black: 'Black', oat: 'Oat', stone: 'Stone', yellow: 'Yellow', lilac: 'Lilac' },
+  numbers: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'],
   open: 'Open',
   viewer: 'Full screen',
   before: 'Previous one',
@@ -42,7 +49,7 @@ export const COPY = {
   noWebgl: 'Your browser can’t show 3D. You can still see the shoes, standing still.',
   printedWith: 'Printed with',
   otherShoe: 'Next one',
-  heroSub: '{n} models. One piece each. Printed when you order.',
+  heroSub: '{n} 3D printed shoes. One piece each. Made when you order.',
   see: 'See the collection',
   layers: 'Layers',
   all: 'All models',

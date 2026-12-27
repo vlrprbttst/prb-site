@@ -6,6 +6,7 @@ export const OWNER = {
   hosting: 'GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)',
   updated: '27 December 2026', // data delle pagine legali
 };
+export const SITE = 'https://prbfootwear.com/'; // l'indirizzo pubblico: titoli, anteprime e mappa per Google partono da qui
 export const LINKS = {
   instagram: 'https://www.instagram.com/prb.footwear/',
   tiktok: 'https://www.tiktok.com/@prb.footwear',

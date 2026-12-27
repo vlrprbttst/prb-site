@@ -1,6 +1,6 @@
 # Sito PRB
 
-Il sito è **Strata**: nero, bianco e grana, solo in inglese. Una pagina sola, più una scheda a tutto schermo per ogni scarpa.
+Il sito è **Strata**: nero, bianco e grana, solo in inglese. Una pagina sola, più una scheda a tutto schermo per ogni scarpa, ognuna con il suo indirizzo (`/ja1pur/`).
 
 Da parte resta **Gomma** (`v3`), ferma: serve solo come riferimento per idee da riprendere. La terza versione, Infinito, e la prima Strata a colori sono nella storia di git.
 
@@ -13,13 +13,13 @@ Doppio clic su `APRI SITO.bat`. Tieni aperta la finestra nera mentre lo guardi. 
 1. **Chi gestisce il sito**: oggi compaiono solo "PRB" e l'email (`src/strata/owner.js`), perché il progetto non guadagna niente. Quando inizierà a guadagnare, la legge vuole nome, indirizzo e partita IVA.
 2. **Testi legali**: privacy, cookie e note legali (`src/strata/legal.js`) sono scritti sul funzionamento reale del sito. Falli rileggere a un professionista.
 3. **Accessibilità**: controllata il 27/12/2026, i risultati sono nella pagina "Accessibility" (`src/strata/legal.js`). Mancano lettori di schermo, telefoni veri, Safari e Firefox: quando li provi, aggiorna quella riga.
-4. **Google**: ora il sito chiede di non essere mostrato. Per farlo trovare togli la riga `noindex` da `index.html` e svuota `public/robots.txt`.
+4. **Google**: dal 27/12/2026 il sito si fa trovare (vedi "Google" più sotto). Fuori da Google restano Gomma, le paginette dei link condivisi e la pagina d'errore.
 5. **Hosting**: se non usi GitHub Pages, cambia la riga `hosting` in `src/strata/owner.js`. Serve un indirizzo `https`, se no il sito non si installa come app. Le regole di GitHub Pages non ammettono negozi online: il sito è una vetrina e la vendita avviene su Zellerfeld, ma se GitHub protesta va spostato altrove. Il dominio resta tuo e l'indirizzo non cambia.
    - **Dominio**: `prbfootwear.com`, collegato il 27/12/2026. Sta solo nelle impostazioni di questo progetto (Settings, Pages, Custom domain). Mai su un progetto che si chiama come l'account: varrebbe per tutti i siti dell'account, che tornerebbero sotto lo stesso indirizzo. GitHub scrive il dominio in un file `CNAME`, che `tools/aggiorna.mjs` conserva a ogni pubblicazione.
    - **Righe DNS** (Namecheap, Advanced DNS): quattro `A` e quattro `AAAA` su `@` con gli indirizzi di GitHub Pages, un `CNAME` su `www` verso l'indirizzo GitHub dell'account. Nessun'altra riga `A`, `AAAA` o di redirect su `@`: una sola in più e GitHub non rinnova il certificato https.
    - **Non salvare niente dal sito di GitHub**, nemmeno il dominio, se prima non accendi "Keep my email addresses private" (GitHub, Settings, Emails): GitHub firma la modifica col nome e la mail dell'account, visibili a tutti. Il dominio si cambia dal file `CNAME` del ramo `gh-pages`, che il computer firma in modo anonimo.
    - **App installate dall'indirizzo vecchio**: vanno reinstallate dal dominio.
-6. **Anteprima del link**: il dominio sta anche nella riga `og:image` di `index.html`. Da lì lo prendono le anteprime dei link condivisi: se un giorno cambia, va cambiato anche lì.
+6. **Se cambia il dominio**: va cambiato anche nella riga `SITE` di `src/strata/owner.js`. Da lì lo prendono Google e le anteprime dei link condivisi.
 7. **Gomma**: dopo `npm run build` cancella `dist/v3` prima di caricare. È solo un riferimento per te.
 
 ## Cambiare contenuti, prezzi e scarpe
@@ -40,6 +40,16 @@ Il programma è `tools/aggiorna.mjs`. Con `--controlla` dice che cosa cambierebb
 
 **Scarpa nuova**: copia `CERNITA/_NUOVA SCARPA` e segui le istruzioni lì dentro. `tools/nuova-scarpa.mjs` prepara modello, logo e foto. Restano a mano due rifiniture facoltative: le tre inquadrature dei dettagli (`views` in `tech.json`) e la maglia per il passo Design (`tools/build-design.mjs`, poi `"cage": true`). Senza la maglia la scarpa non esce nel passo Design, negli altri sì.
 
+## Google
+
+Google non vede il 3D e non segue gli indirizzi col cancelletto. Per questo ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scritti dentro. Chi apre il sito non se ne accorge: appena parte, quel testo lascia il posto alla scheda in 3D, che dice le stesse cose. Lo legge anche chi ha JavaScript spento.
+
+- `tools/pagine.mjs` scrive tutto a ogni compilazione: le pagine, `sitemap.xml` e `robots.txt`. Una scarpa nuova o un prezzo cambiato in `CERNITA` arrivano a Google da soli.
+- Titoli e descrizioni si compongono in `src/strata/seo.js` con le frasi di `src/strata/copy.js`. La riga `TIPO` di `SCHEDA.txt` (sneakers, slides, sandals) finisce nel titolo.
+- Il prezzo per Google c'è solo sulle scarpe in vendita. Niente voti o recensioni: non ce ne sono, e inventarli fa togliere il sito dai risultati.
+- `media/shop`: la scarpa su fondo chiaro, in tre formati. La usa Google accanto al risultato, sul sito non si vede. La disegna `tools/condividi.mjs`.
+- `src/strata/pages.json`: quando è cambiata davvero ogni pagina. Lo aggiorna la compilazione.
+
 ## L'app
 
 Il sito si installa come app: su Android e su computer da Chrome o Edge ("Installa app"), su iPhone da Condividi, "Aggiungi a schermata Home". Si apre a schermo intero, con la sua icona, anche senza connessione. Un aggiornamento del sito arriva da solo.
@@ -54,7 +64,7 @@ Il sito si installa come app: su Android e su computer da Chrome o Edge ("Instal
 
 È un'icona, accanto alla X in ogni scheda e accanto a Close quando un reel o una foto è a tutto schermo. Sul telefono apre il menu di condivisione del telefono, sul computer copia il link. Non carica niente di altri siti.
 
-- Ogni scarpa, reel e foto ha il suo indirizzo: `/ja1pur/`, `/r/nome/`. Chi lo riceve vede titolo e immagine giusti in chat, poi finisce sul sito nel punto giusto, con il reel già aperto.
+- Una scarpa manda la sua pagina, `/ja1pur/`. Un reel o una foto manda `/r/nome/`: chi lo riceve vede titolo e immagine giusti in chat, poi finisce sul sito nel punto giusto, con il reel già aperto.
 - Su Android il menu mostra l'icona che Chrome ha già in memoria per quell'indirizzo. Sotto l'indirizzo GitHub dell'account, chi aveva aperto anche un altro sito dello stesso account poteva vedere l'icona di quello. Con un dominio solo per questo sito non succede.
 - Le paginette e le immagini le crea `tools/condividi.mjs` a ogni compilazione, da sole. Un reel tolto dal sito perde anche il suo link.
 
@@ -70,7 +80,7 @@ npm run build    crea la cartella dist, quella da mettere online
 
 ## Com'è fatto
 
-- `src/strata/copy.js`: i testi del sito. Quelli delle scarpe arrivano da `CERNITA`, passando per `content.json` e `data.js`. `owner.js` e `legal.js`: pagine legali.
+- `src/strata/copy.js`: i testi del sito. Quelli delle scarpe arrivano da `CERNITA`, passando per `content.json` e `data.js`. `owner.js` e `legal.js`: pagine legali. `root.js`: gli indirizzi delle pagine.
 - `src/strata/main.js`: scene, scorrimento, transizioni. `stage.js`: palco 3D. `ring.js`: carosello. `loader.js`: caricamento. `shoe.js`: materiale della schiuma. `strips.js`: strisce di reel che scorrono. `grid.js`: le righe di "Up close". `box.js`: reel e foto a tutto schermo, con avanti e indietro. `cad.js` e `quads.js`: la finestra di disegno del passo Design. `sizes.js`: le taglie che si scelgono da sole nel passo Measure. `share.js`: il tasto Share. `row.js`: il carosello "Next one"; `row.json` dice dove poggia ogni scarpa nella sua foto.
 - `src/strata/style.css`: grafica.
 - `src/assets/grain.webp`: la grana, presa dalla carta dei poster (`tools/build-grain.mjs`).
@@ -82,4 +92,4 @@ npm run build    crea la cartella dist, quella da mettere online
 
 Nessun carrello, nessun pagamento, nessuna statistica, nessun cookie: per questo non c'è un banner. La copia dell'app contiene solo file del sito, niente su chi lo guarda, ed è spiegata nella pagina "Cookies". Se un giorno aggiungi statistiche o contenuti di altri siti (per esempio un riquadro di Instagram), il banner torna obbligatorio.
 
-Ricaricare la pagina riporta sempre all'inizio e pulisce l'indirizzo. Un link a una scheda (`#/shoe/l4nga`) aperto da fuori funziona normalmente.
+Ricaricare la pagina riporta sempre all'inizio e pulisce l'indirizzo. Un link a una scheda (`/l4nga/`) aperto da fuori funziona normalmente, e anche quelli di prima (`#/shoe/l4nga`).
