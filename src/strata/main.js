@@ -33,7 +33,7 @@ const kept = (() => { try { const s = sessionStorage.getItem('prb-keep'); sessio
 const loader = makeLoader($('.load'), { still: calm.on, quick: !!kept }), app = $('#app');
 
 // ---------- pagina ricaricata: l'indirizzo torna pulito e si riparte dall'inizio. I link (/ja1pur/...) aperti normalmente vanno dove devono.
-// again = l'ha ricaricata la guardia di vite.config.js perche' mancava un file; wasDiscarded = il browser l'aveva messa a dormire. In quei casi si resta dov'eri
+// again = si e' ricaricata da sola: la guardia di vite.config.js perche' mancava un file, o revive() perche' la grafica non tornava; wasDiscarded = il browser l'aveva messa a dormire. In quei casi si resta dov'eri
 if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && !history.state?.again && !document.wasDiscarded && location.pathname + location.search + location.hash !== BASE) history.replaceState(history.state, '', BASE); // BASE = la partenza nella lingua che si sta leggendo
 
 // ---------- in che ordine si vedono le scarpe. Il catalogo va dalla piu' importante alla meno importante; quelle di quest'estate (le due TOKYO2) stanno sempre in fondo e non aprono mai il sito
@@ -323,7 +323,7 @@ function hint(now, dy) { if (dy || at !== tipAt) moved = now; tipAt = at; const 
 // la pagina copre tutto lo schermo? Le sezioni piene attaccate una all'altra contano come una sola: allora la scena 3D sotto non si disegna
 const solidNow = () => { let edge = 0; for (const e of $$('.solid, .foot')) { if (e.closest('[hidden]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.top <= edge + 1 && r.bottom > edge) edge = r.bottom; } return edge >= innerHeight; };
 // la scheda grafica non torna entro 4 secondi (a pagina davanti agli occhi): si riapre la pagina, che senza 3D mostra le foto. Una volta sola, se no girerebbe in tondo
-let dark = 0; const revive = (dt) => { dark = stage.r.getContext().isContextLost() ? dark + dt : 0; if (dark > 4 && performance.getEntriesByType('navigation')[0]?.type !== 'reload') { dark = -1e9; location.reload(); } };
+let dark = 0; const revive = (dt) => { dark = stage.r.getContext().isContextLost() ? dark + dt : 0; if (dark > 4 && performance.getEntriesByType('navigation')[0]?.type !== 'reload') { dark = -1e9; history.replaceState({ ...history.state, again: true }, ''); location.reload(); } };
 const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'); function tick(now) {
   requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; beat = dt; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); point(spot(y)); if (drag.on === null && (drag.wx || drag.wy)) { turnBy(drag.wx * dt, drag.wy * dt); const f = Math.exp(-dt * 3.2); drag.wx *= f; drag.wy *= f; if (Math.hypot(drag.wx, drag.wy) < 0.01) drag.wx = drag.wy = 0; }
   row?.tick(dt); if (!rest.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
