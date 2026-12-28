@@ -1,13 +1,13 @@
 // Le lingue del sito e come si sceglie quella di partenza. Niente DOM: lo usano il sito, tools/pagine.mjs e lo script in testa alle pagine.
-// code = cartella (/es/) e sigla nella tendina. html = <html lang>. num = come si scrive il prezzo. gap = cosa separa due frasi, se non e' uno spazio. Per aggiungerne una: qui, src/strata/lang/<code>.js, lang.js e tools/caratteri.mjs
+// La chiave (ja) e' la cartella nell'indirizzo (/ja/) e il codice che vuole Google. short = la sigla accanto alla bandierina: quella del paese, che la gente riconosce (JP, KR, CN). html = <html lang>. num = come si scrive il prezzo. gap = cosa separa due frasi, se non e' uno spazio. Per aggiungerne una: qui, src/strata/lang/<chiave>.js, lang.js e tools/caratteri.mjs
 export const LANGS = {
-  en: { flag: '🇬🇧', name: 'English', html: 'en', num: 'en-IE', date: 'en-GB' },
-  es: { flag: '🇪🇸', name: 'Español', html: 'es', num: 'es-ES', date: 'es-ES' },
-  fr: { flag: '🇫🇷', name: 'Français', html: 'fr', num: 'fr-FR', date: 'fr-FR' },
-  ja: { flag: '🇯🇵', name: '日本語', html: 'ja', num: 'en-IE', date: 'ja-JP', gap: '' },
-  ko: { flag: '🇰🇷', name: '한국어', html: 'ko', num: 'en-IE', date: 'ko-KR' },
-  zh: { flag: '🇨🇳', name: '中文', html: 'zh-Hans', num: 'en-IE', date: 'zh-CN', gap: '' },
-  ar: { flag: '🇸🇦', name: 'العربية', html: 'ar', num: 'en-IE', date: 'ar-EG-u-nu-latn-ca-gregory', rtl: true },
+  en: { flag: '🇬🇧', short: 'EN', name: 'English', html: 'en', num: 'en-IE', date: 'en-GB' },
+  es: { flag: '🇪🇸', short: 'ES', name: 'Español', html: 'es', num: 'es-ES', date: 'es-ES' },
+  fr: { flag: '🇫🇷', short: 'FR', name: 'Français', html: 'fr', num: 'fr-FR', date: 'fr-FR' },
+  ja: { flag: '🇯🇵', short: 'JP', name: '日本語', html: 'ja', num: 'en-IE', date: 'ja-JP', gap: '' },
+  ko: { flag: '🇰🇷', short: 'KR', name: '한국어', html: 'ko', num: 'en-IE', date: 'ko-KR' },
+  zh: { flag: '🇨🇳', short: 'CN', name: '中文', html: 'zh-Hans', num: 'en-IE', date: 'zh-CN', gap: '' },
+  ar: { flag: '🇸🇦', short: 'AR', name: 'العربية', html: 'ar', num: 'en-IE', date: 'ar-EG-u-nu-latn-ca-gregory', rtl: true },
 };
 export const KEY = 'prb-lang'; // la scelta fatta a mano nella tendina: resta nel browser e vince su tutto
 export const money = (lang, n) => new Intl.NumberFormat(LANGS[lang].num, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(n);

@@ -41,7 +41,7 @@ Il programma è `tools/aggiorna.mjs`. Con `--controlla` dice che cosa cambierebb
 
 ## Le lingue
 
-Inglese, spagnolo, francese, giapponese, coreano, cinese e arabo. Il sito si apre da solo in quella del paese di chi guarda e non chiede niente. Per cambiarla c'è la tendina in alto, bandierina e sigla: resta tutto dov'è (stessa sezione, stesse scarpe, stessi colori) e la scelta vale anche le volte dopo.
+Inglese, spagnolo, francese, giapponese, coreano, cinese e arabo. Il sito si apre da solo in quella del paese di chi guarda e non chiede niente. Per cambiarla c'è la bandierina con la sigla, in alto sul computer e dentro il menu sul telefono: resta tutto dov'è (stessa sezione, stesse scarpe, stessi colori) e la scelta vale anche le volte dopo.
 
 - **Come sceglie**: dal fuso orario del dispositivo. È gratis, non chiede permessi e non manda niente a nessuno. Con una VPN conta l'orologio del dispositivo, non la VPN. I paesi stanno in `src/strata/langs.js`: chi non è in elenco vede l'inglese (Italia, Finlandia, Islanda). Dove si parlano più lingue (Canada, Svizzera, Marocco) decide quella del browser. Taiwan, Hong Kong e Macao restano in inglese, perché lì il cinese si scrive con altri caratteri.
 - **Dove stanno i testi**: l'inglese in `copy.js`, nelle `SCHEDA.txt` e in `legal.js`. Le altre in `src/strata/lang/es.js` e così via: testi del sito, scarpe, descrizioni di foto e video, pagine legali.

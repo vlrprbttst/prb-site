@@ -42,7 +42,7 @@ La schiuma ha tre livelli: righe di stampa inclinate (120° per le scarpe chiuse
 - **Reel**: strisce inclinate da trascinare (mouse, dito, frecce, tastiera), circa 16 video l'una. Scivolano un poco anche con lo scroll. Stessa altezza per tutti, ogni video tiene le sue proporzioni e la stessa pendenza.
 - **Up close**: righe che riempiono la larghezza, foto e video alla stessa altezza, bordi sempre pari. Sul telefono due per riga.
 - **Reel e foto a tutto schermo**: si allargano dal punto toccato. Frecce avanti e indietro senza fine, anche col dito e con la tastiera.
-- **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Sul telefono i colori stanno in alto a destra, sopra alla scarpa. Accanto alla X c'è Share, solo icona (tre punti collegati), senza riquadro. Dopo "Next one" la pagina continua con Process, reel, FAQ e contatti.
+- **Scheda**: la scarpa toccata scivola al centro, tutto il resto sparisce, il logo si stampa dietro, poi entrano le informazioni. Si gira a mano in ogni direzione; il tasto Reset compare solo se l'hai girata. Sul telefono i colori stanno in alto a destra, sopra alla scarpa. Accanto alla X c'è Share, solo icona (tre punti collegati), senza riquadro. La scheda finisce a "Next one": l'ultima schermata è tutta sua, con sotto solo i link legali in piccolo (le pagine su cookie e privacy promettono che si trovano in fondo a ogni pagina). Al sito si torna con la X.
 - Nessun bottone pausa nel menu. Sotto i titoli dei video c'è solo un link "Pause videos": lo chiede la regola di accessibilità sui contenuti che si muovono da soli (WCAG 2.2.2). Se il dispositivo chiede meno movimento, il sito parte fermo.
 
 ## Menu
@@ -57,6 +57,7 @@ Trasparente solo a scroll zero. Appena si scorre prende carta nera e filo sotto.
 ## Voce
 L'inglese è la base, da madrelingua: mai tradotto dall'italiano. Frasi corte, concrete, un po' asciutte.
 - Le altre sei lingue dicono la stessa cosa come la direbbe chi vende scarpe lì, non parola per parola. Tono: "tú" in spagnolo, "vous" in francese, forma cortese in giapponese e coreano, "你" in cinese. Prezzi sempre in euro.
+- La lingua si cambia con bandierina e sigla: in alto sul computer, in fondo al menu aperto sul telefono (nella sua barra pesava troppo). Sigle dei paesi, che la gente riconosce accanto a una bandiera: JP, KR, CN. Negli indirizzi restano i codici delle lingue: /ja/, /ko/, /zh/.
 - "Noi" siamo PRB e disegniamo. Stampa, taglie su misura, spedizione, ristampa e assistenza sono di Zellerfeld, e si dice.
 - Niente frasi da negozio qualunque (cuciture, colla, pezzo unico, "made to move with you") e niente ovvietà. Niente promesse ecologiche, niente superlativi.
 - "3D printed" senza trattino, una volta in ogni descrizione. Nei testi una parola può aprire un'altra scarpa: `[slide](JA1PUR SLIDE)`.

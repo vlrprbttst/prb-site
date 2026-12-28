@@ -53,11 +53,12 @@ const tone = { ...history.state?.tone }, hue = (p) => (colorsOf(p).includes(tone
 const note = () => history.replaceState({ ...history.state, again: undefined, shoe: first.id, cast, tone }, ''); note(); route.on(note); history.scrollRestoration = 'manual'; // si riparte sempre dalla splash; tornando dalla scheda ci pensa homeY
 
 const TABS = ['collection', 'process', 'motion', 'faq', 'contact'], NAV = TABS.map((s) => `<a href="${path.part(s)}">${t(s)}</a>`).join('') + `<i class="off" aria-hidden="true"><span>${TABS.map((s) => `<b>${t(s)}</b>`).join('')}</span></i>`;
+const LAW = legalLinks() + (GA && !CN ? `<button type="button" data-cookies>${t('cookieSet')}</button>` : '');
 app.innerHTML = `
 <header class="top"><a class="logo" href="${path.home}" aria-label="PRB, ${t('home')}">${prb}</a>
-  <button type="button" class="mb" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
-  <nav class="nav" id="nav" aria-label="${t('menu')}">${NAV}</nav>
-  ${tongueHtml()}
+  <button type="button" class="mb" aria-expanded="false" aria-controls="mn">${t('menu')}</button>
+  <div class="mn" id="mn"><nav class="nav" aria-label="${t('menu')}">${NAV}</nav>
+  ${tongueHtml()}</div>
   <button type="button" class="sh" data-share aria-label="${t('shareThis')}">${shareIcon}</button>
   <a class="x" href="${path.part('collection')}" data-x aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></header>
 <main id="main" tabindex="-1">
@@ -66,9 +67,6 @@ app.innerHTML = `
     <div class="hero"><h1 id="h1">${t('bio')}</h1><div class="hero-b"><p>${t('heroSub')}</p><a class="btn" href="${path.part('collection')}"><span>${t('see')}</span></a></div>${gl() ? '' : `<div class="hero-i">${still(first.id, hue(first), { lazy: false })}</div>`}</div>
     ${ringHtml(ORDER, marks, gl() ? null : (p) => still(p.id, hue(p)))}</div></section>
   <section class="story" aria-label="PRB"><div class="story-in">${COPY.manifesto.map((m) => `<article class="st"><h2>${m.t}</h2><p>${m.x}</p></article>`).join('')}</div></section>
-</div>
-<div id="page" hidden></div>
-<div id="rest">
   <section class="proc" id="s-process" aria-labelledby="pr-t"><div class="proc-in">${gl() ? cadHtml(byId(cast[0]).name) + sizesHtml() : ''}<h2 id="pr-t">${t('stepsTitle')}</h2><ol id="steps">${COPY.steps.map((s) => `<li class="ps"><h3>${s.t}</h3><p>${s.x}${s.more ? `<span class="ps-m">${LANGS[LANG].gap ?? ' '}${t(s.more)}</span>` : ''}</p></li>`).join('')}</ol><svg class="dims" aria-hidden="true"><path/><text class="d1"></text><text class="d2"></text><text class="d3">${t('dims')}</text></svg><button type="button" class="go-d"><span>${t('down')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v18M4 13l8 8 8-8"/></svg></button></div></section>
   <div class="solid cut">
     <section class="mo" id="s-motion" aria-labelledby="mo-t"><div class="mo-h"><hgroup><h2 id="mo-t">${t('motionT')}</h2>${madeNote(STRIPS.flat())}</hgroup><div><p>${t('motionX')}</p>${reelsButton()}</div></div>
@@ -77,28 +75,27 @@ app.innerHTML = `
     <section class="co" id="s-contact" aria-labelledby="co-t"><div><h2 id="co-t">${t('contactTitle')}</h2><p>${t('contactText')}</p><p class="co-l">${ext(links.zfHelp, t('zfHelp'))}</p></div>${socials()}</section>
   </div>
 </div>
+<div id="page" hidden></div>
 </main>
-<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${legalLinks()}${GA && !CN ? `<button type="button" data-cookies>${t('cookieSet')}</button>` : ''}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
+<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${LAW}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
 function gl() { return (gl.ok ??= hasWebGL()); }
 document.documentElement.classList.toggle('no-gl', !gl());
 
 // ---------- scena
 gsap.ticker.lagSmoothing(60, 17); // se un fotogramma tarda, le animazioni riprendono da dov'erano invece di saltare avanti
-const stage = gl() ? new Stage($('#gl')) : null, home = $('#home'), page = $('#page'), rest = $('#rest'), bar = $('.top'), cx = $('.cx'), A = stage ? ORDER.map((p) => stage.actor(p.id, hue(p))) : [], ring = stage ? new Ring(cx, stage, ORDER) : null, CI = cast.map((id) => ORDER.findIndex((p) => p.id === id)), cad = stage ? (stage.cad = new Cad(stage)) : null, cadEl = $('.cad'), cadUi = cad ? new CadUi(cadEl, cad, byId(cast[0]).name) : null, sizes = stage ? new Sizes($('.sz')) : null;
+const stage = gl() ? new Stage($('#gl')) : null, home = $('#home'), page = $('#page'), bar = $('.top'), cx = $('.cx'), A = stage ? ORDER.map((p) => stage.actor(p.id, hue(p))) : [], ring = stage ? new Ring(cx, stage, ORDER) : null, CI = cast.map((id) => ORDER.findIndex((p) => p.id === id)), cad = stage ? (stage.cad = new Cad(stage)) : null, cadEl = $('.cad'), cadUi = cad ? new CadUi(cadEl, cad, byId(cast[0]).name) : null, sizes = stage ? new Sizes($('.sz')) : null;
 let M = {}, mode = 'home', cur = null, homeY = 0, layer = 2, intro = false, lenis = null, last = 0, lastY = 0; const drag = { on: null, px: 0, py: 0, wx: 0, wy: 0, t: 0, far: 0, slip: 4 }, mouse = { x: 0, y: 0 };
 ring?.center(ORDER.indexOf(first), true);
 // apertura: 1,1 schermi per passare dalla splash al carosello, mezzo per guardarlo, mezzo per uscirne
 const PHONE = matchMedia('(max-width: 560px), (max-width: 760px) and (min-height: 521px)'), upright = () => stage.tall || PHONE.matches; // telefono in verticale: la scarpa sta sopra al testo, non di fianco
-// Process, reel, FAQ e contatti (#rest) stanno in fondo alla home e in fondo a ogni scheda. Nella scheda il processo aspetta che "Next one" si sia alzato (lead): cosi' il disegno non parte di nascosto
-const topOf = (s) => $(s).getBoundingClientRect().top + scrollY, LEAD = 0.6, places = () => { if (rest.hidden || !M.proc) return; M.cover = topOf('.proc'); M.proc.a = M.cover + M.lead; };
+const topOf = (s) => $(s).getBoundingClientRect().top + scrollY;
 function measure() {
-  const H = stage ? stage.h : innerHeight; M = { ...M, H, bar: bar.offsetHeight }; if (!home.hidden) Object.assign(M, { T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: topOf('.story'), h: $('.story').offsetHeight }, second: Math.min(...[...sts[1].children].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect()[RTL ? 'right' : 'left'] * SIDE; })) * SIDE - 44 * SIDE, low: sts[1].offsetTop + sts[1].offsetHeight + 14, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }); ring?.layout(); row?.layout(); if (rest.hidden) return;
-  M.lead = home.hidden ? H * LEAD : 0; M.proc = { a: 0, h: $('.proc').offsetHeight - M.lead }; places(); strips.forEach((s) => s.measure()); if (!stage) return; /* senza 3D i passi sono un elenco normale */ cadUi.measure(); const R = document.createRange(), tall = upright(), text = () => { stepsEl.classList.add('mis'); /* tutti i passi al loro posto, solo per misurarli */ M.text = pss.map((e) => SIDE * Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect()[RTL ? 'left' : 'right'] * SIDE; }))); M.top = pss.map((e) => stepsEl.offsetTop + e.offsetTop); stepsEl.classList.remove('mis'); };
+  const H = stage ? stage.h : innerHeight; M = { ...M, H, bar: bar.offsetHeight }; if (!home.hidden) Object.assign(M, { T: H * 1.1, xa: H * 1.55, xb: H * 2.05, story: { a: topOf('.story'), h: $('.story').offsetHeight }, second: Math.min(...[...sts[1].children].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect()[RTL ? 'right' : 'left'] * SIDE; })) * SIDE - 44 * SIDE, low: sts[1].offsetTop + sts[1].offsetHeight + 14, hb: $('.hero-b').offsetHeight + parseFloat(getComputedStyle($('.hero')).paddingBottom) }); ring?.layout(); row?.layout(); if (home.hidden) return;
+  M.proc = { a: topOf('.proc'), h: $('.proc').offsetHeight }; strips.forEach((s) => s.measure()); if (!stage) return; /* senza 3D i passi sono un elenco normale */ cadUi.measure(); const R = document.createRange(), tall = upright(), text = () => { stepsEl.classList.add('mis'); /* tutti i passi al loro posto, solo per misurarli */ M.text = pss.map((e) => SIDE * Math.max(...[...e.children].map((x) => { R.selectNodeContents(x); return R.getBoundingClientRect()[RTL ? 'left' : 'right'] * SIDE; }))); M.top = pss.map((e) => stepsEl.offsetTop + e.offsetTop); stepsEl.classList.remove('mis'); };
   // Measure: sotto alla scarpa i quadratini. Se ci sta anche il riquadro "Custom fit" quella frase esce dal testo a sinistra (resta per chi usa uno screen reader), se no resta li'
   const pad = parseFloat(getComputedStyle($('.proc-in')).paddingLeft), fit = (box) => { procEl.classList.toggle('boxed', box); text(); if (sizes) sizes.measure(tall ? { x0: pad, x1: innerWidth - pad, top: M.bar + H * 0.05 + 40, bottom: M.top[2] - 20, min: innerWidth * 0.24, tall, box } : { ...(RTL ? { x0: pad, x1: M.text[2] - 56 } : { x0: M.text[2] + 56, x1: innerWidth - pad }), top: M.bar + 26, bottom: H * 0.89, min: Math.max(130, H * 0.22), tall, box }); };
   fit(!tall && !!sizes); if (!tall && !sizes?.box) fit(false); dimsEl.classList.toggle('nn', !!sizes && !sizes.note); dimsEl.classList.toggle('up', tall);
 }
-new ResizeObserver(places).observe(page);
 // splash: ogni scarpa grande quanto puo' senza finire sotto al menu o sui testi
 const heroPose = () => { const E = stage.extent(A[ring.index], 0.17, -0.66), H = stage.h, W = stage.w; return stage.tall ? { x: 0, y: 0.14, d: 0, z: 0, s: Math.min(1.02, H * 0.34 / E.h), rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 } : (() => { const a = (M.bar ?? 72) - 14, b = H - (M.hb ?? 176) - 14, s = Math.min(1.16, (b - a) * 0.98 / E.h, W * 0.6 / E.w); return { x: 0.26 * SIDE, y: 1 - (a + b) / H - E.cy * s * 2 / H, d: 0, z: 0, s, rx: 0.17, ry: -0.66, rz: 0, sh: 1, lift: 1 }; })(); };
 // manifesto: su desktop la scarpa sta sempre dalla parte opposta al testo
@@ -134,10 +131,6 @@ function words(pr, k) {
   const on = k >= 0 && pr < TOT + 0.2; at = k >= 0 && pr < TOT ? k : -1; procEl.classList.toggle('run', on); pss.forEach((el, j) => el.classList.toggle('on', on && k === j));
   if (k >= 0 && put !== seat0) { put = seat0; row5.forEach(([el, j]) => { const s = SIDE * clamp(j - seat0, -1.2, 1.2); if (el === cadEl || el === sizes?.el) { el.style.transform = `translate3d(${(s * 125).toFixed(2)}vw,0,0)`; return; } /* la finestra di Design e le taglie: niente variabili, se no il browser ricalcola a ogni fotogramma tutto quello che hanno dentro */ el.style.setProperty('--s', s.toFixed(4)); el.style.setProperty('--k', Math.sin(Math.min(1, Math.abs(s)) * Math.PI).toFixed(3)); }); }
   const h = inHold(pr, 2), dm = k === 2 && h > 0.06 && h < 0.98 && Math.abs(seat0 - 2) < 0.002; dimsEl.classList.toggle('on', dm); if (k === 2) dims(A[CI[2]]); // anche mentre sfumano: le misure seguono la scarpa
-}
-// in fondo alla scheda: "Next one" si alza come un sipario e sotto c'e' il processo, lo stesso della home
-function atRest(y) {
-  const pr = Math.max(0, (y - M.proc.a) / ((M.proc.h - M.H) / TOT)), k = stepAt(pr), a = A[CI[k]], P = a.pose, u = stage.u; stage.lead = a.id; if (cad.open && k) cadOff(); process(pr, k); u.uInk.value = 0; u.uRing.value = 0; halo(P.x * stage.w / 2, P.y * stage.h / 2 + stage.h * 0.03, stage.fit * stage.unit * 2.1 * Math.min(1.2, P.s), k ? 0.5 : 0.22); words(pr, k);
 }
 const fine = lite ? 'lo' : 'hi', stepAt = (pr) => { let k = 0; while (k < 4 && pr >= FROM[k + 1]) k++; return k; };
 // ondeggia piano, ma solo per qualche secondo dopo l'ultimo gesto: poi si ferma tutto
@@ -184,19 +177,12 @@ function sheetHtml(p) {
     <div class="d-i"><div class="d-a"><a class="d-bk" href="${path.part('collection')}" data-x>${t('all')}</a><h1 data-focus>${p.name}<span class="sr">, ${madeAs(p)}</span></h1><p class="d-tag">${p.tag.split(/(?<=[.?!]) |(?<=[。？！])/).map((x) => `<span>${x}</span>`).join(/[。？！]/.test(p.tag) ? '' : ' ')}</p>${[p.text].flat().map((x) => `<p class="d-x">${linked(x, path.shoe)}</p>`).join('')}</div><div class="d-b">${swatches(p, hue(p))}${buyBlock(p)}</div></div></section>
     ${p.facts.map((f) => `<section class="d-f"><h2>${f}</h2></section>`).join('')}
     <section class="d-m solid cut" aria-label="${t('upClose')}"><div class="mo-h"><hgroup><h2>${t('upClose')}</h2>${madeNote(p.close)}</hgroup><div>${reelsButton()}</div></div><div class="d-g">${p.close.map(shot).join('')}</div></section>
-    ${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)], hue)}</article>`;
+    <div class="d-e solid">${rowHtml(others(p), (o) => marks[ORDER.indexOf(o)], hue)}<nav class="d-l" aria-label="${t('legal')}">${LAW}</nav></div></article>`;
 }
 const VIEW = { rear: [0.2, -2.5, 0, 1.3], top: [1.24, -0.34, 0, 1.24], sole: [-1.02, 0.42, 0.12, 1.08], side: [0.06, -0.12, 0, 1.62], toe: [0.3, 0.72, 0, 1.4], heel: [0.34, 2.36, 0, 1.5], low: [-0.34, -0.5, 0, 1.4], strap: [0.86, -0.5, 0, 1.75] };
 // scheda: la scarpa riempie lo spazio fra menu e Layers senza toccarli (telefono: come la prima versione, che piaceva)
 const sheetPose = (p = cur) => { const E = stage.extent(A[ORDER.indexOf(p)], 0.18, -0.62), H = stage.h, up = upright(), s = up ? Math.min(1.02, H * 0.31 / E.h) : Math.min(1.24, H * 0.54 / E.h, stage.w * 0.62 / E.w); return { x: 0, y: up ? 0.2 : 0.32 - 72 / H - E.cy * s * 2 / H, d: 0, z: 0, s, rx: 0.18, ry: -0.62, rz: 0, sh: 1, lift: 1 }; };
-let below = false; // si e' gia' sotto a "Next one"
-// fra scheda e processo la scena si cambia mentre la pagina copre tutto lo schermo
-function swap(on) {
-  below = on; cadOff(); cad.pop = 0; words(0, -1); A.forEach((o) => { o.dim = o.tDim = 1; o.print = o.tPrint = o.cut = o.tCut = -0.05; o.soft = 0; }); $$('.d-f', page).forEach((e) => e.classList.remove('on'));
-  if (!on) { const a = A[ORDER.indexOf(cur)]; stage.paint(a, hue(cur)); a.dim = a.tDim = 0; a.print = a.tPrint = layer; a.g.visible = false; } // a.g.visible: al primo fotogramma si mette subito in posa
-}
 function atSheet(y) {
-  if (mounted === cur && !parked && M.cover) { if (y > M.cover - 3 * M.H && intro === 2 && !cad.a) cad.use(A[CI[0]]).catch(() => (cad.failed = true)); if (y > M.cover - 2 !== below) swap(!below); if (below) return atRest(y); }
   const a = A[ORDER.indexOf(cur)], T = a.target, H = innerHeight, tall = upright(), p = y / H, here = mounted === cur, fs = here ? $$('.d-f', page) : [], k = fs.filter((e) => e.getBoundingClientRect().top < H * (tall ? 0.36 : 0.42)).length, f = VIEW[cur.views[k - 1]]; stage.lead = cur.id;
   if (here && layer < 2 && (k || $('.d-c', page).getBoundingClientRect().bottom < M.bar)) { layer = a.print = 2; $('[data-layer]', page).value = 100; } // Layers vale solo nella prima schermata: appena esce dallo schermo la scarpa (gia' fuori anche lei) torna intera, e cosi' il cursore
   a.turn.to = k || parked === a || !here ? 0 : 1; if (parked !== a && here) { // finche' la pagina nuova non e' montata comanda il volo
@@ -219,11 +205,11 @@ async function show(to, from) {
   document.body.classList.add('moving'); if (cad && !toHome) { cadOff(); cad.pop = 0; } if (ring) { ring.on = false; cx.classList.remove('on'); } 
   // scelta da "Next one": la foto resta dov'e' finche' la scarpa vera non e' pronta a prenderne il posto
   let pick = stage && p && !calm.on && picked?.isConnected && picked.pathname === path.shoe(p.id) ? picked : null; picked = null; if (pick) { pick.classList.add('me'); pick.closest('.rw').classList.add('go'); await Promise.race([stage.load(A[i], 'lo'), wait(1.5)]).catch(() => {}); if (stop()) return; if (A[i].ready) row.still = true; else pick = null; }
-  back?.kill(); back = null; const fly = p && stage ? flight(p, from, pick) : null; if (out) { hide(rest); hide($('.foot')); } await hide(out); if (stop()) return;
-  row?.end(); row = null; below = false; words(0, -1); gsap.killTweensOf([rest, '.foot']); gsap.set([home, page, rest, '.foot'], { clearProps: 'all' }); home.hidden = !toHome; page.hidden = toHome; rest.hidden = !toHome && !p; document.body.dataset.page = to.name; document.body.classList.remove('under'); mounted = p; if (!p) parked = null; page.innerHTML = p ? sheetHtml(p) : toHome ? '' : `<div class="paper">${to.name === 'legal' ? legalPage(to.id) : `<article class="legal"><h1 data-focus>${t('notFoundT')}</h1><p class="lead">${t('notFoundX')}</p><p><a class="btn" href="${path.home}"><span>${t('goHome')}</span></a></p></article>`}</div>`;
-  if (!rest.hidden) measure(); lenis?.resize(); toY(!toHome ? 0 : to.section && (link || !from) ? sectionY(to.section) + (!from && kept?.into ? kept.into * inside(to.section) : 0) : from ? homeY : scrollY); drag.wx = drag.wy = 0; if (stage) A.forEach((o) => (o.turn.to = 0)); layer = 2;
+  back?.kill(); back = null; const fly = p && stage ? flight(p, from, pick) : null; if (out) hide($('.foot')); await hide(out); if (stop()) return;
+  row?.end(); row = null; words(0, -1); gsap.killTweensOf('.foot'); gsap.set([home, page, '.foot'], { clearProps: 'all' }); home.hidden = !toHome; page.hidden = toHome; document.body.dataset.page = to.name; document.body.classList.remove('under'); mounted = p; if (!p) parked = null; page.innerHTML = p ? sheetHtml(p) : toHome ? '' : `<div class="paper">${to.name === 'legal' ? legalPage(to.id) : `<article class="legal"><h1 data-focus>${t('notFoundT')}</h1><p class="lead">${t('notFoundX')}</p><p><a class="btn" href="${path.home}"><span>${t('goHome')}</span></a></p></article>`}</div>`;
+  if (toHome) measure(); lenis?.resize(); toY(!toHome ? 0 : to.section && (link || !from) ? sectionY(to.section) + (!from && kept?.into ? kept.into * inside(to.section) : 0) : from ? homeY : scrollY); drag.wx = drag.wy = 0; if (stage) A.forEach((o) => (o.turn.to = 0)); layer = 2;
   if (stage) { if (toHome) { inkOn = 0; A.forEach((a, k) => { if (k !== ring.index && scrollY < M.xa) a.print = -0.05; a.cut = a.tCut = -0.05; a.soft = 0; }); parked = null; if (scrollY >= M.T) stage.u.uInk.value = 0; stage.setWord('prb', 'hero').then(() => (stage.u.uW.value = intro ? 1 : 0)); mode = 'home'; } else if (!p) { mode = 'paper'; A.forEach((a) => (a.tDim = 1)); inkOn = 0; } }
-  const inn = toHome ? home : page; reels?.disconnect(); reels = watchReels(); if (p) wireSheet(p); const info = p ? $$('.d-c, .d-bk, .d-a h1, .d-tag, .d-x, .sw, .buy > *', page) : []; if (!calm.on) p ? gsap.set(info, { opacity: 0 }) /* non nascosti: il titolo deve poter prendere il fuoco */ : from && gsap.from([inn, rest], { opacity: 0, duration: 0.4, clearProps: 'all' });
+  const inn = toHome ? home : page; reels?.disconnect(); reels = watchReels(); if (p) wireSheet(p); const info = p ? $$('.d-c, .d-bk, .d-a h1, .d-tag, .d-x, .sw, .buy > *', page) : []; if (!calm.on) p ? gsap.set(info, { opacity: 0 }) /* non nascosti: il titolo deve poter prendere il fuoco */ : from && gsap.from(inn, { opacity: 0, duration: 0.4, clearProps: 'all' });
   if (fly) { if (from) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (stop()) return; await fly(); if (stop()) return; } if (p && !calm.on) gsap.fromTo(info, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.055, ease: 'expo.out', clearProps: 'all' });
   document.body.classList.remove('moving'); if (from) focusOn((toHome ? (to.section && to.section !== 'collection' ? $('#s-' + to.section) : from.name === 'shoe' && $(`.cx-i[data-i="${ring ? ring.index : ORDER.findIndex((o) => o.id === from.id)}"] a`)) : $('[data-focus]', inn)) || $('#main')); if (to.open) opened(to.open);
 }
@@ -273,24 +259,24 @@ const reveal = (card) => { strips.find((s) => s.el.contains(card))?.reveal(card)
 const zoom = (card) => openBox(card, { stop: () => lenis?.stop(), start: () => lenis?.start(), reveal }); document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-zoom]'); if (b) zoom(b.closest('.card')); });
 $('[data-share]').addEventListener('click', (e) => cur && share(e.currentTarget, shoeLink(cur)));
 $$('.qa button').forEach((b) => b.addEventListener('click', () => { const x = $('#' + b.getAttribute('aria-controls')), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); const onUpdate = () => lenis?.resize(); /* la pagina si allunga: lo scorrimento deve saperlo subito */ if (on) { x.hidden = false; gsap.fromTo(x, { height: 0 }, { height: 'auto', duration: calm.on ? 0 : 0.55, ease: 'expo.out', onUpdate }); } else gsap.to(x, { height: 0, duration: calm.on ? 0 : 0.35, ease: 'power3.inOut', onUpdate, onComplete: () => { x.hidden = true; onUpdate(); } }); }));
-// menu del telefono
-const mb = $('.mb'), navEl = $('.nav'); function menu(on) { if (document.body.classList.contains('menu') === on) return; document.body.classList.toggle('menu', on); mb.setAttribute('aria-expanded', on); mb.textContent = t(on ? 'close' : 'menu'); on ? lenis?.stop() : lenis?.start(); }
+// menu del telefono: voci e lingue. Quello che sta dietro intanto non si raggiunge con la tastiera (inert)
+const mb = $('.mb'), navEl = $('.nav'); function menu(on) { if (document.body.classList.contains('menu') === on) return; document.body.classList.toggle('menu', on); mb.setAttribute('aria-expanded', on); mb.textContent = t(on ? 'close' : 'menu'); [$('#main'), $('.foot')].forEach((e) => (e.inert = on)); on ? lenis?.stop() : lenis?.start(); }
 mb.addEventListener('click', () => menu(mb.getAttribute('aria-expanded') !== 'true')); navEl.addEventListener('click', (e) => e.target.closest('a') && menu(false)); PHONE.addEventListener('change', () => menu(false));
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (document.body.classList.contains('menu')) { menu(false); mb.focus(); } else if (route.now?.name === 'shoe') $('.x').click(); });
 
-// ---------- "sei qui": un blocco bianco sulla voce del menu della sezione che hai davanti (.nav i). Vale anche in fondo alle schede. Splash e pagine legali: spento
+// ---------- "sei qui": un blocco bianco sulla voce del menu della sezione che hai davanti (.nav i). In una scheda sta su Collection. Splash e pagine legali: spento
 const tabs = $$('.nav a'), mark = $('.nav i'), parts = TABS.slice(1).map((s) => $('#s-' + s)); let here = -1, held = 0, goal = null, goalY = null;
 const aim = (s) => { goal = s ? TABS.indexOf(s) : -1; goalY = null; }; // voce toccata: il segno ci va subito, senza fermarsi su quelle in mezzo, e ci resta finche' non si scorre
 const seat = () => { const a = tabs[held].getBoundingClientRect(), n = navEl.getBoundingClientRect(); for (const [k, v] of [['x', a.left - n.left], ['w', a.width], ['y', a.top - n.top], ['h', a.height]]) mark.style.setProperty('--' + k, v.toFixed(2) + 'px'); }, seatNow = () => { mark.classList.add('now'); seat(); mark.getBoundingClientRect(); mark.classList.remove('now'); };
 const spots = new ResizeObserver(seatNow); [navEl, ...tabs].forEach((e) => spots.observe(e));
 function spot(y) {
   if (goal !== null) { if (auto || document.body.classList.contains('moving')) return goal; goalY ??= y; if (Math.abs(y - goalY) < 3) return goal; goal = null; }
-  if (rest.hidden || (!home.hidden && y < M.T / 2)) return -1; if (y + innerHeight > document.documentElement.scrollHeight - 3) return parts.length;
+  if (home.hidden) return mounted ? 0 : -1; if (y < M.T / 2) return -1; if (y + innerHeight > document.documentElement.scrollHeight - 3) return parts.length;
   return parts.filter((e, i) => (i || !stage ? e.getBoundingClientRect().top < innerHeight / 2 : y > M.proc.a - M.H * 0.1)).length; // in 3D il processo comincia quando sparisce l'ultima frase, non quando arriva la sezione
 }
 function point(k) { if (k === here) return; const was = here; here = k; if (k >= 0) { held = k; mark.classList.toggle('b', k < was !== RTL); was < 0 ? seatNow() : seat(); } mark.classList.toggle('off', k < 0); tabs.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'))); }
 
-tongue($('.lg'), () => TABS[here], () => ({ shoe: (ring && TOP.includes(ring.product) ? ring.product : first).id, cast, tone, into: mode === 'home' && here >= 0 ? clamp((scrollY - sectionY(TABS[here])) / inside(TABS[here])) : 0 }));
+tongue($('.lg'), () => TABS[here], () => ({ shoe: (ring && TOP.includes(ring.product) ? ring.product : first).id, cast, tone, into: mode === 'home' && here >= 0 ? clamp((scrollY - sectionY(TABS[here])) / inside(TABS[here])) : 0 }), () => { menu(false); mb.focus({ preventScroll: true }); });
 
 // ---------- puntatore
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; if (drag.on !== e.pointerId) return; const k = e.pointerType === 'mouse' ? 0.0072 : 0.0088, ax = (e.clientY - drag.py) * k, ay = (e.clientX - drag.px) * k, dt = Math.max(4, e.timeStamp - drag.t) / 1000; drag.px = e.clientX; drag.py = e.clientY; drag.t = e.timeStamp; drag.far += Math.hypot(ax, ay) / k; turnBy(ax, ay); drag.wx += (ax / dt - drag.wx) * 0.4; drag.wy += (ay / dt - drag.wy) * 0.4; }, { passive: true });
@@ -326,7 +312,7 @@ const solidNow = () => { let edge = 0; for (const e of $$('.solid, .foot')) { if
 let dark = 0; const revive = (dt) => { dark = stage.r.getContext().isContextLost() ? dark + dt : 0; if (dark > 4 && performance.getEntriesByType('navigation')[0]?.type !== 'reload') { dark = -1e9; history.replaceState({ ...history.state, again: true }, ''); location.reload(); } };
 const strips = $$('.mo-w').map((e) => new Strip(e)), moEl = $('.mo'); function tick(now) {
   requestAnimationFrame(tick); lenis?.raf(now); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; beat = dt; const y = scrollY, dy = y - lastY, vel = dy / dt; lastY = y; bar.classList.toggle('on', y > 0); point(spot(y)); if (drag.on === null && (drag.wx || drag.wy)) { turnBy(drag.wx * dt, drag.wy * dt); const f = Math.exp(-dt * 3.2); drag.wx *= f; drag.wy *= f; if (Math.hypot(drag.wx, drag.wy) < 0.01) drag.wx = drag.wy = 0; }
-  row?.tick(dt); if (!rest.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
+  row?.tick(dt); if (!home.hidden) { const b = moEl.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) strips.forEach((s) => s.tick(dt, Math.abs(dy) < innerHeight ? dy : 0)); }
   if (!stage) return; A.forEach((a) => (a.slide = 0)); stage.glow = 1; settle(y, vel); hint(now, dy); stage.r.userData.tick(now); revive(dt); stage.visible = !!parked || !solidNow(); ring.tick(dt); if (mode === 'home') atHome(y); else if (mode === 'shoe') atSheet(y); else { stage.u.uInk.value *= 0.8; stage.u.uRing.value *= 0.8; halo(0, 0, 400, 0); }
   if (!isTouch && !calm.on) { const l = stage.actors.get(stage.lead); if (l && l !== parked) { l.target.rx += mouse.y * 0.05; l.target.ry += mouse.x * 0.08; } stage.u.uPar.value.set(mouse.x * 10, -mouse.y * 7); } stage.still = calm.on; stage.frame(dt, calm.on ? 0 : vel);
 }
@@ -344,4 +330,4 @@ if (!calm.on && route.now.name === 'home') { gsap.from(split($('#h1')), { yPerce
 if (stage) (async () => { const n = ORDER.length, far = (x) => { const d = (x - ring.index + n) % n; return Math.min(d, n - d); }, o = ORDER.map((_, i) => i).sort((x, y) => far(x) - far(y)); for (const i of o) await stage.load(A[i], lite ? 'xs' : 'lo').catch(() => {}); near(); for (const p of ORDER) await stage.word(p.id).catch(() => {}); })();
 gsap.delayedCall(3.4 * cd, askCookies); // finita l'apertura: l'avviso, o le statistiche per chi ha gia' detto di si'
 setTimeout(asApp, stage ? 4000 : 0); // a scena avviata: installare non deve rallentare l'apertura
-window.__prb = { gsap, row: () => row, stage, ring, cad, cast, stepY, holdY, strips, route, get seat() { return seat0; }, get at() { return at; }, get below() { return below; }, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };
+window.__prb = { gsap, row: () => row, stage, ring, cad, cast, stepY, holdY, strips, route, get seat() { return seat0; }, get at() { return at; }, get M() { return M; }, get mode() { return mode; }, get intro() { return intro; }, lenis: () => lenis };
