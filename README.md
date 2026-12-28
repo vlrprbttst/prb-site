@@ -65,6 +65,9 @@ Ogni scarpa ha una pagina vera, con titolo, descrizione, prezzo e testo già scr
 - `media/shop`: la scarpa su fondo chiaro, in tre formati. La usa Google accanto al risultato, sul sito non si vede. La disegna `tools/condividi.mjs`.
 - `src/strata/pages.json`: quando è cambiata davvero ogni pagina. Lo aggiorna la compilazione.
 - Ogni pagina esiste in sette lingue e dice a Google dove sono le altre (`hreflang`). Google e gli altri robot non vengono spostati da una lingua all'altra.
+- **Guide** (`/guides/`): pagine in inglese che rispondono a quello che la gente cerca (i geta, i prezzi, se le scarpe stampate valgono la pena). Testi in `src/guide/en.js`, aspetto in `src/guide/guide.css`, le scrive `tools/guide.mjs`. Nessun programma e nessun cookie: sono solo testo e una foto. I prezzi delle nostre scarpe si aggiornano da soli; i fatti presi da altri hanno la fonte in fondo e la data in cui li abbiamo letti (`seen`): ogni tanto vanno riguardati.
+- **Accendere le guide**: riga `GUIDES` in `src/strata/owner.js`. `'preview'` = online ma nascoste a Google e senza link, `'on'` = su Google, nella mappa e col link piccolo "Guides" in fondo alla home inglese, `'off'` = non ci sono. Non si possono mostrare solo a Google: è vietato e il sito rischia di sparire dai risultati.
+- **Bing**: il sito è iscritto a Bing Webmaster Tools (28/12/2026). `public/BingSiteAuth.xml` è la prova che è tuo, il file col nome lungo in `public` è la chiave con cui `tools/bing.mjs` avvisa Bing delle pagine cambiate, a ogni pubblicazione. Non vanno cancellati.
 
 ## L'app
 

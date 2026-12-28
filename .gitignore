@@ -15,4 +15,8 @@ tools/*
 !tools/catalogo.json
 !tools/condividi.mjs
 !tools/pagine.mjs
+!tools/guide.mjs
+!tools/bing.mjs
+!tools/traduzioni.mjs
+!tools/caratteri.mjs
 CERNITA/

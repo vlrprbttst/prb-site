@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { condividi } from './tools/condividi.mjs';
 import { voices, fillHome, fillLost, pagine } from './tools/pagine.mjs';
+import { guide } from './tools/guide.mjs';
 const r = (p) => resolve(import.meta.dirname, p);
 const pages = { prb: r('index.html'), notfound: r('404.html') };
 let V; const voice = () => (V ??= voices(import.meta.dirname)); // i testi in tutte le lingue
@@ -21,7 +22,8 @@ const app = { name: 'app', apply: 'build', enforce: 'post', writeBundle: { order
   const src = (c) => [c.facadeModuleId, ...(c.originalFileNames ?? [])].filter(Boolean).map((f) => f.replaceAll('\\', '/')), of = (f) => Object.values(bundle).find((c) => src(c).some((x) => x.endsWith('/' + f) || x === f))?.fileName, v = await voice(), codes = Object.keys(v).filter((l) => l !== 'en');
   // di ogni lingua: testi, foglio di stile, caratteri. I primi tre si chiamano subito dalla pagina, quello delle pagine legali solo se le si apre
   const mine = Object.fromEntries(codes.map((l) => [l, [`src/strata/lang/${l}.js`, `src/strata/lang/${l}.css`, `src/assets/fonts/${l}.woff2`, `src/assets/fonts/${l}-legal.woff2`].map(of)])); for (const l of codes) if (!mine[l][0]) throw new Error(`vite.config.js: non trovo i testi di "${l}" fra i file compilati`);
-  const dirs = pagine(import.meta.dirname, o.dir, v, Object.fromEntries(codes.map((l) => [l, mine[l].slice(0, 3).filter(Boolean)]))), page = (d) => [d, print(fs.readFileSync(resolve(o.dir, d + 'index.html')))], file = (f) => [f, print(fs.readFileSync(resolve(o.dir, f)))];
+  const guides = guide(import.meta.dirname, o.dir, v, { LATIN: of('archivo-latin-wdth-normal.woff2'), EXT: of('archivo-latin-ext-wdth-normal.woff2'), GRAIN: of('grain.webp'), stamped }); // le guide usano carattere, grana e foto del sito
+  const dirs = pagine(import.meta.dirname, o.dir, v, Object.fromEntries(codes.map((l) => [l, mine[l].slice(0, 3).filter(Boolean)])), guides), page = (d) => [d, print(fs.readFileSync(resolve(o.dir, d + 'index.html')))], file = (f) => [f, print(fs.readFileSync(resolve(o.dir, f)))];
   const more = Object.fromEntries(codes.map((l) => [l, Object.fromEntries([...dirs[l].map(page), ...mine[l].filter(Boolean).map(file)])])), apart = new Set(Object.values(mine).flat());
   const files = Object.fromEntries(dirs.en.map(page)), built = (f) => { if (files[f] === undefined && !apart.has(f)) files[f] = file(f)[1]; }, seen = new Set(apart); // la pagina di partenza e quella di ogni scarpa
   const walk = (f) => { const c = bundle[f]; if (!c || seen.has(f)) return; seen.add(f); built(f); for (const x of [...(c.viteMetadata?.importedCss ?? []), ...(c.viteMetadata?.importedAssets ?? [])]) if (!/-(latin-ext|vietnamese)-/.test(x)) built(x); [...(c.imports ?? []), ...(c.dynamicImports ?? [])].forEach(walk); };
