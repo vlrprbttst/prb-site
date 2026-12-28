@@ -32,7 +32,7 @@ export class Row {
     root.addEventListener('wheel', (e) => { const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0); if (!dx || (!e.shiftKey && Math.abs(dx) < Math.abs(e.deltaY))) return; e.preventDefault(); this.v = 0; this.until = performance.now() + 130; this.x += dx * (e.deltaMode ? 30 : 1) / this.pull; }, { passive: false });
     root.addEventListener('click', (e) => { if (this.moved) { e.preventDefault(); e.stopPropagation(); } }, true); root.addEventListener('dragstart', (e) => e.preventDefault());
     $$('.rw-i img', root).forEach((m, i) => m.addEventListener('error', () => { const { id, color } = list[i]; m.previousElementSibling.srcset = pic(id, color, '-m'); m.src = pic(id, color); }, { once: true })); // da app, senza connessione: se la foto nel colore scelto non c'e', va bene quella di partenza
-    this.eye = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.onturn?.(this.index); }, { rootMargin: '70% 0px' }); this.eye.observe(root); this.layout();
+    this.eye = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.onturn?.(this.index); }, { rootMargin: '70% 0px' }); this.eye.observe(root); this.floor.addEventListener('contextrestored', () => (this.was = null), { signal }); /* il telefono in sottofondo l'ha cancellata: si ridisegna */ this.layout();
   }
   end() { this.off.abort(); this.eye.disconnect(); if (this.drag) document.body.classList.remove('grab'); }
   get index() { return mod(this.sel, this.n); }
