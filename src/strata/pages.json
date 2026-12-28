@@ -1,5 +1,5 @@
 {
-  "": ["ef9123aeeb","2026-12-28"],
+  "": ["cae703d933","2026-12-28"],
   "l4nga-slide/": ["a7aefa98a7","2026-12-28"],
   "l4nga/": ["063e192cc8","2026-12-28"],
   "ja1pur-slide/": ["ce553f345c","2026-12-28"],
@@ -54,5 +54,9 @@
   "ar/ja1pur/": ["d8b4a45fa7","2026-12-28"],
   "ar/marrak3ch/": ["ac000690ea","2026-12-28"],
   "ar/tokyo2-setta/": ["fb9456ae69","2026-12-28"],
-  "ar/tokyo2-geta/": ["e349a53552","2026-12-28"]
+  "ar/tokyo2-geta/": ["e349a53552","2026-12-28"],
+  "guides/": ["5257ad1636","2026-12-28"],
+  "guides/3d-printed-geta/": ["0ac78349b4","2026-12-28"],
+  "guides/how-much-do-3d-printed-shoes-cost/": ["54e655c3a3","2026-12-28"],
+  "guides/are-3d-printed-shoes-any-good/": ["44ffe94325","2026-12-28"]
 }
