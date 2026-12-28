@@ -11,7 +11,7 @@ export const OWNER = {
 export const SITE = 'https://prbfootwear.com/'; // l'indirizzo pubblico: titoli, anteprime e mappa per Google partono da qui
 export const GA = 'G-ZEPLWXKPBK'; // Google Analytics, proprieta' prbfootwear.com. Parte solo dopo il si' di chi guarda (consent.js)
 // Le guide (/guides/, testi in src/guide): 'on' = su Google e con il link piccolo in fondo alla home, 'preview' = online ma nascoste a Google e senza link, 'off' = non ci sono
-export const GUIDES = 'preview';
+export const GUIDES = 'on';
 export const LINKS = {
   instagram: 'https://www.instagram.com/prb.footwear/',
   tiktok: 'https://www.tiktok.com/@prb.footwear',

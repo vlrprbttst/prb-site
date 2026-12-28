@@ -1,6 +1,6 @@
 // Le guide: pagine a parte, in /guides/, per chi arriva cercando su Google. Non stanno nel menu ne' nella home. Si vedono uguali per tutti, persone e robot.
 // Accese o spente: GUIDES in src/strata/owner.js. Le costruisce tools/guide.mjs, aspetto in guide.css.
-// pic = la foto in alto (scarpa, colore), shoes = le scarpe in fondo. Nei testi: [JA1PUR](ja1pur) apre quella scarpa; {ja1pur} e' il suo prezzo di adesso, preso dal catalogo, {ja1pur+marrak3ch} quello di tutte e due ("€189 each"); [1] e' la fonte numero 1 dell'elenco. Regole dei testi: noi disegniamo, tutto il resto lo fa Zellerfeld.
+// pic = la foto in alto (scarpa, colore), shoes = le scarpe in fondo. Nei testi: [JA1PUR](ja1pur) apre quella scarpa; {ja1pur} e' il suo prezzo di adesso, preso dal catalogo, {ja1pur+marrak3ch} quello di tutte e due ("€189 each"), {slides} e {sneakers} quello di tutte le nostre di quel tipo in vendita ("€119", oppure "€119 to €139"); valgono anche in desc. [1] e' la fonte numero 1 dell'elenco. Regole dei testi: noi disegniamo, tutto il resto lo fa Zellerfeld. Mai contare, confrontare o commentare il catalogo e i prezzi di Zellerfeld: e' chi ci stampa le scarpe, non un concorrente da studiare.
 // Una guida nuova: si aggiunge qui. day = quando e' uscita, seen = quando sono stati ricontrollati i fatti
 export const INDEX = {
   title: '3D Printed Shoes: Guides and Straight Answers | PRB Footwear',
@@ -36,21 +36,19 @@ export const GUIDES_EN = [
   },
   {
     id: 'how-much-do-3d-printed-shoes-cost', day: '2026-12-28', seen: '2026-12-28', pic: ['ja1pur-slide', 'oat'], shoes: ['ja1pur-slide', 'ja1pur', 'marrak3ch'],
-    title: 'How Much Do 3D Printed Shoes Cost? Real Prices Compared',
-    desc: 'Most 3D printed shoes cost between €119 and €189. What you pay for slides and sneakers, what’s included, and whether printing your own is cheaper.',
-    short: 'Real prices, what they include, and whether printing your own is cheaper.',
+    title: 'How Much Do 3D Printed Shoes Cost? Prices and What’s Included',
+    desc: 'Our 3D printed slides are {slides}, our sneakers {sneakers}. What the price includes, why it isn’t lower, and whether printing your own is cheaper.',
+    short: 'What ours cost, what’s included, and whether printing your own is cheaper.',
     h1: 'How much do 3D printed shoes cost?',
-    lead: 'Most cost between €119 and €189. That’s where about three in four of the shoes on Zellerfeld’s homepage sat when we counted all 123 of them on 28 December 2026. The cheapest was €99, the most expensive €349.',
+    lead: 'Our slides are {slides}. Our sneakers are {sneakers}. Here’s what you’re paying for.',
     parts: [
-      ['How much are slides and sneakers?', `<p>Slides are usually the cheapest way in. Ours, the [JA1PUR SLIDE](ja1pur-slide), is {ja1pur-slide}. Our slip-on sneakers, [JA1PUR](ja1pur) and [MARRAK3CH](marrak3ch), are {ja1pur+marrak3ch}.</p>
-<p>The big brands are in the same range. adidas launched its 3D printed Climacool at €140 in May 2025. [1] Nike’s Air Max 1000 was listed at €179 on Zellerfeld in December 2026. [2]</p>`],
       ['What’s included in the price?', `<p>Zellerfeld prints and sells our shoes, and the price covers more than the pair:</p>
-<ul><li><b>The fit.</b> Standard sizes, or a custom fit if you scan your feet with your phone after ordering. [3]</li><li><b>A second chance.</b> If the fit is off, their Perfect Fit Guarantee covers a reprint with an updated fit. [2]</li><li><b>Shipping.</b> Free in the EU and the US. Elsewhere it’s a flat $20, and customs duties may apply. [4]</li></ul>`],
+<ul><li><b>The fit.</b> Standard sizes, or a custom fit if you scan your feet with your phone after ordering. [1]</li><li><b>A second chance.</b> If the fit is off, their Perfect Fit Guarantee covers a reprint with an updated fit. [2]</li><li><b>Shipping.</b> Free in the EU and the US. Elsewhere it’s a flat $20, and customs duties may apply. [3]</li></ul>`],
       ['Why aren’t they cheaper?', `<p>Because printing is slow. A mould turns out a sole in minutes. A printer builds the shoe line by line, and that takes hours.</p>
 <p>The upside: nothing is made until someone orders it, so there’s no pile of unsold shoes at the end of the season.</p>`],
-      ['Is it cheaper to print your own?', `<p>In materials, yes. In time, no. Snapmaker published the numbers for a pair of clogs printed at home, charms included: 790 grams of filament and almost 52 hours of printing. [5] That’s before the printer, the failed attempts and the evening you’ll lose to settings.</p>`],
+      ['Is it cheaper to print your own?', `<p>In materials, yes. In time, no. Snapmaker published the numbers for a pair of clogs printed at home, charms included: 790 grams of filament and almost 52 hours of printing. [4] That’s before the printer, the failed attempts and the evening you’ll lose to settings.</p>`],
     ],
-    sources: [['Adidas Launches 3D Printed Climacool Slip-On Globally Today, 3DPrint.com', 'https://3dprint.com/317290/adidas-launches-3d-printed-climacool-slip-on-globally-today/'], ['Zellerfeld, homepage seen on 28 December 2026', 'https://www.zellerfeld.com/'], ['How to scan your feet, Zellerfeld', 'https://www.zellerfeld.com/pages/how-to-scan-your-feet'], ['Shipping Policy, Zellerfeld', 'https://www.zellerfeld.com/policies/shipping-policy'], ['How to 3D Print Clogs, Snapmaker', 'https://www.snapmaker.com/blog/3d-printed-clogs/']],
+    sources: [['How to scan your feet, Zellerfeld', 'https://www.zellerfeld.com/pages/how-to-scan-your-feet'], ['Perfect Fit Guarantee, Zellerfeld', 'https://www.zellerfeld.com/'], ['Shipping Policy, Zellerfeld', 'https://www.zellerfeld.com/policies/shipping-policy'], ['How to 3D Print Clogs, Snapmaker', 'https://www.snapmaker.com/blog/3d-printed-clogs/']],
   },
   {
     id: 'are-3d-printed-shoes-any-good', day: '2026-12-28', seen: '2026-12-28', pic: ['marrak3ch', 'stone'], shoes: ['ja1pur', 'marrak3ch', 'ja1pur-slide'],
