@@ -1,0 +1,2 @@
+/* Lo scrive tools/caratteri.mjs: non si tocca a mano */
+@font-face { font-family: 'PRB AR'; src: url(__FACE__) format('woff2'); font-weight: 400 830; font-display: swap; unicode-range: U+60c,U+61f,U+621-63a,U+641-64b,U+64f,U+651; }

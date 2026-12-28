@@ -1,13 +1,14 @@
-// Le guide: pagine a parte, in /guides/, per chi arriva cercando su Google. Non stanno nel menu ne' nella home. Si vedono uguali per tutti, persone e robot.
+// Le guide: pagine a parte, in /guides/ (/es/guides/, /ja/guides/...), per chi arriva cercando su Google. Non stanno nel menu ne' nella home. Si vedono uguali per tutti, persone e robot.
+// Questo e' l'inglese, la base: foto, scarpe, date e fonti stanno solo qui. Le altre lingue (es.js, fr.js...) hanno gli stessi testi con lo stesso id; null = in quella lingua la guida non c'e' apposta. Cambiato un testo qui, vanno rifatti gli altri: node tools/traduzioni.mjs dice quali.
 // Accese o spente: GUIDES in src/strata/owner.js. Le costruisce tools/guide.mjs, aspetto in guide.css.
-// pic = la foto in alto (scarpa, colore), shoes = le scarpe in fondo. Nei testi: [JA1PUR](ja1pur) apre quella scarpa; {ja1pur} e' il suo prezzo di adesso, preso dal catalogo, {ja1pur+marrak3ch} quello di tutte e due ("€189 each"), {slides} e {sneakers} quello di tutte le nostre di quel tipo in vendita ("€119", oppure "€119 to €139"); valgono anche in desc. [1] e' la fonte numero 1 dell'elenco. Regole dei testi: noi disegniamo, tutto il resto lo fa Zellerfeld. Mai contare, confrontare o commentare il catalogo e i prezzi di Zellerfeld: e' chi ci stampa le scarpe, non un concorrente da studiare.
+// pic = la foto in alto (scarpa, colore), shoes = le scarpe in fondo. Nei testi: [JA1PUR](ja1pur) apre quella scarpa; {ja1pur} e' il suo prezzo di adesso, preso dal catalogo, {slides} e {sneakers} quello di tutte le nostre di quel tipo in vendita ("€119", oppure "€119 to €139"); valgono anche in desc. Se di quel tipo non se ne vendono piu', la frase col prezzo sparisce da sola: quindi un prezzo per frase, e che regga anche senza. [1] e' la fonte numero 1 dell'elenco. Regole dei testi: noi disegniamo, tutto il resto lo fa Zellerfeld. Mai contare, confrontare o commentare il catalogo e i prezzi di Zellerfeld: e' chi ci stampa le scarpe, non un concorrente da studiare.
 // Una guida nuova: si aggiunge qui. day = quando e' uscita, seen = quando sono stati ricontrollati i fatti
 export const INDEX = {
   title: '3D Printed Shoes: Guides and Straight Answers | PRB Footwear',
   desc: 'Short guides to 3D printed shoes from the people who design them: what they cost, how they wear, and what geta are.',
   h1: 'Guides', lead: '3D printed shoes, explained by people who design them.',
 };
-export const WORDS = { guides: 'Guides', shoes: 'The shoes', sources: 'Sources', more: 'More guides', see: 'See all the shoes', checked: 'Last checked on', skip: 'Skip to content', home: 'home' };
+export const WORDS = { shoes: 'The shoes', sources: 'Sources', source: 'Source {n}', more: 'More guides', see: 'See all the shoes', checked: 'Last checked on {date}.', range: '{a} to {b}' };
 export const GUIDES_EN = [
   {
     id: '3d-printed-geta', day: '2026-12-28', seen: '2026-12-28', pic: ['tokyo2-geta', 'lilac'], shoes: ['tokyo2-geta', 'tokyo2-setta'],

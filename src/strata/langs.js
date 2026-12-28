@@ -10,7 +10,7 @@ export const LANGS = {
   ar: { flag: '🇸🇦', short: 'AR', name: 'العربية', html: 'ar', num: 'en-IE', date: 'ar-EG-u-nu-latn-ca-gregory', rtl: true },
 };
 export const KEY = 'prb-lang'; // la scelta fatta a mano nella tendina: resta nel browser e vince su tutto
-export const money = (lang, n) => new Intl.NumberFormat(LANGS[lang].num, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(n);
+export const money = (lang, n) => { const s = new Intl.NumberFormat(LANGS[lang].num, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(n); return lang === 'ar' ? '\u2066' + s + '\u2069' : s; }; // in arabo i due segni invisibili tengono il simbolo dalla parte giusta anche dentro una frase
 export const day = (lang, iso) => new Intl.DateTimeFormat(LANGS[lang].date, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
 
 // Da quale paese si collega chi guarda lo dice il fuso orario del dispositivo: gratis, senza chiedere permessi e senza mandare niente a nessuno. Paese non in elenco = inglese.

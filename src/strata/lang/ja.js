@@ -14,6 +14,7 @@ export default {
     skip: '本文へスキップ',
     menu: 'メニュー',
     language: '言語',
+    guides: 'ガイド',
     colon: '：',
     carousel: 'カルーセル',
     close: '閉じる',

@@ -13,6 +13,7 @@ export default {
     skip: 'Aller au contenu',
     menu: 'Menu',
     language: 'Langue',
+    guides: 'Guides',
     colon: ' : ',
     carousel: 'carrousel',
     close: 'Fermer',

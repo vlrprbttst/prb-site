@@ -13,6 +13,7 @@ export default {
     skip: '본문으로 바로가기',
     menu: '메뉴',
     language: '언어',
+    guides: '가이드',
     carousel: '캐러셀',
     close: '닫기',
     next: '다음 모델',

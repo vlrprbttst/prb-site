@@ -11,6 +11,7 @@
  "copy/skip": ["f3ac69014c","5b57b67f51"],
  "copy/menu": ["c784aaa347","9d0a1bdc8b"],
  "copy/language": ["7936076a3f","302be49677"],
+ "copy/guides": ["393ebf0657","a36b45ef66"],
  "copy/carousel": ["0ffbdd2ad9","749f59bb2b"],
  "copy/close": ["771bd90492","2eb271aa48"],
  "copy/next": ["7a5d9c42ce","db339c57be"],
@@ -185,5 +186,10 @@
  "media/slide-torre": ["1c3ccbf7e0","09e4da6cff"],
  "media/slide-tropici": ["5b95d2a6ea","f38b193851"],
  "media/slide-vicoli": ["5e1ce3337f","aeb741bbe2"],
- "media/vera-balcone": ["dd85fca559","355e516309"]
+ "media/vera-balcone": ["dd85fca559","355e516309"],
+ "guide/index": ["d4d20e32af","d6b79f92f6"],
+ "guide/words": ["98d723008b","edc50e73c3"],
+ "guide/3d-printed-geta": ["494b77877a","1b2e2d1223"],
+ "guide/how-much-do-3d-printed-shoes-cost": ["f669cc963e","2ffc55c968"],
+ "guide/are-3d-printed-shoes-any-good": ["3f155791df","613885aef0"]
 }

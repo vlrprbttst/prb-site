@@ -14,6 +14,7 @@ export default {
     skip: '跳到正文',
     menu: '菜单',
     language: '语言',
+    guides: '指南',
     colon: '：',
     carousel: '轮播',
     close: '关闭',

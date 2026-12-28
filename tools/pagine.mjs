@@ -5,14 +5,14 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url';
 import { COPY as EN } from '../src/strata/copy.js'; import { SITE, LINKS, GUIDES } from '../src/strata/owner.js'; import { seoOf, linked, plain } from '../src/strata/seo.js'; import { words } from '../src/strata/words.js'; import { LANGS, KEY, ZONES, guess, money } from '../src/strata/langs.js'; import { legalOf } from '../src/strata/legal.js';
 export const attr = (s) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), text = (s) => plain(s).replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); // text = senza codici, per i dati
-const big = (s) => s[0].toUpperCase() + s.slice(1), folder = (l) => (l === 'en' ? '' : `${l}/`), LOCALE = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', ja: 'ja_JP', ko: 'ko_KR', zh: 'zh_CN', ar: 'ar_AR' };
+export const big = (s) => s[0].toUpperCase() + s.slice(1), folder = (l) => (l === 'en' ? '' : `${l}/`), LOCALE = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', ja: 'ja_JP', ko: 'ko_KR', zh: 'zh_CN', ar: 'ar_AR' };
 export const ORG = { '@type': 'Organization', '@id': SITE + '#prb', name: 'PRB Footwear', alternateName: 'PRB', url: SITE, logo: { '@type': 'ImageObject', url: SITE + 'app/icon-512.png', width: 512, height: 512 }, sameAs: [LINKS.instagram, LINKS.tiktok, LINKS.zellerfeld] };
 export const WEB = { '@type': 'WebSite', '@id': SITE + '#site', name: 'PRB Footwear', alternateName: ['PRB', 'prbfootwear.com'], url: SITE, inLanguage: Object.values(LANGS).map((l) => l.html), publisher: { '@id': SITE + '#prb' } };
 export const SHOP = [['1x1', 1200, 1200], ['4x3', 1200, 900], ['16x9', 1200, 675]], shopOf = (p) => SHOP.map(([k]) => `media/shop/${p.id}-${k}.jpg`); // le foto da negozio, le disegna condividi.mjs
 
 const catalogue = (root) => JSON.parse(fs.readFileSync(path.join(root, 'src/strata/content.json'), 'utf8'));
 // tutte le lingue di una stessa pagina, per Google. x-default = l'indirizzo senza lingua, che la sceglie da solo
-const twins = (rest, only) => (only?.length === 1 ? [] : [...Object.entries(LANGS).filter(([l]) => !only || only.includes(l)).map(([l, x]) => [x.html, SITE + folder(l) + rest]), ['x-default', SITE + rest]]); // only = le lingue che ci sono, se non sono tutte
+export const twins = (rest, only) => (only?.length === 1 ? [] : [...Object.entries(LANGS).filter(([l]) => !only || only.includes(l)).map(([l, x]) => [x.html, SITE + folder(l) + rest]), ['x-default', SITE + rest]]); // only = le lingue che ci sono, se non sono tutte
 const head = ({ lang, rest, title, desc, url, og, ogText, img, alt, data }) => `<title>${attr(title)}</title>
   <meta name="description" content="${attr(desc)}">
   <link rel="canonical" href="${url}">
@@ -32,7 +32,7 @@ const head = ({ lang, rest, title, desc, url, og, ogText, img, alt, data }) => `
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': data }).replace(/</g, '\\u003c')}</script>`;
 
 // ---------- quello che cambia da una pagina all'altra oltre a testa e testo: lingua, verso, prime parole per chi usa uno screen reader, avviso se il caricamento si ferma
-const tag = (l) => `<html lang="${LANGS[l].html}"${LANGS[l].rtl ? ' dir="rtl"' : ''}>`, skip = (C) => `<a class="skip" href="#main">${C.skip}</a>`, wait = (C) => `<span class="sr">${C.loading}</span></div>`;
+export const tag = (l) => `<html lang="${LANGS[l].html}"${LANGS[l].rtl ? ' dir="rtl"' : ''}>`; const skip = (C) => `<a class="skip" href="#main">${C.skip}</a>`, wait = (C) => `<span class="sr">${C.loading}</span></div>`;
 export const failed = (C) => JSON.stringify(C.failed.replace('{zf}', `<a href="${LINKS.zellerfeld}">Zellerfeld</a>`).replace('{ig}', `<a href="${LINKS.instagram}">Instagram</a>`));
 // la scelta fatta a mano nella tendina, se no il paese (dal fuso orario), se no inglese. Prima di tutto il resto: chi cambia lingua non vede passare l'inglese. I robot restano dove sono
 const GO = (rest) => `<script>(function(){try{var s=null;try{s=localStorage.getItem('${KEY}')}catch(e){}var l=location.hash==='#stay'?'en':s||(/bot|crawl|spider|google|lighthouse/i.test(navigator.userAgent)?'en':(${guess.toString().replace(/\s*\n\s*/g, ' ')})(${JSON.stringify(ZONES)},Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.languages||[navigator.language]));if(/^(${Object.keys(LANGS).filter((l) => l !== 'en').join('|')})$/.test(l)){document.documentElement.style.visibility='hidden';location.replace(new URL('${rest ? '../' : './'}'+l+'/${rest}',location.href).href+location.search+location.hash)}}catch(e){}})()</script>`;
@@ -49,7 +49,7 @@ function speak(lang, D, C) {
 
   const title = titleOf({ name: 'home' }), desc = homeText(shoes);
   const home = page({ rest: '', images: ['media/og/prb.jpg'], head: head({ lang, rest: '', title, desc, url: root, og: title, ogText: desc, img: 'media/og/prb.jpg', alt: 'PRB Footwear', data: [ORG, WEB, { '@type': 'WebPage', '@id': root + '#page', url: root, name: title, description: desc, inLanguage: at, isPartOf: { '@id': WEB['@id'] }, about: { '@id': ORG['@id'] }, primaryImageOfPage: SITE + 'media/og/prb.jpg' }] }),
-    raw: raw('./', `<h1>${plain(COPY.bio)}</h1><p>${COPY.heroSub}</p><h2>${COPY.collection}</h2>${list(shoes, './')}${COPY.manifesto.map((m) => `<h2>${plain(m.t)}</h2><p>${m.x}</p>`).join('')}<h2>${plain(COPY.stepsTitle)}</h2><ol>${COPY.steps.map((s) => `<li><b>${s.t}${stop.trim()}</b> ${s.x}${s.more ? (LANGS[lang].gap ?? ' ') + COPY[s.more] : ''}</li>`).join('')}</ol><h2>${COPY.faqT}</h2>${COPY.faqItems.map((f) => `<h3>${plain(f.q)}</h3><p>${f.a}</p>`).join('')}<h2>${COPY.contactTitle}</h2><p>${COPY.contactText}</p>${GUIDES === 'on' && lang === 'en' ? '<p><a href="./guides/">Guides</a></p>' : ''}`, '') });
+    raw: raw('./', `<h1>${plain(COPY.bio)}</h1><p>${COPY.heroSub}</p><h2>${COPY.collection}</h2>${list(shoes, './')}${COPY.manifesto.map((m) => `<h2>${plain(m.t)}</h2><p>${m.x}</p>`).join('')}<h2>${plain(COPY.stepsTitle)}</h2><ol>${COPY.steps.map((s) => `<li><b>${s.t}${stop.trim()}</b> ${s.x}${s.more ? (LANGS[lang].gap ?? ' ') + COPY[s.more] : ''}</li>`).join('')}</ol><h2>${COPY.faqT}</h2>${COPY.faqItems.map((f) => `<h3>${plain(f.q)}</h3><p>${f.a}</p>`).join('')}<h2>${COPY.contactTitle}</h2><p>${COPY.contactText}</p>${GUIDES === 'on' ? `<p><a href="./guides/">${COPY.guides}</a></p>` : ''}`, '') });
 
   const shoe = (p) => {
     const url = `${root}${p.id}/`, name = plain(p.name), live = p.status === 'live', title = titleOf({ name: 'shoe' }, p), desc = textOf(p, live ? COPY.onZf.replace('{price}', when(p)) : when(p) + stop.trim()), says = [p.text].flat(), shop = shopOf(p).map((f) => SITE + f), foto = p.close.filter((x) => C.media[x].type === 'photo').map((x) => `media/foto/${x}.webp`);
@@ -59,7 +59,7 @@ function speak(lang, D, C) {
     return page({ rest: p.id + '/', images: [...shopOf(p), ...foto], head: head({ lang, rest: p.id + '/', title, desc, url, og: plain(COPY.by.replace('{name}', name)), ogText: `${plain(p.tag)} ${madeAs(p)}${stop.trim()}`, img: `media/link/${p.id}.jpg`, alt: named(p), data }),
       raw: raw('../', `<h1>${p.name}</h1><p>${madeAs(p)}</p><p><b>${plain(p.tag)}</b></p>${photo(p, '../' + deep)}${says.map((x) => `<p>${linked(x, (id) => `../${id}/`)}</p>`).join('')}<p><b>${when(p)}</b> <a href="${live ? p.buy : LINKS.instagram}">${live ? COPY.buy : COPY.follow}</a></p><ul>${p.facts.map((f) => `<li>${plain(f)}</li>`).join('')}</ul><p>${COPY.color}${COPY.colon}${colors(p)}</p><h2>${COPY.all}</h2>${list(shoes.filter((o) => o.id !== p.id), '../')}`, p.id + '/') });
   };
-  return { COPY, pages: [home, ...shoes.map(shoe)], shoes, madeAs, when, law: Object.entries(legalOf(W, { legal: () => '' })).map(([k, v]) => [k, v.title]) }; // da shoes in poi serve alle guide (guide.mjs)
+  return { COPY, pages: [home, ...shoes.map(shoe)], shoes, madeAs, when, comma, law: Object.entries(legalOf(W, { legal: () => '' })).map(([k, v]) => [k, v.title]) }; // da shoes in poi serve alle guide (guide.mjs)
 }
 export async function voices(root) { const C = catalogue(root), out = {}; for (const l of Object.keys(LANGS)) out[l] = speak(l, l === 'en' ? null : (await import(pathToFileURL(path.join(root, `src/strata/lang/${l}.js`)))).default, C); return out; }
 

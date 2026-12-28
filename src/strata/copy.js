@@ -14,6 +14,7 @@ export const COPY = {
   skip: 'Skip to content',
   menu: 'Menu',
   language: 'Language',
+  guides: 'Guides',
   mm: 'mm',
   colon: ': ',
   carousel: 'carousel',

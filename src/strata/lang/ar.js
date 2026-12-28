@@ -15,6 +15,7 @@ export default {
     skip: 'انتقل إلى المحتوى',
     menu: 'القائمة',
     language: 'اللغة',
+    guides: 'الدليل',
     mm: 'مم',
     carousel: 'عرض دوّار',
     close: 'إغلاق',

@@ -21,7 +21,7 @@ import { colorsOf } from './data.js';
 import { asApp } from './pwa.js';
 import { askCookies, CN } from './consent.js';
 import { GA, GUIDES } from './owner.js';
-import { BASE, LANG, ROOT, RTL, SIDE, path } from './root.js';
+import { BASE, LANG, RTL, SIDE, path } from './root.js';
 import { LANGS } from './langs.js';
 import { linked } from './seo.js';
 import { tongueHtml, tongue } from './tongue.js';
@@ -77,7 +77,7 @@ app.innerHTML = `
 </div>
 <div id="page" hidden></div>
 </main>
-<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${LAW}${GUIDES === 'on' && LANG === 'en' ? `<a href="${ROOT}guides/">Guides</a>` : ''}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
+<footer class="foot"><div class="foot-g"><p class="foot-l">${prb}</p><nav aria-label="${t('collection')}">${PRODUCTS.map((p) => `<a href="${path.shoe(p.id)}">${p.name}</a>`).join('')}</nav><nav aria-label="${t('legal')}">${LAW}${GUIDES === 'on' ? `<a href="${path.home}guides/">${t('guides')}</a>` : ''}</nav><p class="foot-z"><span>${t('printedWith')}</span><a href="${links.zellerfeld}" target="_blank" rel="noopener noreferrer" aria-label="Zellerfeld ${t('extLink')}">${zf}</a></p><p class="foot-o">© 2026 PRB</p></div></footer>`;
 function gl() { return (gl.ok ??= hasWebGL()); }
 document.documentElement.classList.toggle('no-gl', !gl());
 
